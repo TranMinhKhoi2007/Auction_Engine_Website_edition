@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <script src="/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Immediate Theme Initializer & Admin Auth Guard -->
+  
+  <meta name="description" content="AURELIA Admin Portal - Hệ thống quản trị sàn đấu giá quốc tế, phê duyệt phiên niêm yết, kiểm soát rủi ro và giám sát giao dịch Escrow.">
+  <title>Quản Trị Viên (Admin Portal) • AUCTIONENGINE</title>
+
+
+  <!-- Core CSS Design System -->
+
+  <!-- Standard Swiss Editorial Design System Stylesheets -->
+  <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/layout.css">
+  <link rel="stylesheet" href="/src/styles/components/index.css">
+  <link rel="stylesheet" href="/src/styles/pages/admin.css">
+</head>
+<body>
+
+  <!-- Site Header Root -->
+  <div id="site-header-root"></div>
+
+  <!-- MAIN ADMIN CONTENT -->
+  <main style="padding-top: 24px; padding-bottom: 64px;">
+    <div class="container container--wide">
+      
+      <!-- Admin Top Banner -->
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px 24px; margin-bottom: 24px; box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 8px; background: rgba(245,158,11,0.15); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+            <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; stroke: #F59E0B; fill: none; stroke-width: 2;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h1 style="font-family: var(--font-serif); font-size: 1.45rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+                Quản trị sàn
+              </h1>
+              <span class="badge badge--live" style="font-size: 0.68rem; background: #D97706; border: 1px solid #F59E0B; color: #FFF;">Quản trị viên</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 2px 0 0 0;">
+              Quản lý tài khoản, xét duyệt phiên và theo dõi giao dịch.
+            </p>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+          <button type="button" class="btn btn-outline" onclick="window.refreshAdminView()" style="font-size: 0.8rem; padding: 7px 14px;">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <span>Đồng Bộ Dữ Liệu</span>
+          </button>
+          <a href="index.html" class="btn btn-primary" style="font-size: 0.8rem; padding: 7px 14px;">
+            <span>Xem Sàn Đấu Giá</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 7 TABS LAYOUT: SIDEBAR + CONTENT -->
+      <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar" id="admin-sidebar-nav" aria-label="Menu quản trị">
+          <button type="button" class="admin-menu-item active" data-tab="adm-analytics">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>Thống Kê Tổng Quan</span>
+            </div>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-auctions">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Quản Lý Phiên (Duyệt)</span>
+            </div>
+            <span class="admin-badge" id="adm-pending-count" style="background: #D97706; color: #FFF;" hidden>0</span>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-users">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Quản Lý Tài Khoản</span>
+            </div>
+            <span class="admin-badge" id="adm-users-count" hidden>0</span>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-categories">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span>Quản Lý Danh Mục</span>
+            </div>
+            <span class="admin-badge" id="adm-cats-count" hidden>0</span>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-products">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span>Kiểm Tra Vi Phạm</span>
+            </div>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-transactions">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              <span>Quản Lý Giao Dịch</span>
+            </div>
+          </button>
+          <button type="button" class="admin-menu-item" data-tab="adm-audit-logs">
+            <div class="admin-menu-item__inner">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>Nhật Ký Hệ Thống</span>
+            </div>
+          </button>
+        </aside>
+
+        <!-- MAIN ADMIN PANELS -->
+        <div class="admin-content-area">
+          
+          <!-- ===================================================================
+               PANEL 1: THỐNG KÊ TỔNG QUAN (ANALYTICS)
+               =================================================================== -->
+          <div class="admin-panel active" id="adm-analytics">
+            <div class="admin-kpi-grid">
+              <div class="admin-kpi-card">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tổng Khớp Lệnh (GMV)</span>
+                <div class="font-mono price-val text-emerald admin-kpi-val" id="kpi-gmv">186.4 Tỷ ₫</div>
+              </div>
+
+              <div class="admin-kpi-card">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tổng Số Phiên</span>
+                <div class="font-mono price-val admin-kpi-val" style="color: var(--text-primary);" id="kpi-auctions">12 Phiên</div>
+              </div>
+
+              <div class="admin-kpi-card">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tài khoản đã đăng ký</span>
+                <div class="font-mono price-val admin-kpi-val" style="color: var(--text-primary);" id="kpi-users">4 Thành viên</div>
+              </div>
+
+              <div class="admin-kpi-card">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tiền Ký Quỹ Escrow</span>
+                <div class="font-mono price-val text-amber admin-kpi-val" id="kpi-escrow">3.850.000.000 ₫</div>
+              </div>
+            </div>
+
+            <!-- Category Distribution Analytics -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-card);">
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0;">Phân Bổ Giá Trị Giao Dịch Theo Danh Mục</h3>
+              <div id="category-volume"></div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 2: QUẢN LÝ PHIÊN ĐẤU GIÁ (DUYỆT / TỪ CHỐI KÈM LÝ DO)
+               =================================================================== -->
+          <div class="admin-panel" id="adm-auctions">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0;">Danh Sách Phiên Niêm Yết & Phê Chuẩn</h3>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Hỗ trợ duyệt và từ chối kèm nhập lý do cụ thể</span>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="admin-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-page); border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                      <th style="padding: 12px 18px;">Vật Phẩm / Mã PIN</th>
+                      <th style="padding: 12px 18px;">Người Tạo</th>
+                      <th style="padding: 12px 18px; text-align: right;">Giá Khởi Điểm</th>
+                      <th style="padding: 12px 18px; text-align: center;">Trạng Thái</th>
+                      <th style="padding: 12px 18px; text-align: right;">Hành Động Admin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-auctions-tbody">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 3: QUẢN LÝ TÀI KHOẢN (KHÓA / MỞ KHÓA)
+               =================================================================== -->
+          <div class="admin-panel" id="adm-users">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0;">Danh Sách Nhà Sưu Tầm & Thẻ Đấu Giá</h3>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="admin-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-page); border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                      <th style="padding: 12px 18px;">Nhà Sưu Tầm</th>
+                      <th style="padding: 12px 18px;">Mã Thẻ</th>
+                      <th style="padding: 12px 18px; text-align: right;">Số Dư Ví</th>
+                      <th style="padding: 12px 18px; text-align: center;">Tình Trạng</th>
+                      <th style="padding: 12px 18px; text-align: right;">Thao Tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-users-tbody">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 4: QUẢN LÝ DANH MỤC
+               =================================================================== -->
+          <div class="admin-panel" id="adm-categories">
+            <div class="admin-card admin-card--padded" style="margin-bottom: 24px;">
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0;">Thêm Danh Mục Mới</h3>
+              <form id="form-add-category" class="admin-category-form" onsubmit="window.saveNewCategory(event)">
+                <div>
+                  <label style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">Tên Danh Mục</label>
+                  <input type="text" id="cat-name-input" class="form-control" placeholder="Ví dụ: Rượu Vang Quý Hiếm" required style="padding: 8px 12px; font-size: 0.82rem; width: 100%;" />
+                </div>
+                <div>
+                  <label style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">Mã Slug (URL)</label>
+                  <input type="text" id="cat-slug-input" class="form-control font-mono" placeholder="rare-wine" required style="padding: 8px 12px; font-size: 0.82rem; width: 100%;" />
+                </div>
+                <div>
+                  <label style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">Mô tả ngắn</label>
+                  <input type="text" id="cat-desc-input" class="form-control" placeholder="Tuyển tập Bordeaux Grand Cru, Burgundy..." style="padding: 8px 12px; font-size: 0.82rem; width: 100%;" />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary" style="font-size: 0.82rem; padding: 9px 16px;">
+                    + Thêm Danh Mục
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <div class="table-scroll-wrap">
+                <table class="admin-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-page); border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                      <th style="padding: 12px 18px;">Danh Mục</th>
+                      <th style="padding: 12px 18px;">Mã Slug</th>
+                      <th style="padding: 12px 18px;">Mô Tả</th>
+                      <th style="padding: 12px 18px; text-align: right;">Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-cats-tbody">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 5: KIỂM TRA VI PHẠM (SAFETY & COMPLIANCE)
+               =================================================================== -->
+          <div class="admin-panel" id="adm-products">
+            <div class="admin-card admin-card--padded">
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0;">Kiểm Tra Vi Phạm & Tuân Thủ Geneva Seal</h3>
+              <div id="adm-compliance-list" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 6: QUẢN LÝ GIAO DỊCH (TRANSACTIONS)
+               =================================================================== -->
+          <div class="admin-panel" id="adm-transactions">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0;">Sổ Cái Giao Dịch Toàn Sàn (Ledger)</h3>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="admin-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-page); border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                      <th style="padding: 12px 18px;">Mã GD</th>
+                      <th style="padding: 12px 18px;">Loại Nghiệp Vụ</th>
+                      <th style="padding: 12px 18px; text-align: right;">Số Tiền</th>
+                      <th style="padding: 12px 18px;">Thời Gian</th>
+                      <th style="padding: 12px 18px;">Mô Tả Nghiệp Vụ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-tx-tbody">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 7: NHẬT KÝ HỆ THỐNG (SYSTEM AUDIT LOGS)
+               =================================================================== -->
+          <div class="admin-panel" id="adm-audit-logs">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0;">Nhật Ký Kiểm Toán Thời Gian Thực (Audit Trail)</h3>
+                <span class="badge badge--live" style="font-size: 0.65rem;">REALTIME ACTIVE</span>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="admin-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-page); border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                      <th style="padding: 12px 18px;">Thời Gian</th>
+                      <th style="padding: 12px 18px;">Hành Động</th>
+                      <th style="padding: 12px 18px;">Chi Tiết Sự Kiện</th>
+                      <th style="padding: 12px 18px;">Chủ Thể (Actor)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-audit-tbody">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Site Footer Root -->
+  <div id="site-footer-root"></div>
+
+  <!-- Modals Root -->
+  <div id="modals-root"></div>
+
+  <!-- Scripts -->
+
+  <!-- Modular Page Script Entry Point -->
+  <script type="module" src="/src/js/pages/admin.js"></script>
+</body>
+</html>

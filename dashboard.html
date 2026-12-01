@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <script src="/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Immediate Theme Initializer & Auth Guard -->
+  
+  <meta name="description" content="Không Gian Cá Nhân - Trung tâm quản lý hồ sơ nhà sưu tầm, ví ký quỹ Escrow, lịch sử đặt cọc, watchlist và kho tài sản cá nhân.">
+  <title>Không Gian Cá Nhân • AUCTIONENGINE</title>
+
+
+  <!-- Core CSS Design System -->
+
+  <!-- Standard Swiss Editorial Design System Stylesheets -->
+  <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/layout.css">
+  <link rel="stylesheet" href="/src/styles/components/index.css">
+  <link rel="stylesheet" href="/src/styles/pages/dashboard.css">
+</head>
+<body>
+
+  <!-- Site Header Root -->
+  <div id="site-header-root"></div>
+
+  <!-- MAIN PERSONAL HUB -->
+  <main style="padding-top: 24px; padding-bottom: 64px;">
+    <div class="container container--wide">
+      
+      <!-- User Profile Header Banner -->
+      <!-- User Profile Header Banner -->
+      <div class="dash-profile-card">
+        <div class="dash-profile-info">
+          <img 
+            id="dash-user-avatar"
+            src="/assets/images/user_thang.webp" 
+            alt="Phạm Ngọc Thắng" 
+            style="width: 68px; height: 68px; border-radius: 50%; border: 2px solid #F59E0B; object-fit: cover; box-shadow: 0 4px 12px rgba(245,158,11,0.25);"
+            onerror="this.onerror=null; this.src='/assets/images/user_avatar.webp';"
+          />
+          <div>
+            <div class="dash-profile-name-row" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <h1 id="dash-user-name" style="font-family: var(--font-serif); font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+                Phạm Ngọc Thắng
+              </h1>
+              <span id="dash-user-role-badge" class="badge badge--live" style="font-size: 0.68rem; font-weight: 700; background: #D97706; border: 1px solid #F59E0B; color: #FFFFFF; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; white-space: normal; line-height: 1.35; max-width: 100%;">
+                <svg viewBox="0 0 24 24" style="width: 12px; height: 12px; stroke: #FFF; fill: none; stroke-width: 2.2; flex-shrink: 0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>QUẢN TRỊ VIÊN HỆ THỐNG (SUPER ADMIN) &bull; VIP COLLECTOR</span>
+              </span>
+            </div>
+            <div class="dash-profile-meta" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;">
+              <span>Thẻ Đấu Giá: <strong class="font-mono" style="color: #F59E0B;" id="dash-user-paddle">#PD-6651</strong></span>
+              <span class="meta-sep">&bull;</span>
+              <span style="color: #F59E0B; font-weight: 700;">Thành Viên VIP Quốc Tế</span>
+              <span class="meta-sep">&bull;</span>
+              <span>Hạn mức tín nhiệm: <strong class="font-mono price-val" style="color: #F59E0B;" id="dash-user-credit">50.000.000.000 ₫</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-profile-actions">
+          <a href="admin.html" id="dash-btn-admin" class="btn btn-outline btn-admin-portal" style="border-color: #F59E0B; color: #F59E0B; font-weight: 700; display: none; align-items: center; gap: 6px;" title="Chuyển sang bảng điều khiển quản trị sàn đấu giá">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Vào Quản Trị (Admin Portal)</span>
+          </a>
+          <button type="button" class="btn btn-primary dash-add-btn" onclick="window.openWalletModal()">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Nạp Ví</span>
+          </button>
+          <button type="button" class="btn btn-outline" onclick="window.openWithdrawModal()">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Rút Tiền</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-switch-user" onclick="window.signInWithAnotherAccount()">
+            <span>Đổi tài khoản</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 9 TABS CONTENT LAYOUT: SIDEBAR + MAIN -->
+      <div class="dash-layout">
+        
+        <!-- SIDEBAR: 9 TABS -->
+        <aside class="dash-sidebar" id="dash-sidebar-nav" aria-label="Menu chức năng cá nhân">
+          <div class="dash-sidebar-heading">
+            Hồ Sơ & Tài Chính
+          </div>
+          <button type="button" class="dash-menu-item active" data-tab="tab-profile">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>Hồ Sơ Cá Nhân</span>
+            </div>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-wallet">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+              <span>Quản Lý Ví Escrow</span>
+            </div>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-topup-history">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>Lịch Sử Nạp & Rút Tiền</span>
+            </div>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-escrow-history">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Đặt Cọc & Hoàn Tiền</span>
+            </div>
+            <span class="dash-menu-badge" id="badge-escrow-count" hidden>0</span>
+          </button>
+
+          <div class="dash-sidebar-heading">
+            Đấu Giá & Tài Sản
+          </div>
+          <button type="button" class="dash-menu-item" data-tab="tab-active-auctions">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span>Phiên Đang Tham Gia</span>
+            </div>
+            <span class="dash-menu-badge" id="badge-active-count" hidden>0</span>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-watchlist">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span>Watchlist (Theo Dõi)</span>
+            </div>
+            <span class="dash-menu-badge" id="badge-watchlist-count" hidden>0</span>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-won-lots">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>Các Phiên Đã Thắng</span>
+            </div>
+            <span class="dash-menu-badge" id="badge-won-count" hidden>0</span>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-vault">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+              <span>Kho Đồ Cá Nhân (Vault)</span>
+            </div>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tab-buy-sell-history">
+            <div class="dash-menu-item__inner">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              <span>Lịch Sử Mua & Bán</span>
+            </div>
+          </button>
+        </aside>
+
+                <!-- MAIN CONTENT: 9 PANELS -->
+        <div class="dash-content-area">
+          
+          <!-- ===================================================================
+               PANEL 1: HỒ SƠ CÁ NHÂN (PROFILE)
+               =================================================================== -->
+          <div class="dash-panel active" id="tab-profile">
+            <div class="dash-panel-card">
+              <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 20px;">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 4px;">THÔNG TIN CÁ NHÂN & TÀI KHOẢN</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0;">Hồ Sơ Thành Viên & Xác Thực Tài Khoản</h3>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0;">Thông tin cá nhân được bảo mật an toàn theo tiêu chuẩn AUCTIONENGINE.</p>
+              </div>
+              <!-- Avatar Change Section (Bug 16) -->
+              <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 22px;">
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">
+                  Ảnh Đại Diện Thành Viên (Avatar)
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                  <button type="button" hidden id="recover-local-profile" class="btn btn-outline">Khôi phục hồ sơ cũ</button><img id="prof-current-avatar-preview" src="/assets/images/user_thang.webp" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #059669; box-shadow: 0 4px 12px rgba(5,150,105,0.25);" alt="Avatar"/>
+                  <div style="flex: 1; min-width: 220px;">
+                    <input type="file" id="prof-avatar-file-input" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="window.handleAvatarUpload(event)"/>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('prof-avatar-file-input').click()" style="font-size: 0.8rem; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px;">
+                      <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                      <span>Tải Ảnh Lên Từ Máy Tính</span>
+                    </button>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">Chọn một ảnh có sẵn hoặc tải ảnh JPG, PNG, WebP tối đa 10 MB.</div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="preset-avatars-list">
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar('assets/images/user_thang.webp')" aria-label="Chọn ảnh mẫu"><img src="/assets/images/user_thang.webp" alt="" /></button>
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar(this.firstElementChild.src)" aria-label="Chọn ảnh mẫu"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="" /></button>
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar(this.firstElementChild.src)" aria-label="Chọn ảnh mẫu"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="" /></button>
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar(this.firstElementChild.src)" aria-label="Chọn ảnh mẫu"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80" alt="" /></button>
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar(this.firstElementChild.src)" aria-label="Chọn ảnh mẫu"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80" alt="" /></button>
+                      <button type="button" class="profile-avatar-option" onclick="window.selectPresetAvatar(this.firstElementChild.src)" aria-label="Chọn ảnh mẫu"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80" alt="" /></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <form id="form-user-profile" onsubmit="window.saveUserProfile(event)">
+                <div class="dash-profile-form-grid">
+                  <div class="form-group">
+                    <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 6px;">Họ và Tên</label>
+                    <input type="text" id="prof-input-name" class="form-control" required style="width: 100%; padding: 9px 12px; font-size: 0.88rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-page); color: var(--text-primary);" />
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 6px;">Email Liên Hệ</label>
+                    <input type="email" id="prof-input-email" class="form-control" required style="width: 100%; padding: 9px 12px; font-size: 0.88rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-page); color: var(--text-primary);" />
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                  <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 6px;">Địa Chỉ Bàn Giao Tài Sản & Ký Hợp Đồng</label>
+                  <input type="text" id="prof-input-address" class="form-control" style="width: 100%; padding: 9px 12px; font-size: 0.88rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-page); color: var(--text-primary);" />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                  <button type="submit" class="btn btn-primary" style="font-size: 0.84rem; padding: 8px 20px;">
+                    Lưu Thay Đổi Hồ Sơ
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 2: QUẢN LÝ VÍ ESCROW
+               =================================================================== -->
+          <div class="dash-panel" id="tab-wallet">
+            <div class="dash-panel-card" style="margin-bottom: 24px;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">
+                TÀI KHOẢN VÍ KÝ QUỸ LƯU KÝ (ESCROW CUSTODY ACCOUNT)
+              </div>
+              <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0;">Tổng Quan Tài Sản & Hạn Mức Tín Nhiệm</h3>
+
+              <div class="dash-wallet-stats-grid">
+                <div class="dash-wallet-stat-card">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Tổng Tài Sản Ví</div>
+                  <div class="font-mono price-val dash-wallet-stat-val" id="wallet-val-total" style="color: var(--text-primary);">25.360.000.000 ₫</div>
+                  <div style="font-size: 0.72rem; color: #F59E0B; margin-top: 4px;">Bảo chứng bởi Quỹ Ký Quỹ Độc Lập Escrow</div>
+                </div>
+                <div class="dash-wallet-stat-card" style="border-left: 3px solid #059669;">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Số Dư Khả Dụng (Đặt Giá)</div>
+                  <div class="font-mono text-emerald price-val dash-wallet-stat-val" id="wallet-val-available">25.000.000.000 ₫</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Sẵn sàng ký quỹ bất kỳ phiên nào</div>
+                </div>
+                <div class="dash-wallet-stat-card" style="border-left: 3px solid #D97706;">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Đang Tạm Khóa Ký Quỹ</div>
+                  <div class="font-mono text-amber price-val dash-wallet-stat-val" id="wallet-val-locked">360.000.000 ₫</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Tự động hoàn trả khi kết thúc</div>
+                </div>
+              </div>
+
+              <div class="dash-wallet-actions">
+                <button type="button" class="btn btn-primary dash-add-btn" onclick="window.openWalletModal()">
+                  <svg viewBox="0 0 24 24" style="width: 15px; height: 15px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Nạp Thêm Hạn Mức Vào Ví</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="window.openWithdrawModal()">
+                  <svg viewBox="0 0 24 24" style="width: 15px; height: 15px;"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                  <span>Rút Tiền Về Ngân Hàng</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 3: LỊCH SỬ NẠP TIỀN
+               =================================================================== -->
+          <div class="dash-panel" id="tab-topup-history">
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-card);">
+              <div class="dash-table-header">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Sổ Cái Dòng Tiền</div>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">Lịch Sử Nạp & Rút Tiền Vào Ví (Cash Flow Ledger)</h3>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="dash-data-table">
+                  <thead>
+                    <tr style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); text-align: left;">
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">MÃ GIAO DỊCH</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">PHƯƠNG THỨC</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; text-align: right;">SỐ TIỀN</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">THỜI GIAN</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; text-align: center;">TRẠNG THÁI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-topup-tbody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 4: ĐẶT CỌC & HOÀN TIỀN
+               =================================================================== -->
+          <div class="dash-panel" id="tab-escrow-history">
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-card);">
+              <div class="dash-table-header">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Bảo Chứng Escrow 15%</div>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">Lịch Sử Đặt Cọc Ký Quỹ & Hoàn Tiền</h3>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="dash-data-table dash-data-table--escrow">
+                  <thead>
+                    <tr style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); text-align: left;">
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">PHIÊN ĐẤU GIÁ</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">MÃ PIN</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; text-align: right;">SỐ TIỀN CỌC (15%)</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; text-align: center;">TRẠNG THÁI ESCROW</th>
+                      <th style="padding: 12px 18px; font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; text-align: right;">THAO TÁC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-escrow-tbody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 5: CÁC PHIÊN ĐANG THAM GIA
+               =================================================================== -->
+          <div class="dash-panel" id="tab-active-auctions">
+            <div class="dash-section-header">
+              <div>
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Đấu Giá Trực Tiếp</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px 0;">Các Phiên Bạn Đang Tham Gia Trả Giá</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Theo dõi trạng thái dẫn đầu hoặc bị vượt giá thời gian thực.</p>
+              </div>
+              <a href="auctions.html" class="btn btn-outline dash-add-btn" style="font-size: 0.78rem; gap: 5px;">
+                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Tham Gia Phiên Khác</span>
+              </a>
+            </div>
+            <div id="dash-active-grid" class="dash-cards-grid">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 6: DANH SÁCH THEO DÕI (WATCHLIST)
+               =================================================================== -->
+          <div class="dash-panel" id="tab-watchlist">
+            <div class="dash-section-header">
+              <div>
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Danh Mục Ưa Thích</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px 0;">Danh Sách Theo Dõi (Watchlist Cá Nhân)</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Các phiên đấu giá bạn đã bấm biểu tượng trái tim để nhận thông báo biến động giá.</p>
+              </div>
+              <a href="auctions.html" class="btn btn-outline" style="font-size: 0.78rem;">Khám Phá Sàn Đấu Giá</a>
+            </div>
+            
+            <div id="dash-watchlist-grid" class="dash-cards-grid">
+              <!-- Populated via JS -->
+            </div>
+            
+            <div id="dash-watchlist-empty" style="display: none; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 48px 24px; text-align: center;">
+              <svg style="width: 44px; height: 44px; color: #DC2626; margin: 0 auto 12px auto; display: block;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Watchlist Của Bạn Đang Trống</h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 18px; max-width: 460px; margin-left: auto; margin-right: auto;">Hãy nhấn biểu tượng trái tim trên các phiên đấu giá ở Trang Chủ hoặc trang Khám Phá để lưu lại theo dõi.</p>
+              <a href="auctions.html" class="btn btn-primary" style="font-size: 0.84rem;">Khám Phá Các Phiên Đang Mở</a>
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 7: CÁC PHIÊN ĐÃ THẮNG
+               =================================================================== -->
+          <div class="dash-panel" id="tab-won-lots">
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 20px;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Chứng Thực Quyền Sở Hữu</div>
+              <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px 0;">Các Phiên Đấu Giá Bạn Đã Thắng Thầu</h3>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Hoàn tất thanh toán số tiền còn lại và in Chứng Thư Bán Hàng & Chuyển Nhượng Sở Hữu chính thức.</p>
+            </div>
+            <div id="dash-won-grid" style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 8: KHO ĐỒ CÁ NHÂN (VAULT / INVENTORY)
+               =================================================================== -->
+          <div class="dash-panel" id="tab-vault">
+            <div class="dash-section-header">
+              <div>
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Lưu Ký Tài Sản Quý Giá</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px 0;">Kho Đồ Cá Nhân & Bộ Sưu Tập (Personal Vault)</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Các kiệt tác bạn sở hữu hợp pháp. Bấm 1-click để đưa lên sàn bán lại (Resell) bất kỳ lúc nào.</p>
+              </div>
+              <a href="seller-studio.html" class="btn btn-primary dash-add-btn" style="font-size: 0.78rem; gap: 5px;">
+                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Ký Gửi Vật Phẩm Mới</span>
+              </a>
+            </div>
+            <div id="dash-vault-grid" class="dash-cards-grid">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- ===================================================================
+               PANEL 9: LỊCH SỬ MUA VÀ BÁN
+               =================================================================== -->
+          <div class="dash-panel" id="tab-buy-sell-history">
+            <div class="dash-panel-card">
+              <div class="dash-section-header" style="margin-bottom: 16px;">
+                <div>
+                  <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #F59E0B; font-weight: 700; margin-bottom: 2px;">Thẩm Định & Niêm Yết</div>
+                  <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">Các Phiên Do Bạn Đăng Bán</h3>
+                </div>
+                <a href="seller-studio.html" class="btn btn-primary dash-add-btn" style="font-size: 0.78rem; gap: 5px;">
+                  <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Đăng Bán Phiên Mới</span>
+                </a>
+              </div>
+              <div id="dash-listed-lots-list" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer Root -->
+  <div id="site-footer-root"></div>
+
+  <!-- Modals Root -->
+  <div id="modals-root"></div>
+
+  <!-- Scripts -->
+
+  <!-- Modular Page Script Entry Point -->
+  <script type="module" src="/src/js/pages/dashboard.js"></script>
+</body>
+</html>

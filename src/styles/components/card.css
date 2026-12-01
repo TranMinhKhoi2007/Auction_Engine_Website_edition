@@ -1,0 +1,395 @@
+/* ==========================================================================
+   3. AUCTION LOT CARD (UNIFIED HOMEPAGE & CATALOG STYLE)
+   ========================================================================== */
+.lot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.lot-card:hover {
+  transform: translateY(-3px);
+  border-color: #111315;
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .lot-card:hover {
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.lot-card--urgent {
+  border-color: var(--accent-danger);
+}
+
+.lot-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+}
+
+.lot-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.lot-card:hover .lot-card__img {
+  transform: scale(1.03);
+}
+
+.lot-card__top-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lot-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+/* Circular Heart Watchlist Button (Fixed 34x34, zero horizontal oval padding) */
+.lot-card-heart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: auto;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 !important;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lot-card-heart-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke: currentColor;
+  fill: none;
+  transition: fill 0.2s ease;
+}
+
+.lot-card-heart-btn:hover,
+.lot-card-heart-btn.active {
+  background: #FFFFFF;
+  color: #DC2626;
+  border-color: #DC2626;
+}
+
+.lot-card-heart-btn.active svg {
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
+}
+
+/* Admin quick delete inside media container */
+.lot-card-admin-del-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 6;
+  background: rgba(220, 38, 38, 0.92);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+.lot-card-admin-del-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.lot-card__body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.lot-card__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+
+.lot-card__meta-row .lot-card__category {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.lot-card-pin-badge {
+  background: var(--bg-canvas);
+  color: var(--text-muted);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  flex-shrink: 0;
+}
+
+.lot-card__title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7rem;
+}
+
+.lot-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lot-card__title a:hover {
+  color: var(--accent-primary);
+}
+
+/* Data strip: left-aligned content throughout */
+.lot-card__data-strip {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: 12px;
+  text-align: left;
+  min-width: 0;
+}
+
+.lot-card__data-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+}
+
+.lot-card__data-timer-col {
+  flex-shrink: 0;
+}
+
+.lot-card__data-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.lot-card__price {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #10B981;
+  white-space: nowrap;
+}
+
+.lot-card__timer {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lot-card__action-btn {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Responsive Compact 2-Column Mobile Card Layout */
+@media (max-width: 768px) {
+  .lot-card {
+    border-radius: 8px !important;
+  }
+
+  .lot-card__media {
+    aspect-ratio: 16 / 11 !important;
+  }
+
+  .lot-card__top-overlay {
+    top: 6px !important;
+    left: 6px !important;
+    right: 44px !important;
+  }
+
+  .lot-card__top-overlay .badge {
+    font-size: 0.56rem !important;
+    padding: 2px 5px !important;
+    letter-spacing: 0 !important;
+    line-height: 1.15 !important;
+  }
+
+  .lot-card-heart-btn {
+    top: 6px !important;
+    right: 6px !important;
+    left: auto !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  .lot-card-heart-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .lot-card-admin-del-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    bottom: 6px !important;
+    right: 6px !important;
+    left: auto !important;
+  }
+
+  .lot-card-admin-del-text {
+    display: none !important;
+  }
+
+  .lot-card__body {
+    padding: 8px 10px 10px !important;
+  }
+
+  .lot-card__meta-row {
+    gap: 4px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .lot-card__meta-row .lot-card__category {
+    font-size: 0.64rem !important;
+  }
+
+  .lot-card-pin-badge {
+    font-size: 0.56rem !important;
+    padding: 1px 5px !important;
+  }
+
+  .lot-card__title {
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+    margin: 0 0 6px 0 !important;
+    min-height: 1.95rem !important;
+    max-height: 1.95rem !important;
+  }
+
+  .lot-card__data-strip {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 4px !important;
+    margin-bottom: 8px !important;
+    padding: 6px 8px !important;
+  }
+
+  .lot-card__data-col {
+    width: 100%;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  .lot-card__data-label {
+    font-size: 0.56rem !important;
+  }
+
+  .lot-card__price {
+    font-size: 0.78rem !important;
+  }
+
+  .lot-card__timer {
+    font-size: 0.7rem !important;
+  }
+
+  .lot-card__action-btn {
+    padding: 6px 8px !important;
+    font-size: 0.72rem !important;
+    gap: 4px !important;
+  }
+
+  .lot-card__action-btn svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}

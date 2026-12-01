@@ -1,0 +1,111 @@
+/* ==========================================================================
+   4. FORM CONTROLS (.form-group, .form-control)
+   ========================================================================== */
+.form-group {
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font: 600 .85rem/1.45 var(--font-control);
+  letter-spacing: normal;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.form-control {
+  font-family: var(--font-control);
+  width: 100%;
+  padding: 10px 14px;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-control:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-feedback {
+  font-size: 0.72rem;
+  margin-top: 4px;
+}
+
+.form-feedback--error {
+  color: var(--accent-danger);
+}
+
+.form-feedback--success {
+  color: var(--accent-bid);
+}
+
+/* Auth Modal Password Eye Toggle & Custom JS Validation States */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrap .form-control {
+  font-family: var(--font-control);
+  padding-right: 42px;
+}
+
+.password-input-wrap .password-toggle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.password-input-wrap .password-toggle-btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.form-control.is-invalid,
+[data-theme="dark"] .form-control.is-invalid {
+  border-color: var(--accent-danger, #EF4444) !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35) !important;
+}
+
+.form-control.is-invalid:focus,
+[data-theme="dark"] .form-control.is-invalid:focus {
+  border-color: var(--accent-danger, #EF4444) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+}
+
+.auth-field-error {
+  display: none;
+  font-size: 0.72rem;
+  color: var(--accent-danger, #EF4444);
+  margin-top: 5px;
+  line-height: 1.35;
+}
+
+.auth-field-error.is-visible {
+  display: block;
+}

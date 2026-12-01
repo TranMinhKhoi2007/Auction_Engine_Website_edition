@@ -1,0 +1,208 @@
+/* === SELLER-STUDIO Page Styles === */
+/* Category Selector Buttons */
+    .cat-btn-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: var(--space-4);
+    }
+    .cat-select-btn {
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .cat-select-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+    .cat-select-btn {
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .cat-select-btn:hover {
+      border-color: #F59E0B;
+      color: #F59E0B;
+    }
+    .cat-select-btn.active {
+      border-color: #F59E0B !important;
+      color: #FFFFFF !important;
+      background: #F59E0B !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+    }
+
+    /* Duration Pills */
+    .duration-pills-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-3);
+    }
+    .duration-pill-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .duration-pill-btn:hover {
+      border-color: #F59E0B;
+      color: #F59E0B;
+    }
+    .duration-pill-btn.active {
+      background: #F59E0B !important;
+      border-color: #F59E0B !important;
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+    }
+
+    /* Preset Photos Grid */
+    .preset-img-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 768px) {
+      .preset-img-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .preset-img-thumb {
+      height: 70px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      background: var(--bg-subtle);
+      transition: all var(--transition-fast);
+    }
+    .preset-img-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .preset-img-thumb:hover {
+      border-color: var(--border-color);
+      transform: translateY(-2px);
+    }
+    .preset-img-thumb.selected {
+      border-color: var(--accent-emerald) !important;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+    }
+    .thumb-tag {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFFFFF;
+      font-size: 0.6rem;
+      text-align: center;
+      padding: 2px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 2-Column Studio Layout */
+    .seller-studio-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .seller-studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Success Modal */
+    .success-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .success-modal.active {
+      display: flex;
+    }
+  
+    /* Explicit High-Contrast Fix for Buttons in Light & Dark Mode */
+    .cat-select-btn {
+      background: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-color) !important;
+    }
+    .cat-select-btn:hover {
+      border-color: #F59E0B !important;
+      color: #F59E0B !important;
+    }
+    .cat-select-btn.active,
+    [data-theme="dark"] .cat-select-btn.active {
+      background: #F59E0B !important;
+      color: #FFFFFF !important;
+      border-color: #F59E0B !important;
+      font-weight: 700 !important;
+    }
+    .duration-pill-btn {
+      background: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-color) !important;
+    }
+    .duration-pill-btn:hover {
+      border-color: #F59E0B !important;
+      color: #F59E0B !important;
+    }
+    .duration-pill-btn.active,
+    [data-theme="dark"] .duration-pill-btn.active {
+      background: #F59E0B !important;
+      color: #FFFFFF !important;
+      border-color: #F59E0B !important;
+      font-weight: 700 !important;
+    }
+
+.seller-studio-grid > *, .seller-studio-grid form, .seller-studio-grid .form-group { min-width: 0; }
+@media(max-width: 600px) {
+  .seller-studio-grid { grid-template-columns: minmax(0,1fr); }
+  .seller-studio-grid > div { padding: var(--space-4) !important; }
+  .seller-studio-grid form > div[style*="grid-template-columns"] { grid-template-columns: minmax(0,1fr) !important; }
+  .seller-studio-grid input { max-width: 100%; }
+}
+
+.preview-photo-note:not([hidden]) { display: grid; place-items: center; height: 100%; padding: var(--space-4); text-align: center; color: var(--text-secondary); font-size: .85rem; }

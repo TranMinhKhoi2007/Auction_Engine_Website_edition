@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <script src="/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUCTIONENGINE • Sàn Đấu Giá Trực Tuyến Quốc Tế</title>
+  <meta name="description" content="AUCTIONENGINE - Sàn đấu giá trực tuyến quốc tế hàng đầu dành cho Đồng hồ cơ, Siêu xe, Thiết bị công nghệ nguyên mẫu và Kiệt tác nghệ thuật. Đăng nhập hoặc Đăng ký để nhận Thẻ Đấu Giá #Paddle ID.">
+
+
+  <!-- Standard Swiss Editorial Design System Stylesheets -->
+  <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/layout.css">
+  <link rel="stylesheet" href="/src/styles/components/index.css">
+  <link rel="stylesheet" href="/src/styles/pages/welcome.css">
+  <link rel="stylesheet" href="/src/styles/components/collection-cover.css">
+  <script type="module" src="/src/js/components/collection-cover.js"></script>
+</head>
+<body>
+
+  <!-- Top Executive Navigation Bar -->
+  <header class="welcome-header">
+    <div class="welcome-header__inner">
+      
+      <!-- Left: Logo & Brand Name -->
+      <a href="welcome.html" class="header-brand" title="AUCTIONENGINE International Fine Auctions">
+        <svg class="ae-brand-emblem" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.24));">
+  <defs>
+    <linearGradient id="aeWlcBg" x1="2" y1="2" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B2130"/>
+      <stop offset="55%" stop-color="#0F131C"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="aeWlcGold" x1="8" y1="4" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="aeWlcMono" x1="19" y1="8" x2="19" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 2.2H26L35.8 12V26L26 35.8H12L2.2 26V12Z"
+        fill="url(#aeWlcBg)"
+        stroke="url(#aeWlcGold)"
+        stroke-width="1.35"
+        stroke-linejoin="miter"/>
+  <path d="M19 8.4L27.8 28.4H24.3L19 15.8L13.7 28.4H10.2Z"
+        fill="url(#aeWlcMono)"
+        stroke="none"/>
+  <path d="M13.28 21.4H24.72L25.86 24H12.14Z"
+        fill="url(#aeWlcGold)"
+        stroke="none"/>
+</svg>
+        <div class="brand-text-wrap">
+          <div class="brand-name">AUCTION<span style="color: #F59E0B;">ENGINE</span></div>
+          <div class="brand-sub">SÀN ĐẤU GIÁ TRỰC TUYẾN QUỐC TẾ</div>
+        </div>
+      </a>
+
+      <!-- Center: 3 Clean Navigation Links -->
+      <nav class="header-nav-center" aria-label="Điều hướng chính">
+        <a href="#about-hero" class="nav-anchor">Giới Thiệu Sàn</a>
+        <a href="#featured-lots" class="nav-anchor">Phiên Tiêu Điểm</a>
+        <a href="#escrow-standards" class="nav-anchor">Quy Trình Bảo Chứng</a>
+      </nav>
+
+      <!-- Right: Action Buttons -->
+      <div class="header-actions" id="header-auth-actions">
+        <button type="button" class="btn-header-outline" onclick="openAuthModal('register')">
+          Đăng ký
+        </button>
+        <button type="button" class="btn-header-gold" onclick="openAuthModal('login')">
+          <span>Đăng Nhập</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Full-Bleed Executive Luxury Hero Showcase (Patek Philippe Haute Horlogerie) -->
+  <section class="collection-cover" id="about-hero" data-gallery-start="0" aria-label="Sàn đấu giá trực tuyến">
+  <div class="collection-images" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="/assets/images/patek_nautilus_profile-small.webp"><img class="current" src="/assets/images/patek_nautilus_profile.webp" srcset="/assets/images/patek_nautilus_profile-small.webp 520w, /assets/images/patek_nautilus_profile.webp 1200w" sizes="(max-width: 760px) 100vw, 63vw" alt="" fetchpriority="high"></picture></div>
+  <div class="collection-copy">
+    <h1>Sàn đấu giá trực tuyến</h1>
+    <p>Khám phá đồng hồ, hội họa và xe sưu tầm. Đăng nhập để theo dõi hiện vật và trả giá ngay trong phòng đấu.</p>
+    <div class="collection-actions"><button type="button" id="btn-hero-primary-action" class="collection-primary" onclick="openAuthModal('login')">Đăng nhập để tham gia</button><a class="collection-secondary" href="#featured-lots">Xem các phiên</a></div>
+  </div>
+  <div class="collection-controls" aria-label="Điều khiển ảnh bìa"></div>
+</section>
+
+  <!-- Featured Lots Showcase Section -->
+  <section class="section-wrap" id="featured-lots">
+    <div class="section-header">
+      <div>
+        <div class="section-tag">DANH MỤC TUYỂN CHỌN</div>
+        <h2 class="section-title">Các phiên đáng chú ý</h2>
+      </div>
+    </div>
+
+    <!-- 4 Featured Cards Grid (Dynamic from Store - Bug 2) -->
+    <div class="lots-grid" id="welcome-lots-grid">
+      <!-- Populated dynamically via renderWelcomeLots() from real localStorage lots -->
+    </div>
+  </section>
+
+  <!-- Escrow Standards Section -->
+  <section class="section-wrap" id="escrow-standards" style="margin-bottom: 70px;">
+
+    <h2 class="section-title">Trước khi trả giá</h2>
+
+    <div class="standards-grid">
+      <div class="standard-card">
+        <div class="standard-num">01</div>
+        <div class="standard-title">Cấp thẻ đấu giá (#Paddle ID)</div>
+        <p class="standard-text">Mỗi thành viên được cấp một mã biển số định danh riêng kèm ví ký quỹ độc lập, bảo mật và minh bạch toàn bộ lịch sử đấu giá.</p>
+      </div>
+
+      <div class="standard-card">
+        <div class="standard-num">02</div>
+        <div class="standard-title">Bảo chứng ký quỹ Escrow 15%</div>
+        <p class="standard-text">Bạn ký quỹ 15% giá khởi điểm. Khi phiên kết thúc, tiền cọc được hoàn vào ví nếu bạn không trúng.</p>
+      </div>
+
+      <div class="standard-card">
+        <div class="standard-num">03</div>
+        <div class="standard-title">Gia hạn cuối phiên</div>
+        <p class="standard-text">Tự động gia hạn 30 giây khi có lượt đặt giá cạnh tranh ở những giây cuối cùng, đảm bảo sự công bằng tối đa cho mọi nhà sưu tầm.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Executive Footer -->
+  <footer class="welcome-footer">
+    <div style="max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-weight: 800; color: #F8FAFC;">AUCTIONENGINE</span>
+        <span>&bull;</span>
+        <span>International Fine Auctions S.A.</span>
+      </div>
+      <div>
+        <span>Bảo chứng Ký quỹ 15% &bull; Khớp lệnh Realtime &bull; Anti-Sniping Protection</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+
+  <!-- Modular Page Script Entry Point -->
+  <script type="module" src="/src/js/pages/welcome.js"></script>
+</body>
+</html>

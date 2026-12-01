@@ -1,0 +1,30 @@
+/* ==========================================================================
+   7. CLEAN DATA TABLES (.table-editorial)
+   ========================================================================== */
+.table-editorial {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.table-editorial th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.table-editorial td {
+  padding: 10px 12px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.table-editorial tr:last-child td {
+  border-bottom: none;
+}

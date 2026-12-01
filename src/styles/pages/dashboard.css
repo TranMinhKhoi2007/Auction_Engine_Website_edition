@@ -1,0 +1,412 @@
+/* === DASHBOARD Page Styles === */
+.dash-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.dash-content-area {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dash-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 86px;
+}
+
+.dash-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+
+.dash-menu-item__inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dash-menu-item__inner span {
+  overflow-wrap: anywhere;
+}
+
+.dash-menu-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.dash-menu-item:hover svg {
+  stroke: var(--text-primary);
+}
+
+.dash-menu-item.active {
+  background: var(--bg-subtle);
+  color: var(--text-primary) !important;
+  border-left: 3px solid #F59E0B;
+}
+
+.dash-menu-item svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-muted);
+  stroke-width: 1.75;
+  fill: none;
+  flex-shrink: 0;
+  transition: stroke 0.15s ease;
+}
+
+.dash-menu-item.active svg {
+  stroke: #F59E0B !important;
+}
+
+[data-theme="light"] .dash-menu-item.active svg {
+  stroke: #D97706 !important;
+}
+
+.dash-menu-badge {
+  background: rgba(245, 158, 11, 0.18);
+  color: #F59E0B;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dash-menu-item:not(.active) .dash-menu-badge {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.dash-panel {
+  display: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dash-panel.active {
+  display: block;
+}
+
+.dash-panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dash-table-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dash-section-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dash-section-header > div {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.dash-profile-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.dash-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.dash-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dash-profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dash-wallet-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dash-wallet-stat-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  min-width: 0;
+}
+
+.dash-wallet-stat-val {
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.dash-wallet-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dash-wallet-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dash-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+
+.dash-data-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.dash-data-table--escrow {
+  min-width: 720px;
+}
+
+.dash-sidebar-heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 6px 10px 8px 10px;
+}
+
+@media (max-width: 1120px) {
+  .dash-wallet-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .dash-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dash-profile-card {
+    padding: 16px;
+    gap: 16px;
+  }
+  .dash-profile-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+  }
+  .dash-profile-name-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px !important;
+  }
+  #dash-user-role-badge {
+    white-space: normal !important;
+    line-height: 1.35 !important;
+    max-width: 100% !important;
+    word-break: break-word !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 0.68rem !important;
+    padding: 4px 8px !important;
+  }
+  .dash-profile-meta {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+  .dash-profile-meta .meta-sep {
+    display: none;
+  }
+  .dash-profile-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .dash-profile-actions a.btn-admin-portal {
+    grid-column: span 2;
+    width: 100%;
+    justify-content: center;
+    padding: 9px 12px !important;
+    font-size: 0.8rem !important;
+  }
+  .dash-profile-actions button {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    padding: 8px 4px !important;
+    font-size: 0.78rem !important;
+  }
+  .dash-profile-actions button span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dash-profile-actions .btn-switch-user {
+    grid-column: span 2;
+    padding: 7px 10px !important;
+    font-size: 0.76rem !important;
+  }
+  .dash-panel-card {
+    padding: 16px;
+  }
+  .dash-table-header {
+    padding: 14px 16px;
+  }
+  .dash-profile-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-wallet-stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dash-wallet-actions {
+    flex-direction: column;
+  }
+  .dash-wallet-actions .btn {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+  .dash-section-header > a.btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.profile-avatar-option {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.profile-avatar-option img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.profile-avatar-option:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Non-interactive status pill for settled won lots (distinct from action buttons). */
+.dash-won-status-label {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dash-won-status-label--pending {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+}
+
+[data-theme="light"] .dash-won-status-label {
+  color: #059669;
+}
+
+[data-theme="light"] .dash-won-status-label--pending {
+  color: #dc2626;
+}
+
+@media (max-width: 600px) {
+  #dash-won-grid > div,
+  #dash-listed-lots-list > div {
+    padding: 14px !important;
+  }
+  #dash-won-grid > div > div:first-child,
+  #dash-listed-lots-list > div > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .dash-won-status-label {
+    white-space: normal;
+  }
+}
