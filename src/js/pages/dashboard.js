@@ -400,7 +400,22 @@ if (document.readyState === 'loading') {
         var listedLots = store.getUserListedLots ? store.getUserListedLots() : [];
         var listContainer = document.getElementById('dash-listed-lots-list');
         if (listContainer) {
-          listContainer.innerHTML = listedLots.map(function(r) {
+          if (!listedLots || listedLots.length === 0) {
+            listContainer.innerHTML = `
+              <div class="dash-listed-empty">
+                <div class="dash-listed-empty__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                </div>
+                <div class="dash-listed-empty__title">Bạn chưa đăng bán phiên đấu giá nào</div>
+                <p class="dash-listed-empty__desc">Hiện vật sau khi niêm yết sẽ được thẩm định và mở sàn trực tiếp đến các nhà sưu tầm.</p>
+              </div>
+            `;
+          } else {
+            listContainer.innerHTML = listedLots.map(function(r) {
             var badgeClass = r.status === 'WAITING'
               ? 'badge badge--waiting'
               : (r.status === 'REJECTED' ? 'badge badge--rejected' : 'badge badge--live');
@@ -435,6 +450,7 @@ if (document.readyState === 'loading') {
               </div>
             `;
           }).join('');
+          }
         }
       }
 
