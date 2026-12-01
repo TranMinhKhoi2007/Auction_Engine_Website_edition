@@ -12,6 +12,7 @@ import { AureliaApp } from '../core/state.js';
 import { authService } from '../core/auth.js';
 import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
 import { catalogPhoto } from '../core/catalog-photo.js';
+import { findRoomByPin, submitPinWithValidation, bindPinErrorReset } from '../core/room-pin.js';
 import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
@@ -87,7 +88,7 @@ if (document.readyState === 'loading') {
 
       var urlParams = new URLSearchParams(window.location.search);
       var roomParam = urlParams.get('room') || urlParams.get('id') || '839201';
-      var currentRoom = store.getRoom(roomParam);
+      var currentRoom = store.getRoom(roomParam) || findRoomByPin(roomParam, store);
       var roomPin = String(currentRoom?.roomPin || roomParam).trim().replace(/^#/, '');
       var syncOverlay = document.getElementById('room-syncing-overlay');
       var syncTimer;
@@ -99,15 +100,63 @@ if (document.readyState === 'loading') {
         syncStatus.classList.toggle('is-connected', connected);
       }
 
-      if (!currentRoom && syncOverlay) {
+      function hideRoomSyncOverlay() {
+        clearTimeout(syncTimer);
+        if (!syncOverlay) return;
+        syncOverlay.style.display = 'none';
+        syncOverlay.classList.remove('is-not-found');
+      }
+
+      function showRoomNotFoundState() {
+        clearTimeout(syncTimer);
+        if (clockInterval) {
+          clearInterval(clockInterval);
+          clockInterval = null;
+        }
+        if (!syncOverlay) return;
         syncOverlay.style.display = 'flex';
-        syncTimer = setTimeout(function() {
-          document.getElementById('sync-spinner').style.display = 'none';
-          document.getElementById('sync-overlay-title').textContent = 'Chưa nhận được dữ liệu phòng';
-          document.getElementById('sync-overlay-desc').textContent =
-            'Kiểm tra mã PIN hoặc nhờ chủ phòng mở phiên rồi thử kết nối lại.';
-          document.getElementById('sync-overlay-actions').style.display = 'flex';
-        }, 10000);
+        syncOverlay.classList.add('is-not-found');
+        var spinner = document.getElementById('sync-spinner');
+        var nfIcon = document.getElementById('sync-notfound-icon');
+        var titleEl = document.getElementById('sync-overlay-title');
+        var descEl = document.getElementById('sync-overlay-desc');
+        var actionsEl = document.getElementById('sync-overlay-actions');
+        var badgeEl = document.getElementById('sync-notfound-pin-badge');
+        if (spinner) spinner.style.display = 'none';
+        if (nfIcon) nfIcon.style.display = 'inline-flex';
+        if (titleEl) titleEl.textContent = 'Không tìm thấy phòng đấu giá';
+        if (descEl) descEl.textContent = 'Mã phòng không chính xác hoặc phiên đấu giá này đã bị hủy.';
+        if (badgeEl) {
+          badgeEl.style.display = roomPin ? 'inline-block' : 'none';
+          badgeEl.textContent = roomPin ? ('Mã phòng #' + roomPin) : '';
+        }
+        if (actionsEl) actionsEl.style.display = 'flex';
+      }
+
+      var nfForm = document.getElementById('notfound-pin-form');
+      var nfInput = document.getElementById('notfound-pin-input');
+      var nfBtn = document.getElementById('btn-notfound-pin-submit');
+      bindPinErrorReset(nfInput);
+      if (nfForm) {
+        nfForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          submitPinWithValidation({
+            rawPin: nfInput ? nfInput.value : '',
+            inputEl: nfInput,
+            submitBtn: nfBtn,
+            loadingText: 'Đang kiểm tra...',
+          });
+        });
+      }
+
+      if (!currentRoom && syncOverlay) {
+        var loadedRooms = store.getRooms ? store.getRooms() : [];
+        if (loadedRooms.length > 0) {
+          showRoomNotFoundState();
+        } else {
+          syncOverlay.style.display = 'flex';
+          syncTimer = setTimeout(showRoomNotFoundState, 3500);
+        }
       }
 
       window.addEventListener('auction-connection', event => showPeerStatus(event.detail));
@@ -254,8 +303,16 @@ if (document.readyState === 'loading') {
       // 5. Render Room Data & State
       var lastKnownLeaderUid = (currentRoom && currentRoom.leaderUid) || '';
       function renderRoom() {
-        var room = store.getRoom(window.roomId);
-        if (!room) return;
+        var room = store.getRoom(window.roomId || roomParam) || findRoomByPin(roomParam, store);
+        if (!room) {
+          var loadedRooms = store.getRooms ? store.getRooms() : [];
+          if (currentRoom || loadedRooms.length > 0) {
+            showRoomNotFoundState();
+          }
+          return;
+        }
+        window.roomId = room.roomId;
+        hideRoomSyncOverlay();
         currentRoom = room;
         lastKnownLeaderUid = room.leaderUid || '';
 

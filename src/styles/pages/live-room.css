@@ -727,3 +727,178 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Layer 2: Room Syncing Overlay & 404 Not Found State */
+.room-sync-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-page, #09090b);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.room-notfound-card {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 28px;
+  border-radius: 14px;
+  background: var(--bg-surface, #18181b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  box-shadow: var(--shadow-md, 0 20px 50px rgba(0, 0, 0, 0.45));
+}
+
+.room-sync-overlay:not(.is-not-found) .room-notfound-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.room-sync-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(245, 158, 11, 0.2);
+  border-top-color: #f59e0b;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 20px;
+}
+
+.room-notfound-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #f87171;
+  margin-bottom: 16px;
+}
+
+[data-theme="light"] .room-notfound-icon {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.room-notfound-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.room-notfound-pin-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-primary, #f59e0b);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.room-notfound-title {
+  color: var(--text-primary);
+  font-size: clamp(1.2rem, 3vw, 1.45rem);
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+}
+
+.room-notfound-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0 0 22px 0;
+  max-width: 360px;
+}
+
+.room-notfound-actions {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.room-notfound-cta {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.room-notfound-pin-form {
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.room-notfound-pin-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.room-notfound-pin-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.room-notfound-pin-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-color);
+  background: var(--bg-canvas, var(--bg-page));
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.08em;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.room-notfound-pin-input:focus {
+  border-color: var(--accent-primary, #f59e0b);
+}
+
+.room-notfound-pin-input.is-pin-invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.room-notfound-pin-btn {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .room-notfound-card {
+    padding: 28px 18px;
+  }
+  .room-notfound-pin-row {
+    flex-direction: column;
+  }
+  .room-notfound-pin-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -4,22 +4,21 @@
  */
 
 import { catalogPhoto } from '../../core/catalog-photo.js';
+import { findRoomByPin, submitPinWithValidation, clearPinErrorState, bindPinErrorReset } from '../../core/room-pin.js';
 
 export function bindPinModalEvents() {
   const executePinBtn = document.getElementById('btn-modal-execute-pin');
   const pinInput = document.getElementById('modal-pin-input-field');
 
+  bindPinErrorReset(pinInput);
+
   const executeJoin = () => {
-    const pin = pinInput ? pinInput.value.trim() : '';
-    if (!pin) {
-      if (window.showToast) {
-        window.showToast('Thiếu mã PIN', 'Vui lòng nhập mã PIN 6 số của phòng đấu giá!', 'warning');
-      } else {
-        alert('Vui lòng nhập mã PIN 6 số!');
-      }
-      return;
-    }
-    window.joinRoomByPin(pin);
+    submitPinWithValidation({
+      rawPin: pinInput ? pinInput.value : '',
+      inputEl: pinInput,
+      submitBtn: executePinBtn,
+      loadingText: 'Đang kiểm tra...',
+    });
   };
 
   if (executePinBtn) executePinBtn.addEventListener('click', executeJoin);
@@ -49,6 +48,7 @@ export function setupRoomModalHandlers() {
     setTimeout(() => {
       const input = document.getElementById('modal-pin-input-field');
       if (input) {
+        clearPinErrorState(input);
         input.value = '';
         input.focus();
       }
@@ -56,23 +56,24 @@ export function setupRoomModalHandlers() {
   };
 
   window.joinRoomByPin = function(pin) {
-    const store = window.AureliaApp || window.AuctionStore || window.dbService;
-    const cleanPin = String(pin || '').replace('#', '').trim();
-    if (!cleanPin) {
-      if (window.showToast) {
-        window.showToast('Thiếu mã PIN', 'Vui lòng nhập mã PIN phòng đấu giá!', 'warning');
-      }
+    const pinInput = document.getElementById('modal-pin-input-field');
+    const modal = document.getElementById('modal-enter-pin');
+    const modalOpen = modal?.classList.contains('modal--active');
+    const executePinBtn = modalOpen ? document.getElementById('btn-modal-execute-pin') : null;
+    const activeInput = modalOpen ? pinInput : null;
+
+    const room = findRoomByPin(pin);
+    if (room && !modalOpen) {
+      window.location.href = `live-room.html?room=${encodeURIComponent(room.roomPin || room.roomId)}`;
       return;
     }
-    const rooms = store ? store.getRooms() : [];
-    const room = rooms.find(r =>
-      String(r.roomPin) === cleanPin ||
-      String(r.roomId).toLowerCase() === cleanPin.toLowerCase() ||
-      String(r.roomId).endsWith(cleanPin) ||
-      String(r.id).endsWith(cleanPin) ||
-      String(r.lotNumber) === cleanPin
-    );
-    window.location.href = `live-room.html?room=${room ? room.roomPin : cleanPin}`;
+
+    submitPinWithValidation({
+      rawPin: pin,
+      inputEl: activeInput,
+      submitBtn: executePinBtn,
+      loadingText: 'Đang kiểm tra...',
+    });
   };
 
   window.openAuctionResultModal = function(data) {

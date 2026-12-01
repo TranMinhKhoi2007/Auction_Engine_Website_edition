@@ -1,4 +1,5 @@
 import {normalizeSearch, matchesRoomSearch} from '../core/room-search.js';
+import { submitPinWithValidation, bindPinErrorReset } from '../core/room-pin.js';
 import { createBrandLogoSvg } from './brand-logo.js';
 /**
  * AUCTION ENGINE - HEADER COMPONENT (v5.0)
@@ -84,6 +85,22 @@ function renderHeader() {
   const query = oldSearch?.value;
   const keepFocus = oldSearch && document.activeElement === oldSearch;
   const caret = oldSearch?.selectionStart;
+
+  const oldPin = headerContainer.querySelector("#header-quick-pin");
+  const oldPinGroup = headerContainer.querySelector("#header-quick-pin-group");
+  const oldPinBtn = headerContainer.querySelector("#btn-header-quick-pin");
+  const pinValue = oldPin?.value;
+  const keepPinFocus = oldPin && document.activeElement === oldPin;
+  const pinCaretStart = oldPin?.selectionStart;
+  const pinCaretEnd = oldPin?.selectionEnd;
+  const pinInvalid = oldPinGroup?.classList.contains('is-pin-invalid');
+  const pinChecking = oldPinBtn?.dataset.checking === '1';
+
+  const oldMobilePin = headerContainer.querySelector("#mobile-quick-pin");
+  const oldMobilePinGroup = headerContainer.querySelector("#mobile-quick-pin-group");
+  const mobilePinValue = oldMobilePin?.value;
+  const keepMobilePinFocus = oldMobilePin && document.activeElement === oldMobilePin;
+  const mobilePinInvalid = oldMobilePinGroup?.classList.contains('is-pin-invalid');
   headerContainer.innerHTML = `
     <!-- =======================================================================
          TẦNG 1: UTILITY BAR (Desktop Only - Cao 38px, Nền mực in #0F172A)
@@ -101,7 +118,7 @@ function renderHeader() {
         <div class="utility-bar__right">
           
           <!-- Quick PIN Input -->
-          <div class="utility-bar__pin-group" title="Nhập mã PIN 6 số để vào thẳng phòng đấu giá">
+          <div class="utility-bar__pin-group" id="header-quick-pin-group" title="Nhập mã PIN 6 số để vào thẳng phòng đấu giá">
             <svg onclick="window.openPinModal()" title="Bấm để mở danh sách phòng đấu giá & mã PIN" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: #94A3B8; cursor: pointer; flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <input 
               type="text" 
@@ -114,6 +131,7 @@ function renderHeader() {
             />
             <button 
               type="button" 
+              id="btn-header-quick-pin"
               onclick="window.submitHeaderPin()" 
               title="Bấm để vào phòng đấu giá"
               class="utility-pin-btn"
@@ -331,7 +349,7 @@ function renderHeader() {
 
       <!-- Quick PIN Box in Mobile Drawer -->
       <div style="padding: 0 16px 12px 16px;">
-        <div style="display: flex; gap: 6px; background: var(--bg-page); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 6px;">
+        <div id="mobile-quick-pin-group" class="mobile-drawer__pin-group">
           <input 
             type="text" 
             id="mobile-quick-pin" 
@@ -340,7 +358,7 @@ function renderHeader() {
             style="flex: 1; background: transparent; border: none; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; text-align: center; color: var(--text-primary); outline: none;"
             onkeydown="if(event.key==='Enter'){event.preventDefault(); window.submitMobilePin();}"
           />
-          <button type="button" class="btn btn-primary" onclick="window.submitMobilePin()" style="font-size: 0.72rem; padding: 4px 10px;">
+          <button type="button" id="btn-mobile-quick-pin" class="btn btn-primary" onclick="window.submitMobilePin()" style="font-size: 0.72rem; padding: 4px 10px;">
             Vào Phòng
           </button>
         </div>
@@ -396,6 +414,34 @@ function renderHeader() {
   const search = headerContainer.querySelector("#header-search-input");
   if (search && query) search.value = query;
   if (keepFocus && search) { search.focus(); search.setSelectionRange(caret, caret); }
+
+  const pinEl = headerContainer.querySelector("#header-quick-pin");
+  const pinGroupEl = headerContainer.querySelector("#header-quick-pin-group");
+  const pinBtnEl = headerContainer.querySelector("#btn-header-quick-pin");
+  if (pinEl) {
+    if (pinValue) pinEl.value = pinValue;
+    bindPinErrorReset(pinEl, pinGroupEl);
+    if (pinInvalid && pinGroupEl) pinGroupEl.classList.add('is-pin-invalid');
+    if (pinChecking && pinBtnEl) {
+      pinBtnEl.dataset.checking = '1';
+      pinBtnEl.disabled = true;
+      pinBtnEl.classList.add('is-checking');
+      pinBtnEl.textContent = '...';
+    }
+    if (keepPinFocus) {
+      pinEl.focus();
+      try { pinEl.setSelectionRange(pinCaretStart, pinCaretEnd); } catch {}
+    }
+  }
+
+  const mPinEl = headerContainer.querySelector("#mobile-quick-pin");
+  const mPinGroupEl = headerContainer.querySelector("#mobile-quick-pin-group");
+  if (mPinEl) {
+    if (mobilePinValue) mPinEl.value = mobilePinValue;
+    bindPinErrorReset(mPinEl, mPinGroupEl);
+    if (mobilePinInvalid && mPinGroupEl) mPinGroupEl.classList.add('is-pin-invalid');
+    if (keepMobilePinFocus) mPinEl.focus();
+  }
 }
 
 function bindHeaderListeners() {
@@ -440,34 +486,42 @@ window.closeMobileDrawer = function() {
 };
 
 window.submitMobilePin = function() {
-  const input = document.getElementById('mobile-quick-pin');
-  const val = input ? input.value.replace(/[^0-9]/g, '').trim() : '';
-  if (val.length === 6) {
-    window.closeMobileDrawer();
-    window.location.href = 'live-room.html?room=' + encodeURIComponent(val);
-  } else {
+  const inputEl = document.getElementById('mobile-quick-pin');
+  const groupEl = document.getElementById('mobile-quick-pin-group');
+  const btnEl = document.getElementById('btn-mobile-quick-pin');
+  const rawPin = inputEl ? inputEl.value : '';
+  if (!String(rawPin || '').trim()) {
     window.closeMobileDrawer();
     window.openPinModal();
+    return;
   }
+  submitPinWithValidation({
+    rawPin,
+    inputEl,
+    errorTargetEl: groupEl,
+    submitBtn: btnEl,
+    loadingText: 'Đang kiểm...',
+    onBeforeRedirect: () => window.closeMobileDrawer(),
+  });
 };
 
 // Global Quick PIN Submission & Entry Modal Trigger
 window.submitHeaderPin = function() {
   const pinInput = document.getElementById('header-quick-pin');
-  const val = pinInput ? pinInput.value.replace(/[^0-9]/g, '').trim() : '';
-  if (val.length === 6) {
-    if (typeof window.joinRoomByPin === 'function') {
-      window.joinRoomByPin(val);
-    } else {
-      window.location.href = 'live-room.html?room=' + encodeURIComponent(val);
-    }
-  } else {
-    if (typeof window.openEnterPinModal === 'function') {
-      window.openEnterPinModal();
-    } else if (typeof window.openModal === 'function') {
-      window.openModal('modal-enter-pin');
-    }
+  const groupEl = document.getElementById('header-quick-pin-group');
+  const btnEl = document.getElementById('btn-header-quick-pin');
+  const rawPin = pinInput ? pinInput.value : '';
+  if (!String(rawPin || '').trim()) {
+    window.openPinModal();
+    return;
   }
+  submitPinWithValidation({
+    rawPin,
+    inputEl: pinInput,
+    errorTargetEl: groupEl,
+    submitBtn: btnEl,
+    loadingText: '...',
+  });
 };
 
 window.openPinModal = function() {
