@@ -16,6 +16,42 @@ import { createBrandLogoSvg } from './brand-logo.js';
  * Plus: Notification Bell & Watchlist Heart with live counters.
  */
 
+const seenOutbidNotifByUser = new Map();
+
+function checkGlobalOutbidToast(store, currentUser, currentPath) {
+  if (!store || !currentUser?.uid || typeof store.getNotifications !== 'function') return;
+  const uid = String(currentUser.uid);
+  const notifs = store.getNotifications() || [];
+  let seenIds = seenOutbidNotifByUser.get(uid);
+  if (!seenIds) {
+    seenIds = new Set(notifs.map(n => n?.id).filter(Boolean));
+    seenOutbidNotifByUser.set(uid, seenIds);
+    return;
+  }
+  const freshOutbid = [];
+  for (const n of notifs) {
+    if (!n?.id || seenIds.has(n.id)) continue;
+    seenIds.add(n.id);
+    if (!n.read && n.category === 'auction' && n.color === 'red' && !currentPath.includes('live-room.html')) {
+      freshOutbid.push(n);
+    }
+  }
+  const latest = freshOutbid[0];
+  if (latest && window.showToast) {
+    window.showToast(
+      latest.title || 'Bị vượt giá',
+      latest.message || 'Phiên bạn tham gia vừa có mức giá mới cao hơn.',
+      'warning',
+      4500,
+      'ae-outbid-global-' + latest.id,
+      latest.link ? {
+        label: 'Vào phòng ngay →',
+        onClick: () => window.location.assign(latest.link)
+      } : undefined
+    );
+  }
+}
+
 function renderHeader() {
   const headerContainer = document.getElementById('site-header-root');
   if (!headerContainer) return;
@@ -36,6 +72,7 @@ function renderHeader() {
     : 2;
 
   const currentPath = window.location.pathname.toLowerCase();
+  checkGlobalOutbidToast(store, currentUser, currentPath);
 
   const formatMoney = (v) => {
     return (store && typeof store.formatCurrency === 'function')

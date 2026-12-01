@@ -858,44 +858,111 @@ if (document.readyState === 'loading') {
       // 8. SIMULATOR HELPERS: 
       // (a) Mock Deposit (In Waiting & Live)
       // 9. Listen for Realtime Sync Events
+      function notifyOutbidToast(rivalName, rivalPaddle, bidAmount) {
+        if (!window.showToast) return;
+        var name = rivalName || 'Đối thủ';
+        var paddle = rivalPaddle ? (' (' + rivalPaddle + ')') : '';
+        var bidPriceStr = store.formatCurrency(Number(bidAmount || (currentRoom && currentRoom.currentPrice) || 0));
+        window.showToast(
+          'Bị vượt giá',
+          name + paddle + ' vừa trả ' + bidPriceStr + '.',
+          'warning',
+          4500,
+          'ae-outbid-alert',
+          {
+            label: 'Trả giá ngay →',
+            onClick: function() {
+              var inputEl = document.getElementById('custom-bid-input');
+              if (inputEl) {
+                inputEl.focus();
+                inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+        );
+      }
+
+      function notifyDepositToast(lockedAmount, room) {
+        if (!window.showToast) return;
+        var targetRoom = room || currentRoom;
+        var amount = Number(lockedAmount || (targetRoom && targetRoom.depositAmount) || Math.round(((targetRoom && targetRoom.startPrice) || 0) * 0.15));
+        var pinLabel = (targetRoom && (targetRoom.roomPin || targetRoom.roomId)) ? (' #' + (targetRoom.roomPin || targetRoom.roomId)) : '';
+        window.showToast(
+          'Ký quỹ thành công',
+          'Đã tạm khóa ' + store.formatCurrency(amount) + ' (15%) cho phiên' + pinLabel + '.',
+          'success',
+          4000,
+          'ae-escrow-deposit'
+        );
+      }
+
       store.subscribe(function(event) {
         if (!event) return;
         if (event.type === 'SERVER_SYNC') {
-          const wasClosed = !!currentRoom?.settledAt;
+          var prevLeaderUid = (currentRoom && currentRoom.leaderUid) || lastKnownLeaderUid || '';
+          var prevPrice = currentRoom ? Number(currentRoom.currentPrice || 0) : 0;
+          var wasClosed = !!(currentRoom && currentRoom.settledAt);
+          var prevUser = store.getCurrentUser ? store.getCurrentUser() : null;
+          var wasDeposited = Boolean(
+            prevUser && currentRoom && store.hasUserDeposited && store.hasUserDeposited(currentRoom.roomId, prevUser.uid)
+          );
+
           renderRoom();
-          if (!wasClosed && currentRoom?.settledAt) window.openAuctionResultModal?.(currentRoom);
+
+          if (!wasClosed && currentRoom && currentRoom.settledAt) {
+            window.openAuctionResultModal?.(currentRoom);
+          }
+
+          var currUser = store.getCurrentUser ? store.getCurrentUser() : prevUser;
+          if (currUser && currentRoom) {
+            var isNowDeposited = Boolean(store.hasUserDeposited && store.hasUserDeposited(currentRoom.roomId, currUser.uid));
+            if (!wasDeposited && isNowDeposited && Date.now() - (window.__aeLastDepositToastAt || 0) > 2500) {
+              notifyDepositToast(currentRoom.depositAmount, currentRoom);
+            }
+
+            var nextLeaderUid = currentRoom.leaderUid || '';
+            var nextPrice = Number(currentRoom.currentPrice || 0);
+            if (
+              prevLeaderUid &&
+              String(prevLeaderUid) === String(currUser.uid) &&
+              nextLeaderUid &&
+              String(nextLeaderUid) !== String(currUser.uid) &&
+              nextPrice >= prevPrice &&
+              !currentRoom.settledAt
+            ) {
+              notifyOutbidToast(currentRoom.leaderName, currentRoom.leaderPaddleId, nextPrice);
+            }
+          }
           return;
         }
         if (event.type === 'NEW_BID' || event.type === 'ESCROW_DEPOSITED' || event.type === 'ROOM_UPDATED' || event.type === 'AUCTION_STARTED' || event.type === 'AUCTION_SETTLED' || event.type === 'TIME_FAST_FORWARD') {
           if (event.payload && (event.payload.roomId === window.roomId || (event.payload.room && event.payload.room.roomId === window.roomId))) {
-            var currUser = store.getCurrentUser ? store.getCurrentUser() : null;
+            var currUserLocal = store.getCurrentUser ? store.getCurrentUser() : null;
             var newBid = event.payload.bid;
             var prevLeader = event.payload.prevLeaderUid != null ? event.payload.prevLeaderUid : lastKnownLeaderUid;
             var newLeader = (newBid && (newBid.bidderUid || newBid.uid)) || (event.payload.room && event.payload.room.leaderUid) || '';
             var isUserOutbid = Boolean(
               event.type === 'NEW_BID' &&
-              currUser &&
+              currUserLocal &&
               prevLeader &&
-              String(prevLeader) === String(currUser.uid) &&
+              String(prevLeader) === String(currUserLocal.uid) &&
               newLeader &&
-              String(newLeader) !== String(currUser.uid)
+              String(newLeader) !== String(currUserLocal.uid)
+            );
+            var depositedByCurrentUser = Boolean(
+              event.type === 'ESCROW_DEPOSITED' &&
+              currUserLocal &&
+              event.payload.deposit &&
+              String(event.payload.deposit.uid) === String(currUserLocal.uid)
             );
 
             renderRoom();
 
-            if (event.type === 'NEW_BID' && newBid) {
-              if (isUserOutbid && window.showToast) {
-                var rivalName = newBid.bidderName || 'Đối thủ';
-                var rivalPaddle = newBid.paddleId ? (' (' + newBid.paddleId + ')') : '';
-                var bidPriceStr = store.formatCurrency(newBid.amount || (currentRoom && currentRoom.currentPrice) || 0);
-                window.showToast(
-                  'Bạn vừa bị vượt giá!',
-                  rivalName + rivalPaddle + ' vừa nâng lên ' + bidPriceStr + '.',
-                  'warning',
-                  3000,
-                  'ae-outbid-alert'
-                );
-              }
+            if (isUserOutbid && newBid) {
+              notifyOutbidToast(newBid.bidderName, newBid.paddleId, newBid.amount || (currentRoom && currentRoom.currentPrice) || 0);
+            }
+            if (depositedByCurrentUser && Date.now() - (window.__aeLastDepositToastAt || 0) > 2500) {
+              notifyDepositToast(event.payload.deposit.amount, currentRoom);
             }
           }
         }

@@ -62,9 +62,31 @@ export function bindWalletAndEscrowEvents() {
       if (!store) return;
 
       const res = store.submitDeposit(targetRoomId);
+      const room = store.getRoom ? store.getRoom(targetRoomId) : null;
+      const needed = (room && room.depositAmount) || Math.round(((room && room.startPrice) || 0) * 0.15);
+      const pinLabel = (room && (room.roomPin || room.roomId)) ? (' #' + (room.roomPin || room.roomId)) : '';
+
       if (res.success) {
+        window.__aeLastDepositToastAt = Date.now();
         if (window.showToast) {
-          window.showToast('Ký quỹ thành công', 'Đã tạm khóa 15% cọc bảo chứng và kích hoạt thẻ đấu giá!', 'success');
+          if (res.deposit) {
+            const lockedAmt = res.deposit.amount || needed;
+            window.showToast(
+              'Ký quỹ thành công',
+              `Đã tạm khóa ${store.formatCurrency(lockedAmt)} (15%) cho phiên${pinLabel}.`,
+              'success',
+              4000,
+              'ae-escrow-deposit'
+            );
+          } else {
+            window.showToast(
+              'Đã xác nhận ký quỹ',
+              res.message || 'Thẻ đấu giá của bạn đã được kích hoạt.',
+              'info',
+              3500,
+              'ae-escrow-deposit'
+            );
+          }
         }
         broadcastEscrowDepositMqtt(store, targetRoomId, res);
         window.closeModal('modal-escrow-deposit');
@@ -75,12 +97,22 @@ export function bindWalletAndEscrowEvents() {
         if (typeof window.renderHeader === 'function') window.renderHeader();
       } else if (res.insufficientFunds) {
         if (window.showToast) {
-          window.showToast('Số dư không đủ', 'Vui lòng nạp thêm tiền vào ví để hoàn tất ký quỹ.', 'warning');
+          window.showToast(
+            'Số dư không đủ để ký quỹ',
+            `Cần tối thiểu ${store.formatCurrency(needed)} (15%) cho phiên${pinLabel}.`,
+            'error',
+            4500,
+            'ae-escrow-insufficient',
+            {
+              label: 'Nạp ví ngay →',
+              onClick: () => window.openWalletModal?.()
+            }
+          );
         }
         window.closeModal('modal-escrow-deposit');
         window.openWalletModal();
       } else if (window.showToast) {
-        window.showToast('Ký quỹ thất bại', res.message, 'error');
+        window.showToast('Ký quỹ thất bại', res.message, 'error', 4500, 'ae-escrow-error');
       } else {
         alert(res.message);
       }
