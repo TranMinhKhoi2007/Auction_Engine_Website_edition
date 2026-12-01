@@ -76,6 +76,7 @@
 
   --transition-fast: 0.15s ease;
   --transition-normal: 0.2s ease;
+  --backdrop-blur-md: blur(12px);
 }
 
 /* ==========================================================================

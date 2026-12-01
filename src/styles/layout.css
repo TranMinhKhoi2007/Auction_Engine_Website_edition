@@ -1035,6 +1035,7 @@ a[href*="index.html"].logo {
   inset: 0;
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 99998;
   opacity: 0;
   pointer-events: none;

@@ -11,7 +11,7 @@ import '../../styles/pages/index.css';
 
 import { AureliaApp } from '../core/state.js';
 import { authService } from '../core/auth.js';
-import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
+import { showToast, showConfirmModal, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
 import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
@@ -154,10 +154,18 @@ if (document.readyState === 'loading') {
 
       // Real-time toggleHeart handler for instant sync (Bug 3 / Nhóm 3)
       // Admin Quick Delete Room Handler
-      window.adminQuickDeleteRoom = function(roomId, title) {
-        if (!confirm('QUẢN TRỊ VIÊN:\nBạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + (title || roomId) + '" khỏi hệ thống không?\nHành động này không thể hoàn tác!')) return;
+      window.adminQuickDeleteRoom = async function(roomId, title) {
+        const label = title || roomId;
+        const ok = await showConfirmModal({
+          title: 'Xóa vĩnh viễn phiên đấu giá',
+          message: 'Bạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + label + '" khỏi hệ thống không? Hành động này không thể hoàn tác.',
+          confirmText: 'Xóa vĩnh viễn',
+          cancelText: 'Hủy bỏ',
+          variant: 'danger'
+        });
+        if (!ok) return;
         if (store.deleteRoom(roomId)) {
-          alert('Đã xóa thành công phiên đấu giá "' + (title || roomId) + '" khỏi sàn!');
+          showToast('Đã xóa phiên', 'Đã xóa thành công phiên đấu giá "' + label + '" khỏi sàn.', 'success');
           if (typeof window.applyHomeFilters === 'function') window.applyHomeFilters();
           if (typeof renderLeaderboards === 'function') renderLeaderboards();
         }

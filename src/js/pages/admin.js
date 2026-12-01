@@ -10,7 +10,7 @@ import '../../styles/pages/admin.css';
 
 import { AureliaApp } from '../core/state.js';
 import { authService } from '../core/auth.js';
-import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
+import { showToast, showConfirmModal, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
 import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
@@ -229,23 +229,31 @@ if (document.readyState === 'loading') {
         mobileAdminNav.sync();
       };
 
-      window.adminDeleteRoom = function(roomId) {
+      window.adminDeleteRoom = async function(roomId) {
         var room = store.getRoom(roomId);
         var title = room ? room.title : roomId;
-        if (confirm('CẢNH BÁO QUẢN TRỊ VIÊN:\nBạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + title + '" không?\nHành động này không thể hoàn tác!')) {
-          if (store.deleteRoom(roomId)) {
-            if (window.showToast) {
-              window.showToast('Đã Xóa Phiên', 'Phiên "' + title + '" đã được xóa khỏi hệ thống.', 'success');
-            } else {
-              alert('Đã xóa phiên "' + title + '" thành công!');
-            }
-            window.refreshAdminView();
-          }
+        const ok = await showConfirmModal({
+          title: 'Xóa vĩnh viễn phiên đấu giá',
+          message: 'Bạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + title + '" không? Hành động này không thể hoàn tác.',
+          confirmText: 'Xóa vĩnh viễn',
+          cancelText: 'Hủy bỏ',
+          variant: 'danger'
+        });
+        if (ok && store.deleteRoom(roomId)) {
+          showToast('Đã Xóa Phiên', 'Phiên "' + title + '" đã được xóa khỏi hệ thống.', 'success');
+          window.refreshAdminView();
         }
       };
 
-      window.approveRoom = function(roomId) {
-        if (confirm('Xác nhận phê chuẩn phiên đấu giá này lên sàn chính thức?')) {
+      window.approveRoom = async function(roomId) {
+        const ok = await showConfirmModal({
+          title: 'Phê chuẩn phiên đấu giá',
+          message: 'Xác nhận phê chuẩn phiên đấu giá này lên sàn chính thức?',
+          confirmText: 'Phê chuẩn',
+          cancelText: 'Hủy bỏ',
+          variant: 'primary'
+        });
+        if (ok) {
           store.approveRoom(roomId);
           window.refreshAdminView();
         }
@@ -269,8 +277,15 @@ if (document.readyState === 'loading') {
         window.refreshAdminView();
       };
 
-      window.deleteCategory = function(slug) {
-        if (confirm('Xác nhận xóa danh mục này?')) {
+      window.deleteCategory = async function(slug) {
+        const ok = await showConfirmModal({
+          title: 'Xóa danh mục',
+          message: 'Xác nhận xóa danh mục này khỏi hệ thống?',
+          confirmText: 'Xóa danh mục',
+          cancelText: 'Hủy bỏ',
+          variant: 'danger'
+        });
+        if (ok) {
           store.deleteCategory(slug);
           window.refreshAdminView();
         }

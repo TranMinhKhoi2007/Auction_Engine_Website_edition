@@ -3,6 +3,8 @@
  * Handles Wallet Top-Up, Withdraw, and 15% Escrow Custody deposit submissions.
  */
 
+import { showToast } from '../../core/utils.js';
+
 let pendingDepositRoomId = null;
 
 function broadcastEscrowDepositMqtt(store, targetRoomId, depositResult) {
@@ -111,10 +113,8 @@ export function bindWalletAndEscrowEvents() {
         }
         window.closeModal('modal-escrow-deposit');
         window.openWalletModal();
-      } else if (window.showToast) {
-        window.showToast('Ký quỹ thất bại', res.message, 'error', 4500, 'ae-escrow-error');
       } else {
-        alert(res.message);
+        showToast('Ký quỹ thất bại', res.message, 'error', 4500, 'ae-escrow-error');
       }
     });
   }
@@ -161,23 +161,18 @@ export function bindWalletAndEscrowEvents() {
     btnWithdraw.addEventListener('click', () => {
       const amt = Number(withdrawInput ? withdrawInput.value : 0);
       if (!amt || amt <= 0) {
-        if (window.showToast) window.showToast('Thiếu số tiền', 'Vui lòng nhập số tiền hợp lệ muốn rút!', 'warning');
-        else alert('Vui lòng nhập số tiền hợp lệ!');
+        showToast('Thiếu số tiền', 'Vui lòng nhập số tiền hợp lệ muốn rút!', 'warning');
         return;
       }
       const store = window.AureliaApp || window.AuctionStore;
       const res = store.withdrawWallet ? store.withdrawWallet(amt) : null;
       if (res && res.success) {
         window.closeModal('modal-withdraw');
-        if (window.showToast) {
-          window.showToast('Đã cập nhật ví thử nghiệm', `Đã trừ ${store.formatCurrency(amt)}. Số dư còn lại: ${store.formatCurrency(res.balance)}`, 'success', 4000);
-        }
+        showToast('Đã cập nhật ví thử nghiệm', `Đã trừ ${store.formatCurrency(amt)}. Số dư còn lại: ${store.formatCurrency(res.balance)}`, 'success', 4000);
         if (typeof window.renderDashboardContent === 'function') window.renderDashboardContent();
         if (typeof window.renderHeader === 'function') window.renderHeader();
-      } else if (window.showToast) {
-        window.showToast('Rút Tiền Thất Bại', (res && res.message) || 'Số dư không đủ!', 'error', 4000);
       } else {
-        alert((res && res.message) || 'Số dư không đủ');
+        showToast('Rút Tiền Thất Bại', (res && res.message) || 'Số dư không đủ!', 'error', 4000);
       }
     });
   }
@@ -186,11 +181,7 @@ export function bindWalletAndEscrowEvents() {
     submitWalletTopupBtn.addEventListener('click', () => {
       const amt = Number(walletCustomInput?.value);
       if (!amt || amt <= 0) {
-        if (window.showToast) {
-          window.showToast('Thiếu số tiền', 'Vui lòng nhập hoặc chọn số tiền bạn muốn nạp vào ví!', 'warning');
-        } else {
-          alert('Vui lòng nhập số tiền muốn nạp!');
-        }
+        showToast('Thiếu số tiền', 'Vui lòng nhập hoặc chọn số tiền bạn muốn nạp vào ví!', 'warning');
         return;
       }
       const store = window.AureliaApp || window.AuctionStore || window.dbService;

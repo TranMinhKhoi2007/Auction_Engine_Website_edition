@@ -275,6 +275,7 @@
       right: 14px;
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.25);
       font-size: 0.72rem;
@@ -331,6 +332,7 @@
       z-index: 9999;
       background: rgba(10, 14, 23, 0.94);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       flex-direction: column;
       justify-content: space-between;
@@ -901,4 +903,365 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+.room-init-hidden {
+  display: none;
+}
+
+.room-main {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-8);
+}
+
+.room-topbar {
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.room-breadcrumb {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.room-breadcrumb__link {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.room-breadcrumb__sep {
+  margin: 0 6px;
+}
+
+.room-breadcrumb__current {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.room-admin-delete-btn {
+  display: none;
+  color: #DC2626;
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.08);
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  gap: 6px;
+  font-weight: 700;
+  align-items: center;
+}
+
+.room-icon-sm {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.room-icon-xs {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.room-icon-admin-del {
+  width: 14px !important;
+  height: 14px !important;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.room-standard-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.room-lot-header {
+  margin-bottom: var(--space-4);
+}
+
+.room-lot-badges {
+  margin-bottom: var(--space-2);
+}
+
+.room-cat-badge {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.room-id-tag {
+  font-size: 0.75rem;
+}
+
+.room-lot-title {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+  line-height: 1.25;
+}
+
+.room-lot-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.room-section-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.room-section-card--spaced {
+  margin-bottom: var(--space-4);
+}
+
+.room-section-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  margin-bottom: var(--space-3);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.room-appraisal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  font-size: 0.85rem;
+}
+
+.room-appraisal-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.room-appraisal-val {
+  color: var(--text-primary);
+}
+
+.podium-topbar {
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.podium-pin-display {
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.podium-invite-btn {
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.deck-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.deck-box--ended {
+  padding: var(--space-5);
+}
+
+.deck-box--host {
+  text-align: left;
+  margin-bottom: var(--space-3);
+}
+
+.deck-eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.deck-waiting-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.deck-waiting-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: var(--space-3);
+}
+
+.deck-full-btn {
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+
+.deck-full-btn--semi {
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+.deck-full-btn--flush {
+  margin-bottom: 0;
+}
+
+.deck-full-btn--bid {
+  margin-bottom: var(--space-3);
+}
+
+.deck-duration-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.deck-host-head {
+  margin-bottom: var(--space-2);
+}
+
+.deck-host-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.deck-host-badge {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.65rem;
+}
+
+.deck-host-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+  text-align: center;
+}
+
+.deck-sub-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.deck-sub-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+  line-height: 1.5;
+}
+
+.deck-auth-actions {
+  max-width: 320px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.deck-auth-btn {
+  flex: 1;
+  font-weight: 600;
+}
+
+.deck-deposit-summary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: var(--space-3);
+  font-size: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bid-form-group {
+  margin-bottom: var(--space-3);
+}
+
+.bid-form-label {
+  font-size: 0.75rem;
+  margin-bottom: 4px;
+}
+
+.bid-input-wrap {
+  position: relative;
+}
+
+.bid-input-field {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding-right: 3rem;
+}
+
+.bid-input-unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.deck-ended-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.deck-ended-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 0 auto var(--space-4);
+}
+
+.deck-ended-btn {
+  font-weight: 600;
+  margin: 0 auto;
+}
+
+.bids-col-right {
+  text-align: right;
+}
+
+.lightbox-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.lightbox-nav-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.lightbox-zoom-level {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #CBD5E1;
+  min-width: 44px;
+  text-align: center;
+}
+
+.lightbox-footer-hint {
+  color: #64748B;
 }

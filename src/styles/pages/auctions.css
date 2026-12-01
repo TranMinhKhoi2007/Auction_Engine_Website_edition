@@ -233,3 +233,212 @@
 .catalog-toolbar select {
   min-height: 36px;
 }
+
+.catalog-main {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-8);
+}
+
+.catalog-breadcrumb {
+  margin-bottom: var(--space-3);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.catalog-breadcrumb__link {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.catalog-breadcrumb__sep {
+  margin: 0 6px;
+}
+
+.catalog-breadcrumb__current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.filter-icon-sm {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.filter-icon-sm--emerald {
+  color: #059669;
+}
+
+.filter-icon-sm--muted {
+  color: var(--text-muted);
+}
+
+.filter-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  height: fit-content;
+}
+
+.filter-sidebar__header {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: var(--space-4);
+}
+
+.filter-sidebar__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.filter-reset-btn {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+}
+
+.filter-group--spaced {
+  margin-bottom: var(--space-4);
+}
+
+.filter-group__title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.filter-search-box {
+  position: relative;
+}
+
+.filter-search-box__input {
+  padding-left: 2rem;
+  font-size: 0.8rem;
+}
+
+.filter-search-box__icon {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--text-muted);
+}
+
+.filter-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.filter-checkbox-label {
+  cursor: pointer;
+}
+
+.filter-checkbox-input {
+  accent-color: var(--accent-primary);
+}
+
+.filter-status-badge {
+  font-size: 0.62rem;
+  padding: 2px 6px;
+}
+
+.filter-price-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.filter-price-input {
+  font-size: 0.75rem;
+  padding: 6px 8px;
+}
+
+.filter-price-sep {
+  color: var(--text-muted);
+}
+
+.catalog-toolbar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.catalog-count-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.catalog-sort-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.catalog-sort-select {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.catalog-view-btn {
+  padding: 4px 8px;
+}
+
+.category-pills-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+  padding-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-cat-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.btn-cat-pill.active {
+  background: var(--accent-navy);
+  border-color: var(--accent-navy);
+  color: #FFFFFF;
+}
+
+.catalog-empty-state {
+  display: none;
+  padding: 48px;
+  text-align: center;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-hairline);
+}
+
+.catalog-empty-state__title {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.catalog-empty-state__desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}

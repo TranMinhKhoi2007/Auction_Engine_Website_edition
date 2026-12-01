@@ -3,6 +3,8 @@
  * Handles categorized notifications (3 colors: red / green / gold) and deep-links.
  */
 
+import { showToast, showConfirmModal } from '../../core/utils.js';
+
 const CATEGORY_LABELS = {
   auction: 'Đấu giá trực tiếp',
   finance: 'Tài chính & Ví Escrow',
@@ -142,12 +144,19 @@ export function setupNotificationsHandlers() {
     }
   };
 
-  window.clearAllNotifs = function () {
-    if (confirm('Bạn có chắc chắn muốn xóa tất cả thông báo không?')) {
+  window.clearAllNotifs = async function () {
+    const ok = await showConfirmModal({
+      title: 'Xóa tất cả thông báo',
+      message: 'Bạn có chắc chắn muốn xóa toàn bộ lịch sử thông báo không?',
+      confirmText: 'Xóa tất cả',
+      cancelText: 'Hủy bỏ',
+      variant: 'danger'
+    });
+    if (ok) {
       window.AureliaApp.clearNotifications();
       const badge = document.getElementById('notif-badge');
       if (badge) badge.style.display = 'none';
-      if (window.showToast) window.showToast('Đã Xóa', 'Đã xóa toàn bộ lịch sử thông báo.', 'info', 2000);
+      showToast('Đã Xóa', 'Đã xóa toàn bộ lịch sử thông báo.', 'info', 2000);
       window.openNotificationsModal();
     }
   };

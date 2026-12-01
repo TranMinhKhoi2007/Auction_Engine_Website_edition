@@ -4,6 +4,7 @@
  */
 
 import { catalogPhoto } from '../../core/catalog-photo.js';
+import { showToast } from '../../core/utils.js';
 import { findRoomByPin, submitPinWithValidation, clearPinErrorState, bindPinErrorReset } from '../../core/room-pin.js';
 
 export function bindPinModalEvents() {
@@ -226,7 +227,8 @@ export function setupRoomModalHandlers() {
     const roomId = document.getElementById('admin-reject-room-id').value;
     const reason = document.getElementById('admin-reject-reason-text').value;
     if (!reason.trim()) {
-      alert('Vui lòng nhập lý do từ chối cụ thể!');
+      showToast('Thiếu lý do từ chối', 'Vui lòng nhập lý do từ chối cụ thể.', 'warning');
+      document.getElementById('admin-reject-reason-text')?.focus();
       return;
     }
     const store = window.AureliaApp || window.AuctionStore;

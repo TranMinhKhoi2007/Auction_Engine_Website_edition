@@ -10,7 +10,7 @@ import '../../styles/pages/live-room.css';
 
 import { AureliaApp } from '../core/state.js';
 import { authService } from '../core/auth.js';
-import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
+import { showToast, showConfirmModal, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
 import { catalogPhoto } from '../core/catalog-photo.js';
 import { findRoomByPin, submitPinWithValidation, bindPinErrorReset } from '../core/room-pin.js';
 import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
@@ -290,13 +290,20 @@ if (document.readyState === 'loading') {
       });
 
       // Admin Delete This Room Handler
-      window.adminDeleteThisRoom = function() {
+      window.adminDeleteThisRoom = async function() {
         if (!currentRoom) return;
         var title = currentRoom.title || currentRoom.roomId;
-        if (!confirm('QUẢN TRỊ VIÊN:\nBạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + title + '" khỏi hệ thống không?\nHành động này không thể hoàn tác!')) return;
+        const ok = await showConfirmModal({
+          title: 'Xóa vĩnh viễn phiên đấu giá',
+          message: 'Bạn có chắc chắn muốn xóa vĩnh viễn phiên đấu giá "' + title + '" khỏi hệ thống không? Hành động này không thể hoàn tác.',
+          confirmText: 'Xóa vĩnh viễn',
+          cancelText: 'Hủy bỏ',
+          variant: 'danger'
+        });
+        if (!ok) return;
         if (store.deleteRoom(currentRoom.roomId || currentRoom.roomPin)) {
-          alert('Đã xóa thành công phiên đấu giá "' + title + '" khỏi hệ thống!');
-          window.location.href = 'index.html';
+          showToast('Đã xóa phiên', 'Đã xóa thành công phiên đấu giá "' + title + '" khỏi hệ thống.', 'success');
+          setTimeout(() => { window.location.href = 'index.html'; }, 350);
         }
       };
 
@@ -763,17 +770,20 @@ if (document.readyState === 'loading') {
       // Settle Early (by Host)
       var btnSettle = document.getElementById('btn-host-settle-early');
       if (btnSettle) {
-        btnSettle.addEventListener('click', function() {
+        btnSettle.addEventListener('click', async function() {
           var bids = store.getBids(window.roomId);
           if (!bids || bids.length === 0) {
-            if (window.showToast) {
-              window.showToast('Chưa thể chốt phiên', 'Cần có ít nhất 1 lượt trả giá hợp lệ để chốt phiên sớm!', 'warning');
-            } else {
-              alert('Không thể chốt phiên sớm khi chưa có lượt trả giá nào!');
-            }
+            showToast('Chưa thể chốt phiên', 'Cần có ít nhất 1 lượt trả giá hợp lệ để chốt phiên sớm!', 'warning');
             return;
           }
-          if (confirm('Xác nhận gõ búa chốt phiên ngay lập tức với mức giá ' + store.formatCurrency(currentRoom.currentPrice) + '?')) {
+          const ok = await showConfirmModal({
+            title: 'Gõ búa chốt phiên ngay',
+            message: 'Xác nhận gõ búa chốt phiên ngay lập tức với mức giá ' + store.formatCurrency(currentRoom.currentPrice) + '?',
+            confirmText: 'Gõ búa chốt phiên',
+            cancelText: 'Hủy bỏ',
+            variant: 'warning'
+          });
+          if (ok) {
             var settled = store.settleAuction(window.roomId);
             if (settled) {
 
@@ -836,11 +846,7 @@ if (document.readyState === 'loading') {
           var inp = document.getElementById('custom-bid-input');
           var amount = Number(inp ? inp.value : 0);
           if (!amount || amount <= 0) {
-            if (window.showToast) {
-              window.showToast('Mức giá không hợp lệ', 'Vui lòng nhập mức giá hợp lệ lớn hơn mức giá hiện tại!', 'warning');
-            } else {
-              alert('Vui lòng nhập mức giá hợp lệ!');
-            }
+            showToast('Mức giá không hợp lệ', 'Vui lòng nhập mức giá hợp lệ lớn hơn mức giá hiện tại!', 'warning');
             return;
           }
 
@@ -872,27 +878,23 @@ if (document.readyState === 'loading') {
                 }
               }
             }
-            if (window.showToast) {
-              window.showToast(
-                isInsufficient ? 'Số dư không đủ' : 'Không thể trả giá',
-                toastMsg,
-                'error',
-                4500,
-                isInsufficient ? 'ae-bid-insufficient' : undefined,
-                isInsufficient ? {
-                  label: 'Nạp ví ngay →',
-                  onClick: function() {
-                    if (typeof window.openWalletModal === 'function') {
-                      window.openWalletModal();
-                    } else {
-                      window.location.assign('dashboard.html?tab=wallet');
-                    }
+            showToast(
+              isInsufficient ? 'Số dư không đủ' : 'Không thể trả giá',
+              toastMsg,
+              'error',
+              4500,
+              isInsufficient ? 'ae-bid-insufficient' : undefined,
+              isInsufficient ? {
+                label: 'Nạp ví ngay →',
+                onClick: function() {
+                  if (typeof window.openWalletModal === 'function') {
+                    window.openWalletModal();
+                  } else {
+                    window.location.assign('dashboard.html?tab=wallet');
                   }
-                } : undefined
-              );
-            } else {
-              alert(toastMsg);
-            }
+                }
+              } : undefined
+            );
           }
         });
       }

@@ -117,11 +117,7 @@ if (document.readyState === 'loading') {
         }
         finishAuthentication();
       } else {
-        if (window.showToast) {
-          window.showToast('Đăng nhập thất bại', (res && res.message) || 'Thông tin tài khoản không chính xác.', 'error');
-        } else {
-          alert((res && res.message) || 'Đăng nhập thất bại');
-        }
+        showToast('Đăng nhập thất bại', (res && res.message) || 'Thông tin tài khoản không chính xác.', 'error');
       }
     });
 
@@ -143,11 +139,7 @@ if (document.readyState === 'loading') {
         }
         finishAuthentication();
       } else {
-        if (window.showToast) {
-          window.showToast('Đăng ký thất bại', (res && res.message) || 'Không thể tạo tài khoản.', 'error');
-        } else {
-          alert((res && res.message) || 'Đăng ký thất bại');
-        }
+        showToast('Đăng ký thất bại', (res && res.message) || 'Không thể tạo tài khoản.', 'error');
       }
     });
 
@@ -182,11 +174,7 @@ if (document.readyState === 'loading') {
             otpInput.value = res.otp;
           }
         } else {
-          if (window.showToast) {
-            window.showToast('Không Thể Cấp Mã', (res && res.message) || 'Email không hợp lệ.', 'error');
-          } else {
-            alert((res && res.message) || 'Email không hợp lệ.');
-          }
+          showToast('Không Thể Cấp Mã', (res && res.message) || 'Email không hợp lệ.', 'error');
         }
       });
     }
@@ -222,11 +210,7 @@ if (document.readyState === 'loading') {
             loginPass.focus();
           }
         } else {
-          if (window.showToast) {
-            window.showToast('Xác Thực Thất Bại', (res && res.message) || 'Mã OTP không đúng.', 'error');
-          } else {
-            alert((res && res.message) || 'Xác thực thất bại.');
-          }
+          showToast('Xác Thực Thất Bại', (res && res.message) || 'Mã OTP không đúng.', 'error');
         }
       });
     }

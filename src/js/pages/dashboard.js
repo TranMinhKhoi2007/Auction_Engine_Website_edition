@@ -11,7 +11,7 @@ const defaultAvatar = '/assets/images/user_avatar.webp';
 
 import { AureliaApp } from '../core/state.js';
 import { authService } from '../core/auth.js';
-import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
+import { showToast, showConfirmModal, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
 import { catalogPhoto } from '../core/catalog-photo.js';
 import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
 import { renderHeader } from '../components/header.js';
@@ -94,9 +94,16 @@ if (document.readyState === 'loading') {
             (old.avatar !== user.avatar || old.walletAvailable !== user.walletAvailable);
           recover.style.display = eligible ? '' : 'none';
           recover.hidden = !eligible;
-          recover.onclick = eligible ? () => {
-            if (!confirm('Dùng ảnh cũ và khôi phục số dư từ ' + store.formatCurrency(user.walletAvailable) +
-                ' thành ' + store.formatCurrency(old.walletAvailable) + ' cho ' + user.paddleId + '?')) return;
+          recover.onclick = eligible ? async () => {
+            const ok = await showConfirmModal({
+              title: 'Khôi phục hồ sơ cũ',
+              message: 'Dùng ảnh cũ và khôi phục số dư từ ' + store.formatCurrency(user.walletAvailable) +
+                ' thành ' + store.formatCurrency(old.walletAvailable) + ' cho ' + user.paddleId + '?',
+              confirmText: 'Khôi phục',
+              cancelText: 'Hủy bỏ',
+              variant: 'warning'
+            });
+            if (!ok) return;
             const {uid, paddleId, avatar, walletAvailable, walletEscrow} = old;
             reportProfileResult(store.recoverLegacyProfile({uid,paddleId,avatar,walletAvailable,walletEscrow:walletEscrow || 0}), 'Đã khôi phục hồ sơ cũ.');
           } : null;
@@ -520,23 +527,41 @@ if (document.readyState === 'loading') {
         window.location.assign('login.html');
       };
 
-      window.executePaySettlement = function(roomId) {
-        if (confirm('Xác nhận thanh toán số tiền còn lại cho phiên đấu giá này từ ví khả dụng?')) {
+      window.executePaySettlement = async function(roomId) {
+        const ok = await showConfirmModal({
+          title: 'Xác nhận tất toán phiên thắng',
+          message: 'Xác nhận thanh toán số tiền còn lại cho phiên đấu giá này từ ví khả dụng?',
+          confirmText: 'Thanh toán ngay',
+          cancelText: 'Hủy bỏ',
+          variant: 'primary'
+        });
+        if (ok) {
           var res = store.paySettlement(roomId);
           if (res.success) {
             updateDashboardData();
+            showToast('Thanh toán thành công', 'Đã hoàn tất tất toán phiên đấu giá.', 'success');
           } else {
-            alert(res.message);
+            showToast('Thanh toán thất bại', (res && res.message) || 'Không thể thanh toán.', 'error');
           }
         }
       };
 
-      window.executeResell = function(lotId) {
-        if (confirm('Xác nhận đưa tài sản này lên sàn đấu giá lại (Resell)?')) {
+      window.executeResell = async function(lotId) {
+        const ok = await showConfirmModal({
+          title: 'Đăng bán lại tài sản',
+          message: 'Xác nhận đưa tài sản này lên sàn đấu giá lại (Resell)?',
+          confirmText: 'Đưa lên sàn',
+          cancelText: 'Hủy bỏ',
+          variant: 'primary'
+        });
+        if (ok) {
           var res = store.resellLot(lotId);
           if (res.success) {
             updateDashboardData();
             switchTab('tab-buy-sell-history');
+            showToast('Đã đăng bán lại', 'Tài sản đã được đưa lên danh sách Phiên Đăng Bán.', 'success');
+          } else {
+            showToast('Không thể đăng bán lại', (res && res.message) || 'Vui lòng thử lại.', 'error');
           }
         }
       };

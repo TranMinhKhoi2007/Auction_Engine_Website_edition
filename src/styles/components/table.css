@@ -28,3 +28,14 @@
 .table-editorial tr:last-child td {
   border-bottom: none;
 }
+
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll-wrap--vertical {
+  max-height: 240px;
+  overflow-y: auto;
+}

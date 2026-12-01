@@ -86,16 +86,16 @@
     <!-- =======================================================================
          3. MỤC 2 – THANH TÌM KIẾM, BỘ LỌC ĐA TẦNG & SẮP XẾP (HOẠT ĐỘNG THẬT 100%)
          ======================================================================= -->
-    <section class="section" style="background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding-top: 36px; padding-bottom: 40px;" aria-label="Bộ lọc và tìm kiếm phiên">
+    <section class="section home-filter-section" aria-label="Bộ lọc và tìm kiếm phiên">
       <div class="container container--wide">
         
-        <div class="section__header" style="margin-bottom: 20px;">
+        <div class="section__header home-filter-section__header">
           <div class="section__title-wrap">
-            <span class="section__eyebrow">KHÁM PHÁ & BỘ LỌC ĐA TẦNG</span>
+            <span class="section__eyebrow">KHÁM PHÁ &amp; BỘ LỌC ĐA TẦNG</span>
             <h2 class="section__title">Sàng Lọc Phiên Đấu Giá</h2>
             <p class="section__subtitle">Hệ thống lọc trực tiếp theo khoảng giá, trạng thái, danh mục và thời gian khớp lệnh.</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="window.resetHomeFilters()" style="font-size: 0.8rem;">
+          <button type="button" class="btn btn-outline home-reset-btn" onclick="window.resetHomeFilters()">
             <span>Xóa Bộ Lọc (Reset)</span>
           </button>
         </div>
@@ -165,10 +165,10 @@
         </div>
 
         <!-- Empty State (When no item matches search/filter) -->
-        <div id="home-filter-empty-state" style="display: none; background: var(--bg-page); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 48px 24px; text-align: center; margin-top: 16px;">
-          <svg style="width: 44px; height: 44px; color: #94A3B8; margin: 0 auto 12px auto;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Không tìm thấy phiên đấu giá phù hợp</h3>
-          <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 460px; margin: 0 auto 18px auto;">
+        <div id="home-filter-empty-state" class="filter-empty-state">
+          <svg class="filter-empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <h3 class="filter-empty-state__title">Không tìm thấy phiên đấu giá phù hợp</h3>
+          <p class="filter-empty-state__desc">
             Không có vật phẩm nào khớp với từ khóa tìm kiếm hoặc các tiêu chí bộ lọc đã chọn. Quý khách vui lòng thử tìm từ khóa khác hoặc xóa bộ lọc.
           </p>
           <button type="button" class="btn btn-primary" onclick="window.resetHomeFilters()">
@@ -182,64 +182,64 @@
     <!-- =======================================================================
          5. MỤC 6 – BẢNG XẾP HẠNG SÀN ĐẤU GIÁ (LEADERBOARD & ANALYTICS)
          ======================================================================= -->
-    <section class="section" id="leaderboard-section" style="display: none; background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding-top: 48px; padding-bottom: 56px;" aria-label="Bảng xếp hạng sàn đấu giá">
+    <section class="section leaderboard-section" id="leaderboard-section" aria-label="Bảng xếp hạng sàn đấu giá">
       <div class="container container--wide">
         
-        <div class="section__header" style="text-align: center; justify-content: center; margin-bottom: 32px;">
-          <div class="section__title-wrap" style="text-align: center; max-width: 700px;">
-            <span class="section__eyebrow" style="color: #F59E0B;">LEADERBOARD & ANALYTICS</span>
+        <div class="section__header leaderboard-section__header">
+          <div class="section__title-wrap leaderboard-section__title-wrap">
+            <span class="section__eyebrow leaderboard-section__eyebrow">LEADERBOARD &amp; ANALYTICS</span>
             <h2 class="section__title">Bảng Xếp Hạng Sàn Đấu Giá</h2>
             <p class="section__subtitle">Số liệu thống kê thời gian thực về các phiên đấu giá sôi động nhất, sản phẩm được quan tâm nhiều nhất và những nhà sưu tầm uy tín.</p>
           </div>
         </div>
 
         <!-- 3 Columns Top 5 Leaderboard -->
-        <div class="leaderboard-grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div class="leaderboard-grid-3">
           
           <!-- TOP 1: NHIỀU LƯỢT TRẢ GIÁ NHẤT -->
-          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
-              <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(245, 158, 11, 0.15); color: #F59E0B; display: flex; align-items: center; justify-content: center;">
-                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <div class="lb-card">
+            <div class="lb-card__header">
+              <div class="lb-card__icon lb-card__icon--amber">
+                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               </div>
               <div>
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0;">Sôi Động Nhất (Top Bids)</h3>
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Phiên có nhiều lượt đặt giá cạnh tranh</span>
+                <h3 class="lb-card__title">Sôi Động Nhất (Top Bids)</h3>
+                <span class="lb-card__subtitle">Phiên có nhiều lượt đặt giá cạnh tranh</span>
               </div>
             </div>
-            <div id="lb-hottest-bids" style="display: flex; flex-direction: column; gap: 10px;">
+            <div id="lb-hottest-bids" class="lb-list">
               <!-- Rendered via JS -->
             </div>
           </div>
 
           <!-- TOP 2: ĐƯỢC QUAN TÂM NHIỀU NHẤT (MOST WATCHED) -->
-          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
-              <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(220, 38, 38, 0.12); color: #DC2626; display: flex; align-items: center; justify-content: center;">
-                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          <div class="lb-card">
+            <div class="lb-card__header">
+              <div class="lb-card__icon lb-card__icon--crimson">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
               </div>
               <div>
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0;">Quan Tâm Nhất (Most Watched)</h3>
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Xếp theo số lượt lưu Watchlist & theo dõi</span>
+                <h3 class="lb-card__title">Quan Tâm Nhất (Most Watched)</h3>
+                <span class="lb-card__subtitle">Xếp theo số lượt lưu Watchlist &amp; theo dõi</span>
               </div>
             </div>
-            <div id="lb-most-watched" style="display: flex; flex-direction: column; gap: 10px;">
+            <div id="lb-most-watched" class="lb-list">
               <!-- Rendered via JS -->
             </div>
           </div>
 
           <!-- TOP 3: NGƯỜI BÁN UY TÍN NHẤT -->
-          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
-              <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(245, 158, 11, 0.15); color: #059669; display: flex; align-items: center; justify-content: center;">
-                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <div class="lb-card">
+            <div class="lb-card__header">
+              <div class="lb-card__icon lb-card__icon--emerald">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
               </div>
               <div>
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0;">Chủ Sàn Uy Tín (Top Sellers)</h3>
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Đánh giá 5 sao & 100% kiểm định đạt chuẩn</span>
+                <h3 class="lb-card__title">Chủ Sàn Uy Tín (Top Sellers)</h3>
+                <span class="lb-card__subtitle">Đánh giá 5 sao &amp; 100% kiểm định đạt chuẩn</span>
               </div>
             </div>
-            <div id="lb-top-sellers" style="display: flex; flex-direction: column; gap: 10px;">
+            <div id="lb-top-sellers" class="lb-list">
               <!-- Rendered via JS -->
             </div>
           </div>

@@ -5,11 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Immediate Theme Initializer & Auth Guard -->
-  
+
   <title>Phòng Đấu Giá Trực Tiếp • AUCTIONENGINE</title>
-
-
-  <!-- Core CSS Design System -->
 
   <!-- Standard Swiss Editorial Design System Stylesheets -->
   <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
@@ -22,20 +19,20 @@
 <body>
 
   <!-- Syncing / Room Connection Overlay & 404 Empty State -->
-  <div id="room-syncing-overlay" role="status" class="room-sync-overlay" style="display: none;">
+  <div id="room-syncing-overlay" role="status" class="room-sync-overlay room-init-hidden">
     <div class="room-notfound-card">
       <div id="sync-spinner" class="room-sync-spinner" aria-hidden="true"></div>
-      <div id="sync-notfound-icon" class="room-notfound-icon" style="display: none;" aria-hidden="true">
+      <div id="sync-notfound-icon" class="room-notfound-icon room-init-hidden" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           <line x1="8" y1="11" x2="14" y2="11"></line>
         </svg>
       </div>
-      <div id="sync-notfound-pin-badge" class="room-notfound-pin-badge" style="display: none;"></div>
+      <div id="sync-notfound-pin-badge" class="room-notfound-pin-badge room-init-hidden"></div>
       <h3 id="sync-overlay-title" class="room-notfound-title">Đang kết nối với phòng</h3>
       <p id="sync-overlay-desc" class="room-notfound-desc">Đang chờ dữ liệu phiên từ chủ phòng.</p>
-      <div id="sync-overlay-actions" class="room-notfound-actions" style="display: none;">
+      <div id="sync-overlay-actions" class="room-notfound-actions room-init-hidden">
         <a href="auctions.html" class="btn btn-primary room-notfound-cta">Quay lại Danh mục đấu giá</a>
         <form id="notfound-pin-form" class="room-notfound-pin-form" novalidate>
           <label for="notfound-pin-input" class="room-notfound-pin-label">Hoặc nhập mã PIN phòng khác</label>
@@ -52,42 +49,40 @@
   <div id="site-header-root"></div>
 
   <!-- MAIN EDITORIAL CONTENT -->
-  <main class="page-body" style="padding-top: var(--space-4); padding-bottom: var(--space-8);">
+  <main class="page-body room-main">
     <div class="container container--wide">
-      
+
       <!-- Top Navigation & Breadcrumbs -->
-      <div class="flex items-center justify-between" style="margin-bottom: var(--space-3); flex-wrap: wrap; gap: var(--space-2);">
-        <nav aria-label="Breadcrumb" style="font-size: 0.78rem; color: var(--text-muted);">
-          <a href="index.html" style="color: var(--text-muted); text-decoration: none;">AUCTIONENGINE</a>
-          <span style="margin: 0 6px;">/</span>
-          <a href="auctions.html" style="color: var(--text-muted); text-decoration: none;">Danh Mục Đấu Giá</a>
-          <span style="margin: 0 6px;">/</span>
-          <span id="room-pin-crumb" class="font-mono" style="font-weight: 600; color: var(--text-primary);">LOT #------</span>
+      <div class="flex items-center justify-between room-topbar">
+        <nav aria-label="Breadcrumb" class="room-breadcrumb">
+          <a href="index.html" class="room-breadcrumb__link">AUCTIONENGINE</a>
+          <span class="room-breadcrumb__sep">/</span>
+          <a href="auctions.html" class="room-breadcrumb__link">Danh Mục Đấu Giá</a>
+          <span class="room-breadcrumb__sep">/</span>
+          <span id="room-pin-crumb" class="font-mono room-breadcrumb__current">LOT #------</span>
         </nav>
 
         <div class="flex items-center gap-2">
-          <button id="admin-delete-room-btn" type="button" class="btn btn-outline" style="display: none; color: #DC2626; border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.08); font-size: 0.75rem; padding: 4px 10px; gap: 6px; font-weight: 700; align-items: center;" onclick="window.adminDeleteThisRoom()">
-            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <button id="admin-delete-room-btn" type="button" class="btn btn-outline room-admin-delete-btn" onclick="window.adminDeleteThisRoom()">
+            <svg viewBox="0 0 24 24" class="room-icon-admin-del"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             <span>Xóa Phiên Này (Admin)</span>
           </button>
-          <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">Sàn đấu giá bảo chứng Sotheby's &bull; Geneva Standard</span>
+          <span class="room-standard-note">Sàn đấu giá bảo chứng Sotheby's &bull; Geneva Standard</span>
         </div>
       </div>
 
       <!-- 2-COLUMN SWISS EDITORIAL LAYOUT -->
       <div class="live-room-grid">
-        
-        <!-- ===================================================================
-             COL 1 (55%): MEDIA, TITLES, TECHNICAL SPECS, PROVENANCE
-             =================================================================== -->
+
+        <!-- COL 1 (55%): MEDIA, TITLES, TECHNICAL SPECS, PROVENANCE -->
         <div>
           <!-- Lot Header -->
-          <div style="margin-bottom: var(--space-4);">
-            <div class="flex items-center gap-2" style="margin-bottom: var(--space-2);">
-              <span id="room-cat-badge" class="badge" style="background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
+          <div class="room-lot-header">
+            <div class="flex items-center gap-2 room-lot-badges">
+              <span id="room-cat-badge" class="badge room-cat-badge">
                 DANH MỤC
               </span>
-              <span id="room-id-tag" class="font-mono text-muted" style="font-size: 0.75rem;">
+              <span id="room-id-tag" class="font-mono text-muted room-id-tag">
                 #LOT-PREMIUM
               </span>
               <span id="room-top-status-badge" class="badge badge--live">
@@ -95,37 +90,36 @@
               </span>
             </div>
 
-            <h1 id="room-lot-title" class="editorial-title" style="font-size: 1.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2); line-height: 1.25;">
+            <h1 id="room-lot-title" class="editorial-title room-lot-title">
               Đang đồng bộ dữ liệu phiên đấu giá...
             </h1>
-            <p id="room-lot-desc" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0;">
+            <p id="room-lot-desc" class="room-lot-desc">
               Chứng nhận thẩm định chính hãng, lưu trữ theo quy chuẩn quốc tế Geneva.
             </p>
           </div>
 
-          <!-- Main Media Stage (16:10 Ratio, Cover Fit, Hover Zoom & Lightbox) -->
+          <!-- Main Media Stage -->
           <div class="media-stage">
             <div class="media-stage__main-wrap" id="main-image-wrap" role="button" tabindex="0" aria-label="Phóng to ảnh vật phẩm" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openLightbox()}" onclick="window.openLightbox()" title="Phóng to ảnh">
-              <img 
-                id="room-main-image" 
-                class="media-stage__main" 
-                 
-                alt="Ảnh vật phẩm đấu giá" 
+              <img
+                id="room-main-image"
+                class="media-stage__main"
+                alt="Ảnh vật phẩm đấu giá"
                 onerror="if(window.handleImgError) window.handleImgError(this);"
               />
               <div class="media-stage__zoom-badge">
-                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                <svg viewBox="0 0 24 24" class="room-icon-sm"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
                 <span>Phóng to ảnh</span>
               </div>
             </div>
             <div id="room-gallery-thumbs" class="media-stage__thumbs">
-              <!-- Rendered via JS (3-4 Thumbnails) -->
+              <!-- Rendered via JS -->
             </div>
           </div>
 
-          <!-- Technical Specifications Table (Swiss 2-Column Hairline Grid) -->
-          <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-4);">
-            <h3 style="font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: var(--space-3); padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline);">
+          <!-- Technical Specifications Table -->
+          <div class="room-section-card room-section-card--spaced">
+            <h3 class="room-section-heading">
               Thông số vật phẩm
             </h3>
             <table class="spec-table" id="room-specs-table">
@@ -136,47 +130,45 @@
           </div>
 
           <!-- Provenance & Appraisal Section -->
-          <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4);">
-            <h3 style="font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: var(--space-3); padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline);">
+          <div class="room-section-card">
+            <h3 class="room-section-heading">
               Nguồn gốc và thẩm định
             </h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); font-size: 0.85rem;">
+            <div class="room-appraisal-grid">
               <div>
-                <span style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px;">Cơ quan thẩm định</span>
-                <strong id="appraisal-inspector" style="color: var(--text-primary);">—</strong>
+                <span class="room-appraisal-label">Cơ quan thẩm định</span>
+                <strong id="appraisal-inspector" class="room-appraisal-val">—</strong>
               </div>
               <div>
-                <span style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px;">Điểm tình trạng</span>
+                <span class="room-appraisal-label">Điểm tình trạng</span>
                 <strong id="appraisal-score" class="text-emerald">—</strong>
               </div>
               <div>
-                <span style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px;">Số chứng thư số</span>
-                <strong id="appraisal-certno" class="font-mono" style="color: var(--text-primary);">—</strong>
+                <span class="room-appraisal-label">Số chứng thư số</span>
+                <strong id="appraisal-certno" class="font-mono room-appraisal-val">—</strong>
               </div>
               <div>
-                <span style="display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px;">Lai lịch bộ sưu tập</span>
-                <strong id="appraisal-provenance" style="color: var(--text-primary);">—</strong>
+                <span class="room-appraisal-label">Lai lịch bộ sưu tập</span>
+                <strong id="appraisal-provenance" class="room-appraisal-val">—</strong>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- ===================================================================
-             COL 2 (45% STICKY): THE TRADING PODIUM & ACTION DECK
-             =================================================================== -->
+        <!-- COL 2 (45% STICKY): THE TRADING PODIUM & ACTION DECK -->
         <div>
           <div class="podium-sticky-card">
-            
+
             <!-- Podium Top Bar -->
-            <div class="room-toolbar" style="border-bottom: 1px solid var(--border-hairline); padding-bottom: var(--space-3); margin-bottom: var(--space-3);">
+            <div class="room-toolbar podium-topbar">
               <div class="flex items-center gap-2">
                 <span id="podium-status-badge" class="badge badge--live">ĐANG DIỄN RA</span>
-                <span id="podium-room-pin-display" class="font-mono text-muted" style="font-weight: 600; font-size: 0.82rem;">#PIN: ------</span>
+                <span id="podium-room-pin-display" class="font-mono text-muted podium-pin-display">#PIN: ------</span>
               </div>
               <div>
-                <button type="button" class="btn btn--outline btn--sm" id="btn-invite-modal" style="padding: 5px 10px; font-size: 0.72rem; font-weight: 600;" title="Mời tham gia phòng và xem mã QR">
-                  <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                <button type="button" class="btn btn--outline btn--sm podium-invite-btn" id="btn-invite-modal" title="Mời tham gia phòng và xem mã QR">
+                  <svg viewBox="0 0 24 24" class="room-icon-sm"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                   <span>Mời bạn</span>
                 </button>
               </div>
@@ -188,7 +180,7 @@
             <div class="podium-metrics-2box">
               <div class="metric-box">
                 <div class="metric-box__label" id="label-price-box">
-                  <svg viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                  <svg viewBox="0 0 24 24" class="room-icon-xs"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                   <span>Mức Giá Hiện Tại</span>
                 </div>
                 <div class="metric-box__val metric-box__val--bid" id="podium-current-price">
@@ -201,7 +193,7 @@
 
               <div class="metric-box">
                 <div class="metric-box__label" id="label-clock-box">
-                  <svg viewBox="0 0 24 24" style="width: 13px; height: 13px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <svg viewBox="0 0 24 24" class="room-icon-xs"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                   <span id="podium-timer-title">Thời Gian Còn Lại</span>
                 </div>
                 <div class="metric-box__val" id="podium-countdown-clock">
@@ -214,7 +206,7 @@
             </div>
 
             <!-- Anti-Sniping Alert Banner -->
-            <div class="sniping-alert-banner" id="anti-sniping-banner" style="display: none;">
+            <div class="sniping-alert-banner room-init-hidden" id="anti-sniping-banner">
               <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <div>
                 <strong>Cơ chế Anti-Sniping đang kích hoạt</strong>: Trả giá trong 30 giây cuối sẽ tự động cộng thêm +30 giây để đảm bảo công bằng.
@@ -237,168 +229,163 @@
               </div>
             </div>
 
-            <!-- =================================================================
-                 ADAPTIVE ACTION DECK (WAITING / LIVE / ENDED)
-                 ================================================================= -->
+            <!-- ADAPTIVE ACTION DECK (WAITING / LIVE / ENDED) -->
             <div id="action-deck-root">
-              
-              <!-- 1. PANEL CHỜ KHAI MẠC (WAITING STATE) -->
-              <div id="deck-panel-waiting" style="display: none; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); text-align: center;">
-                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">
+
+              <!-- 1. PANEL CHỜ KHAI MẠC -->
+              <div id="deck-panel-waiting" class="deck-box room-init-hidden">
+                <div class="deck-eyebrow">
                   TRẠNG THÁI PHÒNG
                 </div>
-                <h4 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2);">
+                <h4 class="deck-waiting-title">
                   Đang chờ mở phiên
                 </h4>
-                <p id="deck-waiting-desc" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: var(--space-3);">
+                <p id="deck-waiting-desc" class="deck-waiting-desc">
                   Vui lòng chờ Chủ phòng phát lệnh mở sàn để bắt đầu phiên trả giá trực tiếp.
                 </p>
 
                 <!-- Dành cho Chủ phòng (Host) -->
-                <div id="waiting-host-actions" style="display: none;">
-                  <button type="button" class="btn btn--primary btn--lg" id="btn-start-auction-now" style="width: 100%; font-weight: 700; margin-bottom: var(--space-2);">
+                <div id="waiting-host-actions" class="room-init-hidden">
+                  <button type="button" class="btn btn--primary btn--lg deck-full-btn" id="btn-start-auction-now">
                     <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     <span>Bắt đầu phiên</span>
                   </button>
-                  <div class="flex items-center justify-between" style="font-size: 0.75rem; color: var(--text-muted);">
+                  <div class="flex items-center justify-between deck-duration-meta">
                     <span>Thời lượng đã đặt: <strong id="waiting-host-duration">15 phút</strong></span>
                   </div>
                 </div>
 
                 <!-- Dành cho Khách (Bidder/Guest) -->
-                <div id="waiting-bidder-actions" style="display: none;">
+                <div id="waiting-bidder-actions" class="room-init-hidden">
                   <div id="waiting-bidder-not-deposited">
-                    <button type="button" class="btn btn--primary btn--md" style="width: 100%; font-weight: 600;" onclick="window.openDepositModal(window.roomId)">
+                    <button type="button" class="btn btn--primary btn--md deck-full-btn deck-full-btn--semi" onclick="window.openDepositModal(window.roomId)">
                       <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                       <span>Nộp Cọc Ký Quỹ (15%) Để Sẵn Sàng Ra Giá</span>
                     </button>
                   </div>
-                  <div id="waiting-bidder-has-deposited" class="bidder-receipt" style="display:none">
+                  <div id="waiting-bidder-has-deposited" class="bidder-receipt room-init-hidden">
                     Quý khách đã ký quỹ thành công • Thẻ <span id="waiting-user-paddle">#PD----</span> • Sẵn sàng đặt giá khi mở sàn.
                   </div>
                 </div>
               </div>
 
-              <!-- 2. PANEL ĐANG DIỄN RA (LIVE STATE) -->
-              <div id="deck-panel-live" style="display: none;">
-                
+              <!-- 2. PANEL ĐANG DIỄN RA -->
+              <div id="deck-panel-live" class="room-init-hidden">
+
                 <!-- Sub-panel: Host Controls khi đang LIVE -->
-                <div id="live-host-controls" style="display: none; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-3);">
-                  <div class="flex items-center justify-between" style="margin-bottom: var(--space-2);">
-                    <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; color: var(--text-muted);">
+                <div id="live-host-controls" class="deck-box deck-box--host room-init-hidden">
+                  <div class="flex items-center justify-between deck-host-head">
+                    <span class="deck-host-title">
                       BẢNG ĐIỀU HÀNH CHỦ PHÒNG (HOST CONTROLS)
                     </span>
-                    <span class="badge" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); font-size: 0.65rem;">HOST CHÍNH THỨC</span>
+                    <span class="badge deck-host-badge">HOST CHÍNH THỨC</span>
                   </div>
-                  
-                  <button type="button" class="btn btn--primary btn--lg" id="btn-host-settle-early" style="width: 100%; font-weight: 700; margin-bottom: var(--space-2);">
+
+                  <button type="button" class="btn btn--primary btn--lg deck-full-btn" id="btn-host-settle-early">
                     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span>Chốt Phiên & Công Bố Kết Quả</span>
+                    <span>Chốt Phiên &amp; Công Bố Kết Quả</span>
                   </button>
-                  <p id="host-settle-note" style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: var(--space-2); text-align: center;">
+                  <p id="host-settle-note" class="deck-host-note">
                     Cần có ít nhất 1 lượt trả giá hợp lệ để chốt phiên sớm.
                   </p>
-
-                  </div>
+                </div>
 
                 <!-- Sub-panel: Khách chưa đăng nhập -->
-                <div id="live-guest-auth" style="display: none; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); text-align: center;">
-                  <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
+                <div id="live-guest-auth" class="deck-box room-init-hidden">
+                  <h4 class="deck-sub-title">
                     Đăng Nhập Để Tham Gia Trả Giá
                   </h4>
-                  <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: var(--space-3); line-height: 1.5;">
+                  <p class="deck-sub-desc">
                     Quý khách cần đăng nhập hoặc tạo tài khoản để nhận Mã Thẻ Đấu Giá và tham gia đặt cọc trong phiên này.
                   </p>
-                  <div class="flex gap-2" style="max-width: 320px; margin: 0 auto; justify-content: center;">
-                    <button type="button" class="btn btn--primary btn--md" style="flex: 1; font-weight: 600;" onclick="window.openAuthModal('login')">
+                  <div class="flex gap-2 deck-auth-actions">
+                    <button type="button" class="btn btn--primary btn--md deck-auth-btn" onclick="window.openAuthModal('login')">
                       Đăng Nhập
                     </button>
-                    <button type="button" class="btn btn--secondary btn--md" style="flex: 1; font-weight: 600;" onclick="window.openAuthModal('register')">
+                    <button type="button" class="btn btn--secondary btn--md deck-auth-btn" onclick="window.openAuthModal('register')">
                       Đăng Ký Mới
                     </button>
                   </div>
                 </div>
 
                 <!-- Sub-panel: Khách đã đăng nhập nhưng CHƯA nộp cọc -->
-                <div id="live-need-deposit" style="display: none; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); text-align: center;">
-                  <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
+                <div id="live-need-deposit" class="deck-box room-init-hidden">
+                  <h4 class="deck-sub-title">
                     Yêu Cầu Đặt Cọc Ký Quỹ (15%)
                   </h4>
-                  <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: var(--space-3);">
+                  <p class="deck-sub-desc">
                     Theo quy chuẩn của AUCTIONENGINE, nhà sưu tầm cần khóa tạm thời 15% giá khởi điểm để xác thực thẻ đấu giá hợp lệ. Tiền cọc sẽ được hoàn trả tự động 100% nếu quý khách không trúng thầu.
                   </p>
-                  <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: var(--space-3); font-size: 0.75rem; display: flex; justify-content: space-between;">
+                  <div class="deck-deposit-summary">
                     <span class="text-muted">Mức cọc cần ký quỹ:</span>
                     <strong class="font-mono text-emerald" id="deck-deposit-needed-display">---</strong>
                   </div>
-                  <button type="button" class="btn btn--primary btn--md" style="width: 100%; font-weight: 700;" onclick="window.openDepositModal(window.roomId)">
+                  <button type="button" class="btn btn--primary btn--md deck-full-btn deck-full-btn--flush" onclick="window.openDepositModal(window.roomId)">
                     <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    <span>Ký Quỹ Ngay & Nhận Thẻ Trả Giá</span>
+                    <span>Ký Quỹ Ngay &amp; Nhận Thẻ Trả Giá</span>
                   </button>
                 </div>
 
-                <!-- Sub-panel: Khách ĐÃ nộp cọc (Bàn phím trả giá đầy đủ) -->
-                <div id="live-ready-bidding" style="display: none;">
+                <!-- Sub-panel: Khách ĐÃ nộp cọc -->
+                <div id="live-ready-bidding" class="room-init-hidden">
                   <p class="bidder-receipt">Đã ký quỹ <span aria-hidden="true">·</span> Thẻ <strong id="bidding-user-paddle"></strong></p>
-                  <p id="bidding-leader-warning" class="bidder-note" role="status" style="display:none"></p>
+                  <p id="bidding-leader-warning" class="bidder-note room-init-hidden" role="status"></p>
                   <div id="bid-entry">
-                  <!-- Quick Steps Multipliers -->
-                  <div class="quick-step-grid">
-                    <button type="button" class="btn-quick-step" id="btn-step-1x">
-                      <span>+1 bước</span>
-                      <strong id="btn-step-1x-val">0 ₫</strong>
-                    </button>
-                    <button type="button" class="btn-quick-step" id="btn-step-2x">
-                      <span>+2 bước</span>
-                      <strong id="btn-step-2x-val">0 ₫</strong>
-                    </button>
-                    <button type="button" class="btn-quick-step" id="btn-step-5x">
-                      <span>+5 bước</span>
-                      <strong id="btn-step-5x-val">0 ₫</strong>
-                    </button>
-                  </div>
-
-                  <!-- Custom Input -->
-                  <div class="form-group" style="margin-bottom: var(--space-3);">
-                    <label class="form-label" for="custom-bid-input" style="font-size: 0.75rem; margin-bottom: 4px;">
-                      Giá bạn muốn trả
-                    </label>
-                    <div style="position: relative;">
-                      <input 
-                        type="number" 
-                        id="custom-bid-input" 
-                        class="form-control" 
-                        style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; padding-right: 3rem;"
-                        placeholder="0"
-                      />
-                      <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">VNĐ</span>
+                    <!-- Quick Steps Multipliers -->
+                    <div class="quick-step-grid">
+                      <button type="button" class="btn-quick-step" id="btn-step-1x">
+                        <span>+1 bước</span>
+                        <strong id="btn-step-1x-val">0 ₫</strong>
+                      </button>
+                      <button type="button" class="btn-quick-step" id="btn-step-2x">
+                        <span>+2 bước</span>
+                        <strong id="btn-step-2x-val">0 ₫</strong>
+                      </button>
+                      <button type="button" class="btn-quick-step" id="btn-step-5x">
+                        <span>+5 bước</span>
+                        <strong id="btn-step-5x-val">0 ₫</strong>
+                      </button>
                     </div>
-                  </div>
 
-                  <!-- Main Submit Bid Button -->
-                  <button type="button" class="btn btn-primary btn--lg" id="btn-submit-bid" style="width: 100%; font-weight: 700; margin-bottom: var(--space-3);">
-                    <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                    <span>Xác nhận trả giá</span>
-                  </button>
-                  </div>
+                    <!-- Custom Input -->
+                    <div class="form-group bid-form-group">
+                      <label class="form-label bid-form-label" for="custom-bid-input">
+                        Giá bạn muốn trả
+                      </label>
+                      <div class="bid-input-wrap">
+                        <input
+                          type="number"
+                          id="custom-bid-input"
+                          class="form-control bid-input-field"
+                          placeholder="0"
+                        />
+                        <span class="bid-input-unit">VNĐ</span>
+                      </div>
+                    </div>
 
+                    <!-- Main Submit Bid Button -->
+                    <button type="button" class="btn btn-primary btn--lg deck-full-btn deck-full-btn--bid" id="btn-submit-bid">
+                      <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                      <span>Xác nhận trả giá</span>
+                    </button>
+                  </div>
                 </div>
 
               </div>
 
-              <!-- 3. PANEL ĐÃ KẾT THÚC (ENDED STATE) -->
-              <div id="deck-panel-ended" style="display: none; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-5); text-align: center;">
-                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">
+              <!-- 3. PANEL ĐÃ KẾT THÚC -->
+              <div id="deck-panel-ended" class="deck-box deck-box--ended room-init-hidden">
+                <div class="deck-eyebrow">
                   BIÊN BẢN PHIÊN ĐẤU GIÁ
                 </div>
-                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2);">
+                <h3 class="deck-ended-title">
                   Phiên Đấu Giá Đã Kết Thúc
                 </h3>
-                <p id="deck-ended-desc" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; max-width: 400px; margin: 0 auto var(--space-4);">
+                <p id="deck-ended-desc" class="deck-ended-desc">
                   Phiên đấu giá đã hoàn tất theo quy chế sàn.
                 </p>
 
-                <button type="button" class="btn btn--primary btn--md" id="btn-view-auction-result" style="font-weight: 600; margin: 0 auto;">
+                <button type="button" class="btn btn--primary btn--md deck-ended-btn" id="btn-view-auction-result">
                   <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                   <span>Xem Biên Bản Xác Nhận Kết Quả</span>
                 </button>
@@ -406,9 +393,7 @@
 
             </div>
 
-            <!-- =================================================================
-                 2 CLEAN TABS: LỊCH SỬ TRẢ GIÁ & NGƯỜI THAM GIA ĐÃ KÝ QUỸ
-                 ================================================================= -->
+            <!-- 2 CLEAN TABS -->
             <div class="room-tabs-nav">
               <button type="button" class="room-tab-btn active" id="tab-btn-bids" onclick="window.switchRoomTab('bids')">
                 Lịch sử trả giá (<span id="tab-bids-count">0</span>)
@@ -420,13 +405,13 @@
 
             <!-- Tab 1: Lịch sử trả giá -->
             <div class="room-tab-content active" id="tab-content-bids">
-              <div style="max-height: 240px; overflow-y: auto;">
+              <div class="table-scroll-wrap table-scroll-wrap--vertical">
                 <table class="bids-table">
                   <thead>
                     <tr>
                       <th>Thời gian</th>
                       <th>Nhà sưu tầm</th>
-                      <th style="text-align: right;">Mức giá</th>
+                      <th class="bids-col-right">Mức giá</th>
                     </tr>
                   </thead>
                   <tbody id="bids-table-body">
@@ -438,14 +423,14 @@
 
             <!-- Tab 2: Đã ký quỹ -->
             <div class="room-tab-content" id="tab-content-deposits">
-              <div style="max-height: 240px; overflow-y: auto;">
+              <div class="table-scroll-wrap table-scroll-wrap--vertical">
                 <table class="bids-table">
                   <thead>
                     <tr>
                       <th>Thẻ số</th>
                       <th>Nhà sưu tầm</th>
-                      <th style="text-align: right;">Tiền cọc</th>
-                      <th style="text-align: right;">Trạng thái</th>
+                      <th class="bids-col-right">Tiền cọc</th>
+                      <th class="bids-col-right">Trạng thái</th>
                     </tr>
                   </thead>
                   <tbody id="deposits-table-body">
@@ -469,33 +454,33 @@
       <div id="lightbox-title" class="media-lightbox__title">Ảnh Vật Phẩm Đấu Giá</div>
       <div class="media-lightbox__actions">
         <button type="button" class="lightbox-btn" onclick="window.zoomLightbox(-0.25)" title="Thu nhỏ (-)">
-          <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
-        <span id="lightbox-zoom-level" style="font-family: var(--font-mono); font-size: 0.75rem; color: #CBD5E1; min-width: 44px; text-align: center;">100%</span>
+        <span id="lightbox-zoom-level" class="lightbox-zoom-level">100%</span>
         <button type="button" class="lightbox-btn" onclick="window.zoomLightbox(+0.25)" title="Phóng to (+)">
-          <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
         <button type="button" class="lightbox-btn" onclick="window.resetLightboxZoom()" title="Vừa màn hình">
-          <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
         </button>
         <button type="button" class="lightbox-btn lightbox-btn--close" onclick="window.closeLightbox()" title="Đóng (Esc)">
-          <svg viewBox="0 0 24 24" style="width: 16px; height: 16px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
     </div>
     <div class="media-lightbox__content" onclick="if(event.target===this||event.target.id==='lightbox-viewport') window.closeLightbox()">
       <button type="button" class="lightbox-nav-btn lightbox-nav-btn--prev" onclick="event.stopPropagation(); window.navLightbox(-1)" title="Ảnh trước">
-        <svg viewBox="0 0 24 24" style="width: 20px; height: 20px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
       <div class="media-lightbox__viewport" id="lightbox-viewport">
         <img id="lightbox-img" src="" alt="Phóng to ảnh vật phẩm" />
       </div>
       <button type="button" class="lightbox-nav-btn lightbox-nav-btn--next" onclick="event.stopPropagation(); window.navLightbox(+1)" title="Ảnh kế tiếp">
-        <svg viewBox="0 0 24 24" style="width: 20px; height: 20px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
     </div>
     <div class="media-lightbox__footer">
-      <span id="lightbox-counter">1 / 3</span> &bull; <span style="color: #64748B;">Dùng phím Mũi tên trái/phải để chuyển ảnh, cuộn hoặc bấm +/- để phóng to</span>
+      <span id="lightbox-counter">1 / 3</span> &bull; <span class="lightbox-footer-hint">Dùng phím Mũi tên trái/phải để chuyển ảnh, cuộn hoặc bấm +/- để phóng to</span>
     </div>
   </div>
 
@@ -505,10 +490,6 @@
   <!-- Modals Root -->
   <div id="modals-root"></div>
 
-  <!-- Scripts -->
-
-  <!-- Live Room Logic Controller -->
-  
   <!-- Modular Page Script Entry Point -->
   <script type="module" src="/src/js/pages/live-room.js"></script>
 </body>

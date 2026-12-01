@@ -27,7 +27,30 @@ export function isAdminUser(user) {
   );
 }
 
+let lotCardDelegationBound = false;
+
+function ensureLotCardDelegation() {
+  if (lotCardDelegationBound || typeof document === 'undefined') return;
+  lotCardDelegationBound = true;
+  document.addEventListener('click', (event) => {
+    const heartBtn = event.target.closest?.('.lot-card-heart-btn[data-room-id]');
+    if (heartBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.toggleHeart?.(heartBtn.dataset.roomId, heartBtn);
+      return;
+    }
+    const adminDelBtn = event.target.closest?.('.lot-card-admin-del-btn[data-room-id]');
+    if (adminDelBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.adminQuickDeleteRoom?.(adminDelBtn.dataset.roomId, adminDelBtn.dataset.roomTitle);
+    }
+  });
+}
+
 export function renderLotCard(room, { store, watchlist = [], isAdmin = false } = {}) {
+  ensureLotCardDelegation();
   const idOrPin = room.roomId || room.roomPin;
   const navPin = room.roomPin || room.roomId;
   const safeIdAttr = escapeAttr(idOrPin);
@@ -88,7 +111,7 @@ export function renderLotCard(room, { store, watchlist = [], isAdmin = false } =
     watchlist.indexOf(room.roomId) > -1 || watchlist.indexOf(room.roomPin) > -1;
 
   const adminDelBtn = isAdmin
-    ? `<button type="button" class="lot-card-admin-del-btn" onclick="event.preventDefault(); event.stopPropagation(); window.adminQuickDeleteRoom('${jsId}', '${jsTitle}')" title="Xóa phiên này (Quyền Admin)" aria-label="Xóa phiên ${safeTitle}">
+    ? `<button type="button" class="lot-card-admin-del-btn" data-room-id="${safeIdAttr}" data-room-title="${safeTitle}" title="Xóa phiên này (Quyền Admin)" aria-label="Xóa phiên ${safeTitle}">
         <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         <span class="lot-card-admin-del-text">Xóa (Admin)</span>
       </button>`
@@ -98,7 +121,7 @@ export function renderLotCard(room, { store, watchlist = [], isAdmin = false } =
 
   return `
     <article class="lot-card" data-room-pin="${escapeAttr(room.roomPin || idOrPin)}">
-      <button type="button" class="lot-card-heart-btn ${isHearted ? 'active' : ''}" onclick="event.preventDefault(); event.stopPropagation(); window.toggleHeart('${jsId}', this);" title="Lưu vào danh sách theo dõi" aria-label="Lưu vào danh sách theo dõi">
+      <button type="button" class="lot-card-heart-btn ${isHearted ? 'active' : ''}" data-room-id="${safeIdAttr}" title="Lưu vào danh sách theo dõi" aria-label="Lưu vào danh sách theo dõi">
         <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
       </button>
 

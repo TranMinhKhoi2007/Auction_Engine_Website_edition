@@ -5,12 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Immediate Theme Initializer (Prevents Theme Flash & Enforces Persistence) -->
-  
+
   <meta name="description" content="Cổng Đăng Nhập & Đăng Ký - AUCTIONENGINE. Sàn đấu giá trực tuyến thế hệ mới cho vật phẩm siêu sang và công nghệ hiếm.">
-  <title>Đăng Nhập & Đăng Ký • AUCTIONENGINE</title>
-
-
-  <!-- Core Design Tokens & Stylesheets -->
+  <title>Đăng Nhập &amp; Đăng Ký • AUCTIONENGINE</title>
 
   <!-- Standard Swiss Editorial Design System Stylesheets -->
   <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
@@ -26,43 +23,43 @@
 
   <!-- TOP BAR: Logo & Nút về Trang Chủ -->
   <header class="auth-page__topbar">
-    <a href="index.html" class="flex items-center gap-2" style="text-decoration: none;">
-      <svg class="ae-brand-emblem" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.24));">
-  <defs>
-    <linearGradient id="aeLgnBg" x1="2" y1="2" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1B2130"/>
-      <stop offset="55%" stop-color="#0F131C"/>
-      <stop offset="100%" stop-color="#080A0F"/>
-    </linearGradient>
-    <linearGradient id="aeLgnGold" x1="8" y1="4" x2="30" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="45%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#B45309"/>
-    </linearGradient>
-    <linearGradient id="aeLgnMono" x1="19" y1="8" x2="19" y2="29" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#CBD5E1"/>
-    </linearGradient>
-  </defs>
-  <path d="M12 2.2H26L35.8 12V26L26 35.8H12L2.2 26V12Z"
-        fill="url(#aeLgnBg)"
-        stroke="url(#aeLgnGold)"
-        stroke-width="1.35"
-        stroke-linejoin="miter"/>
-  <path d="M19 8.4L27.8 28.4H24.3L19 15.8L13.7 28.4H10.2Z"
-        fill="url(#aeLgnMono)"
-        stroke="none"/>
-  <path d="M13.28 21.4H24.72L25.86 24H12.14Z"
-        fill="url(#aeLgnGold)"
-        stroke="none"/>
-</svg>
+    <a href="index.html" class="flex items-center gap-2 auth-brand-link">
+      <svg class="ae-brand-emblem auth-brand-logo" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="aeLgnBg" x1="2" y1="2" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1B2130"/>
+            <stop offset="55%" stop-color="#0F131C"/>
+            <stop offset="100%" stop-color="#080A0F"/>
+          </linearGradient>
+          <linearGradient id="aeLgnGold" x1="8" y1="4" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FDE68A"/>
+            <stop offset="45%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#B45309"/>
+          </linearGradient>
+          <linearGradient id="aeLgnMono" x1="19" y1="8" x2="19" y2="29" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#CBD5E1"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2.2H26L35.8 12V26L26 35.8H12L2.2 26V12Z"
+              fill="url(#aeLgnBg)"
+              stroke="url(#aeLgnGold)"
+              stroke-width="1.35"
+              stroke-linejoin="miter"/>
+        <path d="M19 8.4L27.8 28.4H24.3L19 15.8L13.7 28.4H10.2Z"
+              fill="url(#aeLgnMono)"
+              stroke="none"/>
+        <path d="M13.28 21.4H24.72L25.86 24H12.14Z"
+              fill="url(#aeLgnGold)"
+              stroke="none"/>
+      </svg>
       <div>
-        <div style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; color: #FFF; letter-spacing: -0.02em;">AUCTION<span style="color: var(--color-brand-gold);">ENGINE</span></div>
-        <div style="font-size: 0.65rem; color: var(--color-text-muted); letter-spacing: 0.1em; text-transform: uppercase;">Live Luxury & Tech Bidding</div>
+        <div class="auth-brand-title">AUCTION<span class="auth-brand-accent">ENGINE</span></div>
+        <div class="auth-brand-sub">Live Luxury &amp; Tech Bidding</div>
       </div>
     </a>
 
-    <a href="welcome.html" class="btn btn--outline btn--sm flex items-center gap-1" style="font-size: 0.8rem; border-color: rgba(255,255,255,0.25); text-decoration: none;">
+    <a href="welcome.html" class="btn btn--outline btn--sm flex items-center gap-1 auth-back-welcome">
       <span>&larr;</span>
       <span>Cổng Khán Phòng (Welcome)</span>
     </a>
@@ -70,23 +67,24 @@
 
   <!-- MAIN BODY: Auth Card -->
   <main class="auth-page__body">
-    <aside class="collection-cover collection-login" data-gallery-start="0" aria-label="Ảnh bộ sưu tập"><div class="collection-images" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="/assets/images/patek_nautilus_profile-small.webp"><img class="current" src="/assets/images/patek_nautilus_profile.webp" srcset="/assets/images/patek_nautilus_profile-small.webp 520w, /assets/images/patek_nautilus_profile.webp 1200w" sizes="(max-width: 760px) 100vw, 63vw" alt=""></picture></div><div class="collection-controls" aria-label="Điều khiển ảnh bìa"></div></aside><div class="auth-card">
-      
+    <aside class="collection-cover collection-login" data-gallery-start="0" aria-label="Ảnh bộ sưu tập"><div class="collection-images" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="/assets/images/patek_nautilus_profile-small.webp"><img class="current" src="/assets/images/patek_nautilus_profile.webp" srcset="/assets/images/patek_nautilus_profile-small.webp 520w, /assets/images/patek_nautilus_profile.webp 1200w" sizes="(max-width: 760px) 100vw, 63vw" alt=""></picture></div><div class="collection-controls" aria-label="Điều khiển ảnh bìa"></div></aside>
+    <div class="auth-card">
+
       <!-- Card Header -->
       <div class="auth-card__header">
-        <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-brand-gold); font-weight: 700; margin-bottom: var(--space-1);">
+        <div class="auth-card__eyebrow">
           AUCTIONENGINE
         </div>
-        <h1 style="font-size: 1.5rem; font-weight: 800; color: #FFF; margin: 0;">
+        <h1 class="auth-card__title">
           Tài khoản đấu giá
         </h1>
-        <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: 6px; margin-bottom: 0;">
-          Đăng nhập để nhận Mã Thẻ Đấu Giá cá nhân & tham gia trả giá trực tiếp.
+        <p class="auth-card__subtitle">
+          Đăng nhập để nhận Mã Thẻ Đấu Giá cá nhân &amp; tham gia trả giá trực tiếp.
         </p>
       </div>
 
       <!-- Thông báo đăng xuất nếu có query param ?logout=true -->
-      <div id="auth-alert-box" style="display: none; margin: var(--space-4) var(--space-6) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--font-size-xs);">
+      <div id="auth-alert-box" class="auth-alert-box">
         <!-- Injected via JS -->
       </div>
 
@@ -105,189 +103,182 @@
       <!-- Card Body: 2 Panels -->
       <div class="auth-card__body">
 
-        <!-- =================================================================
-             PANEL 1: ĐĂNG NHẬP (LOGIN)
-             ================================================================= -->
+        <!-- PANEL 1: ĐĂNG NHẬP -->
         <div class="auth-panel auth-panel--active" id="auth-panel-login">
-          <form id="form-login" style="display: flex; flex-direction: column; gap: var(--space-4);">
-            <div class="form-group" style="margin-bottom: 0;">
+          <form id="form-login" class="auth-form">
+            <div class="form-group auth-form-group">
               <label class="form-label" for="login-email">Email, mã thẻ hoặc tên đăng nhập</label>
-              <input 
-                type="text" autocomplete="username" 
-                id="login-email" 
-                class="form-control" 
-                placeholder="Email, #PD-6651 hoặc admin" 
-                required 
+              <input
+                type="text" autocomplete="username"
+                id="login-email"
+                class="form-control"
+                placeholder="Email, #PD-6651 hoặc admin"
+                required
               />
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                <label class="form-label" for="login-password" style="margin-bottom: 0;">Mật khẩu</label>
-                <a href="javascript:void(0)" onclick="switchAuthTab('forgot')" style="font-size: 0.75rem; color: var(--color-brand-gold); font-weight: 600; text-decoration: underline;">Quên mật khẩu?</a>
+            <div class="form-group auth-form-group">
+              <div class="auth-label-row">
+                <label class="form-label auth-label--flush" for="login-password">Mật khẩu</label>
+                <a href="javascript:void(0)" onclick="switchAuthTab('forgot')" class="auth-link">Quên mật khẩu?</a>
               </div>
-              <input 
-                type="password" 
-                id="login-password" 
-                class="form-control" 
-                placeholder="Nhập mật khẩu của bạn..." 
-                required 
+              <input
+                type="password"
+                id="login-password"
+                class="form-control"
+                placeholder="Nhập mật khẩu của bạn..."
+                required
               />
             </div>
 
-            <div class="flex items-center justify-between" style="font-size: 0.75rem; color: var(--color-text-secondary);">
-              <label class="flex items-center gap-2" style="cursor: pointer;">
-                <input type="checkbox" id="chk-remember" checked style="accent-color: var(--color-brand-gold);">
+            <div class="flex items-center justify-between auth-remember-row">
+              <label class="flex items-center gap-2 auth-remember-label">
+                <input type="checkbox" id="chk-remember" checked class="auth-remember-chk">
                 <span>Ghi nhớ phiên đăng nhập</span>
               </label>
               <span class="text-muted">Lưu bảo mật trên thiết bị</span>
             </div>
 
-            <button type="submit" class="btn btn--gold btn--lg" style="width: 100%; font-size: 0.95rem; font-weight: 800; height: 48px; margin-top: var(--space-1);">
-               ĐĂNG NHẬP VÀO HỆ THỐNG
+            <button type="submit" class="btn btn--gold btn--lg auth-submit-btn">
+              ĐĂNG NHẬP VÀO HỆ THỐNG
             </button>
 
-            <div style="text-align: center; font-size: 0.8rem; color: var(--color-text-secondary); margin-top: var(--space-2);">
-              Chưa có tài khoản đấu giá? 
-              <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color: var(--color-brand-gold); font-weight: 700; text-decoration: underline;">
+            <div class="auth-switch-note">
+              Chưa có tài khoản đấu giá?
+              <a href="javascript:void(0)" onclick="switchAuthTab('register')" class="auth-link auth-link--bold">
                 Đăng ký tài khoản mới ngay
               </a>
             </div>
           </form>
         </div>
 
-        <!-- =================================================================
-             PANEL 2: ĐĂNG KÝ MỚI (REGISTER)
-             ================================================================= -->
+        <!-- PANEL 2: ĐĂNG KÝ MỚI -->
         <div class="auth-panel" id="auth-panel-register">
-          <form id="form-register" style="display: flex; flex-direction: column; gap: var(--space-3);">
-            <div class="form-group" style="margin-bottom: 0;">
+          <form id="form-register" class="auth-form auth-form--compact">
+            <div class="form-group auth-form-group">
               <label class="form-label" for="reg-fullname">Họ và Tên Của Bạn:</label>
-              <input 
-                type="text" 
-                id="reg-fullname" 
-                class="form-control" 
-                placeholder="Ví dụ: Hoàng Long" 
-                required 
+              <input
+                type="text"
+                id="reg-fullname"
+                class="form-control"
+                placeholder="Ví dụ: Hoàng Long"
+                required
               />
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-group auth-form-group">
               <label class="form-label" for="reg-email">Email Đăng Ký:</label>
-              <input 
-                type="email" 
-                id="reg-email" 
-                class="form-control" 
-                placeholder="hoanglong@collector.io" 
-                required 
+              <input
+                type="email"
+                id="reg-email"
+                class="form-control"
+                placeholder="hoanglong@collector.io"
+                required
               />
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-group auth-form-group">
               <label class="form-label" for="reg-password">Mật Khẩu:</label>
-              <input 
-                type="password" 
-                id="reg-password" 
-                class="form-control" 
-                placeholder="Tối thiểu 6 ký tự..." 
-                required 
+              <input
+                type="password"
+                id="reg-password"
+                class="form-control"
+                placeholder="Tối thiểu 6 ký tự..."
+                required
               />
             </div>
 
-            <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-group auth-form-group">
               <label class="form-label" for="reg-balance">Hạn Mức Ví Khởi Tạo (VNĐ):</label>
-              <input 
-                type="text" 
-                id="reg-balance" 
-                class="form-control font-mono" 
-                value="1.000.000.000" 
-                placeholder="Ví dụ: 500.000.000 hoặc 1.000.000.000" 
-                required 
+              <input
+                type="text"
+                id="reg-balance"
+                class="form-control font-mono"
+                value="1.000.000.000"
+                placeholder="Ví dụ: 500.000.000 hoặc 1.000.000.000"
+                required
               />
-              <div style="font-size: 0.72rem; color: var(--color-text-secondary); margin-top: 4px;">
+              <div class="auth-field-hint">
                 Tự do nhập số tiền muốn nạp ban đầu vào ví để trải nghiệm đặt cọc và đấu giá.
               </div>
             </div>
 
             <!-- Registration Notice Banner -->
-            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid var(--color-border-gold); border-radius: var(--radius-sm); padding: var(--space-3); font-size: 0.75rem; color: var(--color-text-primary); line-height: 1.4;">
-              ️ <strong>Cấp Mã Thẻ Đấu Giá Độc Quyền (#PD-XXXX)</strong> ngay khi đăng ký thành công.<br>
-               Tài khoản được lưu vĩnh viễn trên cơ sở dữ liệu. Bữa sau bạn chỉ cần nhập Email & Mật khẩu là đăng nhập được ngay!
+            <div class="auth-notice-gold">
+              <strong>Cấp Mã Thẻ Đấu Giá Độc Quyền (#PD-XXXX)</strong> ngay khi đăng ký thành công.<br>
+              Tài khoản được lưu vĩnh viễn trên cơ sở dữ liệu. Bữa sau bạn chỉ cần nhập Email &amp; Mật khẩu là đăng nhập được ngay!
             </div>
 
-            <button type="submit" class="btn btn--gold btn--lg" style="width: 100%; font-size: 0.95rem; font-weight: 800; height: 48px; margin-top: var(--space-1);">
-               ĐĂNG KÝ TÀI KHOẢN NGAY
+            <button type="submit" class="btn btn--gold btn--lg auth-submit-btn">
+              ĐĂNG KÝ TÀI KHOẢN NGAY
             </button>
 
-            <div style="text-align: center; font-size: 0.8rem; color: var(--color-text-secondary); margin-top: var(--space-1);">
-              Đã có tài khoản? 
-              <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color: var(--color-brand-gold); font-weight: 700; text-decoration: underline;">
+            <div class="auth-switch-note auth-switch-note--tight">
+              Đã có tài khoản?
+              <a href="javascript:void(0)" onclick="switchAuthTab('login')" class="auth-link auth-link--bold">
                 Đăng nhập tại đây
               </a>
             </div>
           </form>
         </div>
 
-        <!-- =================================================================
-             PANEL 3: KHÔI PHỤC MẬT KHẨU (FORGOT PASSWORD / SECURE OTP)
-             ================================================================= -->
+        <!-- PANEL 3: KHÔI PHỤC MẬT KHẨU -->
         <div class="auth-panel" id="auth-panel-forgot">
-          
+
           <!-- BƯỚC 1: NHẬP EMAIL XÁC MINH -->
           <div id="login-forgot-step1">
-            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: var(--space-4); font-size: 0.82rem; color: #065F46; line-height: 1.5;">
-              <strong style="color: #F59E0B;">💡 Chế độ Demo Trực Tiếp:</strong> Hệ thống tự động cấp mã OTP 6 số <strong>ngay trên màn hình</strong> và tự động điền sẵn (bạn <strong>KHÔNG CẦN</strong> mở Gmail thật để lấy mã).
+            <div class="auth-notice-otp">
+              <strong class="auth-otp-highlight">Chế độ Demo Trực Tiếp:</strong> Hệ thống tự động cấp mã OTP 6 số <strong>ngay trên màn hình</strong> và tự động điền sẵn (bạn <strong>KHÔNG CẦN</strong> mở Gmail thật để lấy mã).
             </div>
 
-            <form id="form-forgot-step1" style="display: flex; flex-direction: column; gap: var(--space-4);">
-              <div class="form-group" style="margin-bottom: 0;">
+            <form id="form-forgot-step1" class="auth-form">
+              <div class="form-group auth-form-group">
                 <label class="form-label" for="forgot-login-email">Tài khoản Email cần đặt lại mật khẩu:</label>
-                <input 
-                  type="email" 
-                  id="forgot-login-email" 
-                  class="form-control" 
+                <input
+                  type="email"
+                  id="forgot-login-email"
+                  class="form-control"
                   value="thang.pn@auctionengine.vn"
-                  placeholder="thang.pn@auctionengine.vn" 
-                  required 
+                  placeholder="thang.pn@auctionengine.vn"
+                  required
                 />
               </div>
 
-              <button type="submit" class="btn btn--gold btn--lg" style="width: 100%; font-size: 0.95rem; font-weight: 800; height: 48px; margin-top: var(--space-1);">
-                 ⚡ LẤY MÃ OTP & ĐẶT MẬT KHẨU MỚI (TRỰC TIẾP)
+              <button type="submit" class="btn btn--gold btn--lg auth-submit-btn">
+                LẤY MÃ OTP &amp; ĐẶT MẬT KHẨU MỚI (TRỰC TIẾP)
               </button>
             </form>
           </div>
 
           <!-- BƯỚC 2: NHẬP MÃ OTP & MẬT KHẨU MỚI -->
-          <div id="login-forgot-step2" style="display: none;">
-            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: var(--space-4); font-size: 0.82rem; color: #065F46; line-height: 1.5;">
-              <div>Mã xác thực OTP đã được gửi đến: <strong id="login-forgot-masked-email" class="font-mono text-emerald" style="color: #F59E0B;">...</strong></div>
-              <div style="font-size: 0.72rem; color: #F59E0B; margin-top: 3px; opacity: 0.85;">(Mã có hiệu lực trong 5 phút. Vui lòng kiểm tra chuông thông báo hệ thống hoặc hòm thư)</div>
+          <div id="login-forgot-step2" class="auth-step-hidden">
+            <div class="auth-notice-otp">
+              <div>Mã xác thực OTP đã được gửi đến: <strong id="login-forgot-masked-email" class="font-mono text-emerald auth-otp-highlight">...</strong></div>
+              <div class="auth-otp-sub">(Mã có hiệu lực trong 5 phút. Vui lòng kiểm tra chuông thông báo hệ thống hoặc hòm thư)</div>
             </div>
 
-            <form id="form-forgot-step2" style="display: flex; flex-direction: column; gap: var(--space-3);">
-              <div class="form-group" style="margin-bottom: 0;">
+            <form id="form-forgot-step2" class="auth-form auth-form--compact">
+              <div class="form-group auth-form-group">
                 <label class="form-label" for="forgot-login-otp">Mã xác thực OTP (6 chữ số):</label>
-                <input 
-                  type="text" 
-                  id="forgot-login-otp" 
-                  class="form-control font-mono" 
-                  maxlength="6" 
-                  placeholder="Nhập 6 số OTP" 
-                  required 
-                  style="letter-spacing: 6px; font-size: 1.2rem; text-align: center;"
+                <input
+                  type="text"
+                  id="forgot-login-otp"
+                  class="form-control font-mono auth-otp-input"
+                  maxlength="6"
+                  placeholder="Nhập 6 số OTP"
+                  required
                 />
               </div>
 
-              <div class="form-group" style="margin-bottom: 0;">
+              <div class="form-group auth-form-group">
                 <label class="form-label" for="forgot-login-newpass">Mật khẩu mới:</label>
                 <div class="password-input-wrap">
-                  <input 
-                    type="password" 
-                    id="forgot-login-newpass" 
-                    class="form-control" 
-                    placeholder="Tối thiểu 6 ký tự..." 
-                    required 
+                  <input
+                    type="password"
+                    id="forgot-login-newpass"
+                    class="form-control"
+                    placeholder="Tối thiểu 6 ký tự..."
+                    required
                   />
                   <button type="button" class="password-toggle-btn" data-toggle-target="forgot-login-newpass" aria-label="Hiển thị mật khẩu" aria-pressed="false" title="Hiển thị mật khẩu">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -295,15 +286,15 @@
                 </div>
               </div>
 
-              <div class="form-group" style="margin-bottom: 0;">
+              <div class="form-group auth-form-group">
                 <label class="form-label" for="forgot-login-confirmpass">Xác nhận mật khẩu mới:</label>
                 <div class="password-input-wrap">
-                  <input 
-                    type="password" 
-                    id="forgot-login-confirmpass" 
-                    class="form-control" 
-                    placeholder="Nhập lại mật khẩu mới..." 
-                    required 
+                  <input
+                    type="password"
+                    id="forgot-login-confirmpass"
+                    class="form-control"
+                    placeholder="Nhập lại mật khẩu mới..."
+                    required
                   />
                   <button type="button" class="password-toggle-btn" data-toggle-target="forgot-login-confirmpass" aria-label="Hiển thị mật khẩu" aria-pressed="false" title="Hiển thị mật khẩu">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -311,14 +302,14 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn btn--gold btn--lg" style="width: 100%; font-size: 0.95rem; font-weight: 800; height: 48px; margin-top: var(--space-1);">
-                 XÁC NHẬN & CẬP NHẬT MẬT KHẨU
+              <button type="submit" class="btn btn--gold btn--lg auth-submit-btn">
+                XÁC NHẬN &amp; CẬP NHẬT MẬT KHẨU
               </button>
             </form>
           </div>
 
-          <div style="text-align: center; font-size: 0.8rem; color: var(--color-text-secondary); margin-top: var(--space-4); border-top: 1px solid rgba(255,255,255,0.06); padding-top: var(--space-3);">
-            <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color: var(--color-brand-gold); font-weight: 700; text-decoration: underline;">
+          <div class="auth-back-login-bar">
+            <a href="javascript:void(0)" onclick="switchAuthTab('login')" class="auth-link auth-link--bold">
               &larr; Quay lại Đăng Nhập
             </a>
           </div>
@@ -327,14 +318,12 @@
       </div>
 
       <!-- Card Footer -->
-      <div style="background: rgba(0,0,0,0.3); border-top: 1px solid rgba(255,255,255,0.06); padding: var(--space-4) var(--space-6); text-align: center; font-size: 0.75rem; color: var(--color-text-muted);">
-        ️ Cơ chế bảo mật Escrow • Ký quỹ minh bạch • Không spam quảng cáo
+      <div class="auth-card__footer">
+        Cơ chế bảo mật Escrow • Ký quỹ minh bạch • Không spam quảng cáo
       </div>
 
     </div>
   </main>
-
-  <!-- Core Scripts -->
 
   <!-- Modular Page Script Entry Point -->
   <script type="module" src="/src/js/pages/login.js"></script>

@@ -842,3 +842,43 @@
   .welcome-header .header-actions { gap: var(--space-1); }
   .welcome-header .header-actions > * { padding-inline: var(--space-2); min-height: 40px; }
 }
+
+.ae-brand-emblem {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  min-height: 38px;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.24));
+}
+
+.brand-accent {
+  color: #F59E0B;
+}
+
+.welcome-standards-section {
+  margin-bottom: 70px;
+}
+
+.welcome-footer__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.welcome-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-footer__brand-name {
+  font-weight: 800;
+  color: #F8FAFC;
+}

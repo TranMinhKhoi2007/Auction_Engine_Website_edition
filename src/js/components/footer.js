@@ -3,6 +3,7 @@
  */
 
 import { createBrandLogoSvg } from './brand-logo.js';
+import { showToast, showConfirmModal } from '../core/utils.js';
 
 /**
  * AURELIA FINE AUCTIONS - FOOTER COMPONENT
@@ -141,7 +142,7 @@ function renderFooter() {
 function setupResetDemoAction() {
   const btn = document.getElementById('btn-reset-demo-auctions');
   if (!btn) return;
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     const store = window.AureliaApp || window.AuctionStore;
     if (!store || typeof store.resetDemoData !== 'function') return;
     const user = store.getCurrentUser ? store.getCurrentUser() : null;
@@ -159,7 +160,13 @@ function setupResetDemoAction() {
       }
       return;
     }
-    if (!confirm('Khôi phục toàn bộ các phiên đấu giá về trạng thái ban đầu? Tài khoản và dữ liệu người dùng vẫn được giữ nguyên.')) {
+    if (!await showConfirmModal({
+      title: 'Khôi phục dữ liệu mẫu',
+      message: 'Khôi phục toàn bộ các phiên đấu giá về trạng thái ban đầu? Tài khoản và dữ liệu người dùng vẫn được giữ nguyên.',
+      confirmText: 'Khôi phục',
+      cancelText: 'Hủy bỏ',
+      variant: 'warning'
+    })) {
       return;
     }
     const res = store.resetDemoData();
@@ -186,18 +193,10 @@ function setupNewsletterValidation() {
     const input = form.querySelector('input[name="subscriberEmail"]');
     const email = input ? input.value.trim() : '';
     if (!email || !email.includes('@') || !email.includes('.')) {
-      if (window.showToast) {
-        window.showToast('Email không hợp lệ', 'Vui lòng nhập địa chỉ email hợp lệ để nhận bản tin!', 'warning');
-      } else {
-        alert('Vui lòng nhập địa chỉ email hợp lệ!');
-      }
+      showToast('Email không hợp lệ', 'Vui lòng nhập địa chỉ email hợp lệ để nhận bản tin!', 'warning');
       return;
     }
-    if (window.showToast) {
-      window.showToast('Đăng ký bản tin', `Địa chỉ ${email} đã được thêm vào danh sách nhận bản tin ưu tiên của AUCTIONENGINE Fine Auctions.`, 'success');
-    } else {
-      alert(`Đăng ký thành công!\nĐịa chỉ ${email} đã được thêm vào danh sách nhận bản tin ưu tiên của AUCTIONENGINE Fine Auctions.`);
-    }
+    showToast('Đăng ký bản tin', `Địa chỉ ${email} đã được thêm vào danh sách nhận bản tin ưu tiên của AUCTIONENGINE Fine Auctions.`, 'success');
     form.reset();
   });
 }
