@@ -25,6 +25,7 @@
   inset: 0;
   background-color: rgba(17, 19, 21, 0.55);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .modal__container {
@@ -343,4 +344,88 @@
     flex: 1 1 auto;
     justify-content: center;
   }
+}
+
+/* Custom Confirmation Dialog */
+.ae-confirm-dialog .modal__container {
+  max-width: 440px;
+}
+
+.ae-confirm-dialog__body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ae-confirm-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.ae-confirm-dialog__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ae-confirm-dialog__icon--danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.ae-confirm-dialog__icon--warning {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.ae-confirm-dialog__icon--primary {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.ae-confirm-dialog__title {
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.ae-confirm-dialog__message {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.ae-confirm-dialog__btn--danger {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.ae-confirm-dialog__btn--danger:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+.ae-confirm-dialog__btn--emerald {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+.ae-confirm-dialog__btn--emerald:hover {
+  background: #047857 !important;
+  border-color: #047857 !important;
 }

@@ -42,6 +42,7 @@ export function setupDialogManager() {
     const wasTop = index >= 0 && index === openDialogs.length - 1;
     if (index >= 0) openDialogs.splice(index, 1);
     dialog.classList.remove('modal--active');
+    dialog.dispatchEvent(new CustomEvent('modal:closed'));
     if (wasTop) {
       const launcher = dialogLaunchers.get(dialog);
       const top = openDialogs.at(-1);

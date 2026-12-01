@@ -5,12 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Immediate Theme Initializer & Auth Guard -->
-  
+
   <meta name="description" content="Tạo phiên đấu giá trực tuyến thế hệ mới - Cấp mã PIN 6 số, bảo chứng ký quỹ 15% và mời người tham gia trả giá thời gian thực.">
   <title>Tạo Phiên Đấu Giá Mới • AUCTIONENGINE</title>
-
-
-  <!-- Core CSS Design System -->
 
   <!-- Standard Swiss Editorial Design System Stylesheets -->
   <link rel="icon" type="image/svg+xml" href="/icons/icons.svg">
@@ -26,233 +23,234 @@
   <div id="site-header-root"></div>
 
   <!-- MAIN EDITORIAL CONTENT -->
-  <main id="main-content" style="padding-top: 32px; padding-bottom: 64px;">
+  <main id="main-content" class="studio-main">
     <div class="container container--wide">
-      
+
       <!-- Studio Header -->
-      <div style="margin-bottom: 24px;">
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">
+      <div class="studio-header">
+        <div class="studio-header__eyebrow">
           <span>SELLER STUDIO</span>
           <span>&bull;</span>
-          <span style="color: var(--accent-emerald);">PHÁT HÀNH PHIÊN NIÊM YẾT</span>
+          <span class="studio-header__accent">PHÁT HÀNH PHIÊN NIÊM YẾT</span>
         </div>
-        <h1 style="font-family: var(--font-serif); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-primary); margin: 0 0 8px 0;">
+        <h1 class="studio-header__title">
           Tạo Phiên Đấu Giá Mới
         </h1>
-        <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0; max-width: 750px;">
+        <p class="studio-header__desc">
           Sau khi hoàn tất biểu mẫu, hệ thống sẽ cấp <strong>Mã PIN 6 số</strong> định danh. Bạn sẽ là <strong>Chủ Phòng (Host)</strong> có toàn quyền khai mạc, theo dõi người tham gia và gõ búa chốt phiên.
         </p>
       </div>
 
       <!-- Studio 2-Column Grid -->
       <div class="seller-studio-grid">
-        
+
         <!-- Left Column: Consignment Form (1.35fr) -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 32px; box-shadow: var(--shadow-card);">
+        <div class="studio-form-card">
           <form id="seller-consignment-form" novalidate>
-            
+
             <!-- Category -->
-            <div class="form-group" style="margin-bottom: 20px;">
-              <label class="form-label" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+            <div class="form-group studio-group">
+              <label class="form-label studio-label studio-label--spaced">
                 Danh mục vật phẩm:
               </label>
               <div class="cat-btn-group" id="cat-btn-group">
                 <button type="button" class="cat-select-btn active" data-cat="watches">Đồng Hồ Cao Cấp</button>
-                <button type="button" class="cat-select-btn" data-cat="hypercars">Siêu xe & Mô tô</button>
-                <button type="button" class="cat-select-btn" data-cat="tech">Công nghệ & Máy ảnh</button>
-                <button type="button" class="cat-select-btn" data-cat="art">Nghệ thuật & Cổ vật</button>
-                <button type="button" class="cat-select-btn" data-cat="memorabilia">Kỷ vật & Thời trang</button>
+                <button type="button" class="cat-select-btn" data-cat="hypercars">Siêu xe &amp; Mô tô</button>
+                <button type="button" class="cat-select-btn" data-cat="tech">Công nghệ &amp; Máy ảnh</button>
+                <button type="button" class="cat-select-btn" data-cat="art">Nghệ thuật &amp; Cổ vật</button>
+                <button type="button" class="cat-select-btn" data-cat="memorabilia">Kỷ vật &amp; Thời trang</button>
               </div>
               <input type="hidden" id="f-category" name="category" value="watches" />
             </div>
 
             <!-- Title -->
-            <div class="form-group" style="margin-bottom: 20px;">
-              <label class="form-label form-label--required" for="f-title" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
-                Tên vật phẩm đấu giá:
+            <div class="form-group studio-group">
+              <label class="form-label form-label--required studio-label" for="f-title">
+                Tên vật phẩm đấu giá <span class="req-star" aria-hidden="true">*</span>:
               </label>
-              <input 
-                type="text" 
-                id="f-title" 
-                name="title" 
-                class="form-control" 
-                placeholder="Ví dụ: Patek Philippe Nautilus, Áo đấu có chữ ký, Xe cổ điển..." 
+              <input
+                type="text"
+                id="f-title"
+                name="title"
+                class="form-control studio-input"
+                placeholder="Ví dụ: Patek Philippe Nautilus, Áo đấu có chữ ký, Xe cổ điển..."
                 value=""
-                required
-                style="padding: 10px 14px; font-size: 0.9rem;"
               />
+              <div class="field-error-msg" id="err-f-title" role="alert" hidden></div>
             </div>
 
             <!-- Short Description -->
-            <div class="form-group" style="margin-bottom: 20px;">
-              <label class="form-label form-label--required" for="f-short-desc" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
-                Mô tả ngắn & Chứng nhận xuất xứ:
+            <div class="form-group studio-group">
+              <label class="form-label form-label--required studio-label" for="f-short-desc">
+                Mô tả ngắn &amp; Chứng nhận xuất xứ <span class="req-star" aria-hidden="true">*</span>:
               </label>
-              <textarea 
-                id="f-short-desc" 
-                name="shortDesc" 
-                class="form-control" 
-                rows="3" 
-                placeholder="Mô tả tóm tắt về lịch sử, tính năng và độ hiếm..."
-                required
-                style="padding: 10px 14px; font-size: 0.85rem; line-height: 1.5;"
-               placeholder="Mô tả chi tiết vật phẩm đấu giá, xuất xứ, độ hiếm và tình trạng hiện tại..."></textarea>
+              <textarea
+                id="f-short-desc"
+                name="shortDesc"
+                class="form-control studio-textarea"
+                rows="3"
+                placeholder="Mô tả tóm tắt về lịch sử, tính năng, xuất xứ và độ hiếm..."
+              ></textarea>
+              <div class="field-error-msg" id="err-f-short-desc" role="alert" hidden></div>
             </div>
 
             <!-- Specs Grid (Year & Origin) -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="f-century" style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
-                  Năm sản xuất:
+            <div class="studio-form-row-2">
+              <div class="form-group studio-group--flush">
+                <label class="form-label form-label--required studio-label studio-label--semi" for="f-century">
+                  Năm sản xuất <span class="req-star" aria-hidden="true">*</span>:
                 </label>
-                <input 
-                  type="text" 
-                  id="f-century" 
-                  name="century" 
-                  class="form-control" 
-                  value="" 
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="f-century"
+                  name="century"
+                  class="form-control studio-input--compact"
+                  value=""
                   placeholder="2023"
-                  style="padding: 9px 12px; font-size: 0.85rem;"
                 />
+                <div class="field-error-msg" id="err-f-century" role="alert" hidden></div>
               </div>
 
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="f-origin" style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
-                  Xuất xứ:
+              <div class="form-group studio-group--flush">
+                <label class="form-label form-label--required studio-label studio-label--semi" for="f-origin">
+                  Xuất xứ <span class="req-star" aria-hidden="true">*</span>:
                 </label>
-                <input 
-                  type="text" 
-                  id="f-origin" 
-                  name="origin" 
-                  class="form-control" 
-                  value="Chính Hãng" 
+                <input
+                  type="text"
+                  id="f-origin"
+                  name="origin"
+                  class="form-control studio-input--compact"
+                  value="Chính Hãng"
                   placeholder="Xuất xứ vật phẩm"
-                  style="padding: 9px 12px; font-size: 0.85rem;"
                 />
+                <div class="field-error-msg" id="err-f-origin" role="alert" hidden></div>
               </div>
             </div>
 
-            <!-- Condition -->
-            <div class="form-group" style="margin-bottom: 24px;">
-              <label class="form-label" for="f-condition" style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
+            <!-- Condition (Optional: defaults to "Đang cập nhật" when left blank) -->
+            <div class="form-group studio-group--lg">
+              <label class="form-label studio-label studio-label--semi" for="f-condition">
                 Tình trạng bảo quản:
               </label>
-              <input 
-                type="text" 
-                id="f-condition" 
-                name="conditionScore" 
-                class="form-control" 
-                value="" 
+              <input
+                type="text"
+                id="f-condition"
+                name="conditionScore"
+                class="form-control studio-input--compact"
+                value=""
                 placeholder="Ví dụ: Mới 99.9% Fullset hoặc Kèm chứng chỉ chính hãng"
-                style="padding: 9px 12px; font-size: 0.85rem;"
               />
+              <div class="field-error-msg" id="err-f-condition" role="alert" hidden></div>
             </div>
 
-            <!-- Preset Images Selector -->
-            <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 24px;">
-              <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); display: block; margin-bottom: 8px;">
-                Hình ảnh vật phẩm (Chọn 1 trong 6 ảnh mẫu hoặc nhập URL):
+            <!-- Preset Images Selector (6 Local WebP Assets) -->
+            <div id="seller-image-box" class="seller-image-box">
+              <label class="studio-label studio-label--block">
+                Hình ảnh vật phẩm (Chọn 1 trong 6 ảnh mẫu, dán URL hoặc tải ảnh từ máy) <span class="req-star" aria-hidden="true">*</span>:
               </label>
-              
+
               <div class="preset-img-grid" id="preset-img-grid">
                 <div class="preset-img-thumb selected" data-cat="watches" data-url="assets/images/patek_nautilus_gold.webp">
-                  <img src="/assets/images/patek_nautilus_gold.webp" alt="Patek Philippe Nautilus">
+                  <img src="/assets/images/patek_nautilus_gold.webp" alt="Patek Philippe Nautilus" loading="lazy">
                   <div class="thumb-tag">Patek Nautilus</div>
                 </div>
                 <div class="preset-img-thumb" data-cat="watches" data-url="assets/images/patek_nautilus_caseback.webp">
-                  <img src="/assets/images/patek_nautilus_caseback.webp" alt="Đáy Máy 5711">
+                  <img src="/assets/images/patek_nautilus_caseback.webp" alt="Đáy Máy 5711" loading="lazy">
                   <div class="thumb-tag">Đáy Máy 5711</div>
                 </div>
-                <div class="preset-img-thumb" data-cat="hypercars" data-url="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1000&q=85">
-                  <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=200&q=80" alt="Porsche GT3 RS">
+                <div class="preset-img-thumb" data-cat="hypercars" data-url="assets/images/gt3rs-weissach.webp">
+                  <img src="/assets/images/gt3rs-weissach.webp" alt="Porsche GT3 RS" loading="lazy">
                   <div class="thumb-tag">Porsche 911</div>
                 </div>
-                <div class="preset-img-thumb" data-cat="hypercars" data-url="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=85">
-                  <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=200&q=80" alt="Ferrari SF90">
+                <div class="preset-img-thumb" data-cat="hypercars" data-url="assets/images/f8-tributo.webp">
+                  <img src="/assets/images/f8-tributo.webp" alt="Ferrari F8 Tributo" loading="lazy">
                   <div class="thumb-tag">Ferrari F8</div>
                 </div>
-                <div class="preset-img-thumb" data-cat="tech" data-url="https://images.unsplash.com/photo-1495707902641-75cac588d2e9?auto=format&fit=crop&w=1000&q=85">
-                  <img src="https://images.unsplash.com/photo-1495707902641-75cac588d2e9?auto=format&fit=crop&w=200&q=80" alt="Leica M6">
+                <div class="preset-img-thumb" data-cat="tech" data-url="assets/images/leica-m6-titanium.webp">
+                  <img src="/assets/images/leica-m6-titanium.webp" alt="Leica M6" loading="lazy">
                   <div class="thumb-tag">Leica M6</div>
                 </div>
                 <div class="preset-img-thumb" data-cat="art" data-url="assets/images/french_oil_painting.webp">
-                  <img src="/assets/images/french_oil_painting.webp" alt="L'Aube Dorée Monet">
+                  <img src="/assets/images/french_oil_painting.webp" alt="L'Aube Dorée Monet" loading="lazy">
                   <div class="thumb-tag">L'Aube Dorée</div>
                 </div>
               </div>
 
-              <div style="margin-top: 14px;">
-                <input 
-                  type="url" 
-                  id="f-image-url" 
-                  name="imageUrl" 
-                  class="form-control" 
-                  placeholder="Hoặc dán URL ảnh trực tiếp..." 
+              <div class="studio-image-inputs">
+                <input
+                  type="url"
+                  id="f-image-url"
+                  name="imageUrl"
+                  class="form-control studio-url-input"
+                  placeholder="Hoặc dán URL ảnh trực tiếp (http:// hoặc https://)..."
                   value=""
-                  style="padding: 8px 12px; font-size: 0.8rem;"
                 />
-              
-                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <label class="btn btn-outline" style="cursor: pointer; padding: 7px 14px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
-                    <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+
+                <div class="studio-upload-row">
+                  <label class="btn btn-outline studio-upload-btn">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                     <span>Tải ảnh từ máy tính (File Upload)</span>
-                    <input type="file" id="f-file-upload" accept="image/*" style="display: none;">
+                    <input type="file" id="f-file-upload" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
                   </label>
-                  <span id="file-upload-status" style="font-size: 0.75rem; color: var(--text-muted);">Hỗ trợ JPG, PNG, WebP (Tự động nén và hiển thị ngay)</span>
+                  <span id="file-upload-status" class="studio-upload-status">Hỗ trợ JPG, PNG, WebP dưới 5MB (Tự động nén và hiển thị ngay)</span>
                 </div>
+                <div class="field-error-msg" id="err-f-image" role="alert" hidden></div>
               </div>
             </div>
 
             <!-- Price & Escrow Setup -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label form-label--required" for="f-starting-bid" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
-                  Giá khởi điểm (VNĐ):
+            <div class="studio-form-row-2">
+              <div class="form-group studio-group--flush">
+                <label class="form-label form-label--required studio-label" for="f-starting-bid">
+                  Giá khởi điểm (VNĐ) <span class="req-star" aria-hidden="true">*</span>:
                 </label>
-                <input 
-                  type="number" 
-                  id="f-starting-bid" 
-                  name="startingBid" 
-                  class="form-control font-mono" 
-                  value="1500000000" 
-                  required
-                  style="padding: 10px 14px; font-size: 1.05rem; font-weight: 700;"
+                <input
+                  type="number"
+                  id="f-starting-bid"
+                  name="startingBid"
+                  class="form-control font-mono studio-price-input"
+                  min="100000"
+                  step="1000"
+                  value="1500000000"
                 />
-                <div id="start-price-words" class="font-mono text-emerald" style="font-size: 0.75rem; margin-top: 4px; font-weight: 600;">1.500.000.000 ₫</div>
+                <div id="start-price-words" class="font-mono text-emerald studio-price-words">1.500.000.000 ₫</div>
+                <div class="field-error-msg" id="err-f-starting-bid" role="alert" hidden></div>
               </div>
 
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label form-label--required" for="f-min-increment" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
-                  Bước giá tối thiểu (VNĐ):
+              <div class="form-group studio-group--flush">
+                <label class="form-label form-label--required studio-label" for="f-min-increment">
+                  Bước giá tối thiểu (VNĐ) <span class="req-star" aria-hidden="true">*</span>:
                 </label>
-                <input 
-                  type="number" 
-                  id="f-min-increment" 
-                  name="minIncrement" 
-                  class="form-control font-mono" 
-                  value="50000000" 
-                  required
-                  style="padding: 10px 14px; font-size: 1.05rem; font-weight: 700;"
+                <input
+                  type="number"
+                  id="f-min-increment"
+                  name="minIncrement"
+                  class="form-control font-mono studio-price-input"
+                  min="10000"
+                  step="1000"
+                  value="50000000"
                 />
-                <div id="step-price-words" class="font-mono" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">+50.000.000 ₫ mỗi lần nâng</div>
+                <div id="step-price-words" class="font-mono studio-step-words">+50.000.000 ₫ mỗi lần nâng</div>
+                <div class="field-error-msg" id="err-f-min-increment" role="alert" hidden></div>
               </div>
             </div>
 
             <!-- Auto-Calculated 15% Escrow Box -->
-            <div style="background: rgba(5, 150, 105, 0.06); border: 1px solid rgba(5, 150, 105, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 24px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">Tiền Ký Quỹ Bắt Buộc (15% Giá khởi điểm):</span>
-                <strong id="calc-deposit-display" class="font-mono text-emerald" style="font-size: 1.15rem; font-weight: 800;">225.000.000 ₫</strong>
+            <div class="studio-escrow-box">
+              <div class="studio-escrow-box__head">
+                <span class="studio-escrow-box__label">Tiền Ký Quỹ Bắt Buộc (15% Giá khởi điểm):</span>
+                <strong id="calc-deposit-display" class="font-mono text-emerald studio-escrow-box__val">225.000.000 ₫</strong>
               </div>
-              <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; margin: 0;">
+              <p class="studio-escrow-box__desc">
                 Người tham gia cần tạm khóa số tiền này để nhận Thẻ Đấu Giá (#Paddle). Tiền ký quỹ được hoàn trả 100% về ví ngay lập tức nếu không trúng phiên.
               </p>
             </div>
 
             <!-- Duration Selector -->
-            <div class="form-group" style="margin-bottom: 24px;">
-              <label class="form-label" style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
-                Thời lượng phiên đấu giá (Đếm ngược khi Host bấm Khai Mạc):
+            <div class="form-group studio-group--lg">
+              <label class="form-label form-label--required studio-label studio-label--spaced">
+                Thời lượng phiên đấu giá (Đếm ngược khi Host bấm Khai Mạc) <span class="req-star" aria-hidden="true">*</span>:
               </label>
               <div class="duration-pills-row" id="duration-pills-row">
                 <button type="button" class="duration-pill-btn" data-h="0" data-m="5" data-s="0">5 Phút</button>
@@ -264,91 +262,93 @@
               </div>
 
               <!-- Custom Duration Controls (Giờ - Phút - Giây) -->
-              <div id="custom-duration-box" style="margin-top: 10px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);">Tùy chỉnh chi tiết:</span>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <input type="number" id="input-dur-hours" class="form-control" min="0" max="72" value="0" style="width: 72px; text-align: center; font-weight: 700; padding: 6px 8px;">
-                  <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Giờ</span>
+              <div id="custom-duration-box" class="seller-duration-box">
+                <span class="studio-dur-title">Tùy chỉnh chi tiết:</span>
+                <div class="studio-dur-field">
+                  <input type="number" id="input-dur-hours" class="form-control studio-dur-input" min="0" max="24" step="1" value="0">
+                  <span class="studio-dur-unit">Giờ</span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <input type="number" id="input-dur-minutes" class="form-control" min="0" max="59" value="15" style="width: 72px; text-align: center; font-weight: 700; padding: 6px 8px;">
-                  <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Phút</span>
+                <div class="studio-dur-field">
+                  <input type="number" id="input-dur-minutes" class="form-control studio-dur-input" min="0" max="59" step="1" value="15">
+                  <span class="studio-dur-unit">Phút</span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <input type="number" id="input-dur-seconds" class="form-control" min="0" max="59" value="0" style="width: 72px; text-align: center; font-weight: 700; padding: 6px 8px;">
-                  <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Giây</span>
+                <div class="studio-dur-field">
+                  <input type="number" id="input-dur-seconds" class="form-control studio-dur-input" min="0" max="59" step="1" value="0">
+                  <span class="studio-dur-unit">Giây</span>
                 </div>
-                <div id="custom-dur-label" style="margin-left: auto; font-size: 0.82rem; font-weight: 700; color: var(--accent-emerald);">
+                <div id="custom-dur-label" class="studio-dur-total">
                   Tổng: 15 phút 00 giây
                 </div>
               </div>
+              <div class="field-error-msg" id="err-f-duration" role="alert" hidden></div>
 
               <input type="hidden" id="f-selected-minutes" value="15" />
               <input type="hidden" id="f-selected-seconds" value="900" />
             </div>
 
             <!-- Terms Agreement -->
-            <div style="margin-bottom: 28px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-              <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer;">
-                <input type="checkbox" id="f-terms-agree" checked required style="margin-top: 2px; accent-color: var(--accent-emerald);">
+            <div class="studio-terms-section">
+              <label class="terms-agree-row">
+                <input type="checkbox" id="f-terms-agree" checked class="studio-terms-check">
                 <span>Tôi cam kết vật phẩm có chứng từ sở hữu minh bạch và đồng ý đóng vai trò Chủ Phòng điều hành phiên đấu giá này.</span>
               </label>
+              <div class="field-error-msg" id="err-f-terms" role="alert" hidden></div>
             </div>
 
             <!-- Submit Button -->
-            <button type="submit" class="btn btn-primary" id="btn-submit-publish" style="width: 100%; font-weight: 700; padding: 14px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
-              <span>Phát Hành Phiên & Mở Phòng Đấu Giá</span>
+            <button type="submit" class="btn btn-primary studio-submit-btn" id="btn-submit-publish">
+              <span>Phát Hành Phiên &amp; Mở Phòng Đấu Giá</span>
               <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
           </form>
         </div>
 
-        <!-- Right Column: Locked Sticky Preview Card (0.65fr, max-width 360px) -->
-        <aside style="max-width: 360px; width: 100%; position: sticky; top: 90px;">
-          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+        <!-- Right Column: Locked Sticky Preview Card -->
+        <aside class="studio-preview-aside">
+          <div class="studio-preview-top">
             <span>XEM TRƯỚC THẺ ĐẤU GIÁ</span>
-            <span class="badge badge--waiting" style="font-size: 0.65rem;">PHÒNG CHỜ</span>
+            <span class="badge badge--waiting studio-preview-badge">PHÒNG CHỜ</span>
           </div>
 
-          <article style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column;">
-            
+          <article class="studio-preview-card">
+
             <!-- Photo Locked to 210px -->
-            <div style="height: 210px; width: 100%; position: relative; overflow: hidden; background: var(--bg-subtle);">
+            <div class="studio-preview-media">
               <span id="preview-photo-note" class="preview-photo-note">Ảnh vật phẩm sẽ hiển thị tại đây</span>
-              <img id="preview-card-img" hidden alt="Ảnh xem trước của vật phẩm" style="width:100%;height:100%;object-fit:contain;">
-              <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none;">
+              <img id="preview-card-img" hidden alt="Ảnh xem trước của vật phẩm" class="studio-preview-img">
+              <div class="studio-preview-overlays">
                 <span class="badge badge--waiting">CHỜ MỞ SÀN</span>
-                <span style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); color: #F8FAFC !important; border: 1px solid rgba(255, 255, 255, 0.25); font-family: var(--font-mono); font-weight: 700; font-size: 0.72rem; padding: 4px 10px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.4);">#MÃ PIN 6 SỐ</span>
+                <span class="studio-preview-pin">#MÃ PIN 6 SỐ</span>
               </div>
             </div>
 
             <!-- Body Content -->
-            <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+            <div class="studio-preview-body">
               <div>
-                <div id="preview-card-category" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 4px;">ĐỒNG HỒ CAO CẤP & CỔ ĐIỂN</div>
-                <h3 id="preview-card-title" style="font-size: 1rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; margin: 0; min-height: 42px;">
+                <div id="preview-card-category" class="studio-preview-cat">ĐỒNG HỒ CAO CẤP &amp; CỔ ĐIỂN</div>
+                <h3 id="preview-card-title" class="studio-preview-title">
                   Patek Philippe Nautilus 5711/1R Rose Gold 18K
                 </h3>
               </div>
 
-              <div style="display: flex; gap: 8px; font-size: 0.72rem; color: var(--text-muted);">
+              <div class="studio-preview-specs">
                 <span id="preview-tag-century">2023</span>
                 <span>&bull;</span>
                 <span id="preview-tag-origin">Chính Hãng</span>
               </div>
 
-              <div style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; border-top: 1px solid var(--border-color);">
+              <div class="studio-preview-price-row">
                 <div>
-                  <div style="font-size: 0.68rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Giá khởi điểm</div>
-                  <div id="preview-card-price" class="font-mono text-emerald" style="font-size: 1.15rem; font-weight: 800;">1.500.000.000 ₫</div>
+                  <div class="studio-preview-label">Giá khởi điểm</div>
+                  <div id="preview-card-price" class="font-mono text-emerald studio-preview-price">1.500.000.000 ₫</div>
                 </div>
-                <div style="text-align: right;">
-                  <div style="font-size: 0.68rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Cọc (15%)</div>
-                  <div id="preview-card-deposit" class="font-mono" style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">225.000.000 ₫</div>
+                <div class="studio-preview-deposit-col">
+                  <div class="studio-preview-label">Cọc (15%)</div>
+                  <div id="preview-card-deposit" class="font-mono studio-preview-deposit">225.000.000 ₫</div>
                 </div>
               </div>
 
-              <button type="button" class="btn btn-outline" disabled style="width: 100%; font-size: 0.8rem; padding: 8px; opacity: 0.75; cursor: not-allowed;">
+              <button type="button" class="btn btn-outline studio-preview-btn" disabled>
                 Xem trước (Sẵn sàng mở phòng)
               </button>
             </div>
@@ -362,37 +362,37 @@
 
   <!-- Success Modal -->
   <div class="success-modal" id="modal-create-success">
-    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 36px; max-width: 480px; width: 100%; text-align: center; box-shadow: var(--shadow-card);">
-      <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.25); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+    <div class="studio-success-card">
+      <div class="studio-success-icon">
         <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>
 
-      <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin: 0 0 8px 0;">
+      <h2 class="studio-success-title">
         Phát Hành Phiên Đấu Giá Thành Công!
       </h2>
-      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 20px 0;">
+      <p class="studio-success-desc">
         Phòng đấu giá của bạn đã được niêm yết trên sàn. Bạn là <strong>Chủ Phòng (Host)</strong> điều hành phiên này.
       </p>
 
-      <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
-        <div style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 4px;">
+      <div class="studio-success-pin-box">
+        <div class="studio-success-pin-label">
           MÃ PIN ĐỊNH DANH PHÒNG
         </div>
-        <div id="success-room-pin-display" class="font-mono" style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); letter-spacing: 0.15em;">
+        <div id="success-room-pin-display" class="font-mono studio-success-pin-code">
           #------
         </div>
       </div>
 
-      <div style="display: flex; gap: 10px; margin-bottom: 16px;">
-        <button type="button" class="btn btn-outline" id="btn-copy-pin-code" style="flex: 1; font-size: 0.8rem; padding: 10px;">
+      <div class="studio-success-actions">
+        <button type="button" class="btn btn-outline studio-success-copy-btn" id="btn-copy-pin-code">
           Sao Chép Mã PIN
         </button>
-        <button type="button" class="btn btn-outline" id="btn-copy-room-link" style="flex: 1; font-size: 0.8rem; padding: 10px;">
+        <button type="button" class="btn btn-outline studio-success-copy-btn" id="btn-copy-room-link">
           Sao Chép Link Phòng
         </button>
       </div>
 
-      <a id="btn-goto-room-now" href="live-room.html" class="btn btn-primary" style="width: 100%; font-weight: 700; padding: 12px; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <a id="btn-goto-room-now" href="live-room.html" class="btn btn-primary studio-success-enter-btn">
         <span>Vào Phòng Đấu Giá Với Tư Cách Host</span>
         <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
       </a>
@@ -404,8 +404,6 @@
 
   <!-- Modals Root -->
   <div id="modals-root"></div>
-
-  <!-- Scripts -->
 
   <!-- Modular Page Script Entry Point -->
   <script type="module" src="/src/js/pages/seller-studio.js"></script>

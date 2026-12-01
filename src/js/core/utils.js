@@ -180,10 +180,187 @@ export function matchesRoomRecord(record, roomOrId) {
   );
 }
 
+let activeConfirmResolver = null;
+
+function ensureConfirmModalDom() {
+  if (typeof document === 'undefined') return null;
+  let dialog = document.getElementById('modal-confirm-dialog');
+  if (dialog) return dialog;
+
+  dialog = document.createElement('div');
+  dialog.id = 'modal-confirm-dialog';
+  dialog.className = 'modal ae-confirm-dialog';
+  dialog.setAttribute('role', 'alertdialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-hidden', 'true');
+  dialog.setAttribute('aria-labelledby', 'ae-confirm-title');
+  dialog.setAttribute('aria-describedby', 'ae-confirm-message');
+  dialog.innerHTML = `
+    <div class="modal__backdrop" data-confirm-cancel></div>
+    <div class="modal__container">
+      <div class="ae-confirm-dialog__body">
+        <div class="ae-confirm-dialog__head">
+          <div class="ae-confirm-dialog__icon ae-confirm-dialog__icon--warning" id="ae-confirm-icon">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </div>
+          <div>
+            <h3 class="ae-confirm-dialog__title" id="ae-confirm-title">Xác nhận thao tác</h3>
+            <p class="ae-confirm-dialog__message" id="ae-confirm-message"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn-outline" id="ae-confirm-cancel" data-confirm-cancel>Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" id="ae-confirm-accept">Xác nhận</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(dialog);
+  return dialog;
+}
+
+/**
+ * Promise-based custom confirmation modal replacing native confirm().
+ */
+export function showConfirmModal(optionsOrMessage, detailText) {
+  if (typeof document === 'undefined') return Promise.resolve(false);
+  const opts = typeof optionsOrMessage === 'string'
+    ? { message: optionsOrMessage, title: detailText || 'Xác nhận thao tác' }
+    : (optionsOrMessage || {});
+
+  const title = opts.title || 'Xác nhận thao tác';
+  const message = opts.message || '';
+  const confirmText = opts.confirmText || 'Xác nhận';
+  const cancelText = opts.cancelText || 'Hủy bỏ';
+  const variant = ['danger', 'warning', 'primary'].includes(opts.variant) ? opts.variant : 'warning';
+
+  const dialog = ensureConfirmModalDom();
+  if (!dialog) return Promise.resolve(false);
+
+  if (typeof activeConfirmResolver === 'function') {
+    const prevResolve = activeConfirmResolver;
+    activeConfirmResolver = null;
+    prevResolve(false);
+  }
+
+  const titleEl = dialog.querySelector('#ae-confirm-title');
+  const msgEl = dialog.querySelector('#ae-confirm-message');
+  const iconEl = dialog.querySelector('#ae-confirm-icon');
+  const acceptBtn = dialog.querySelector('#ae-confirm-accept');
+  const cancelBtn = dialog.querySelector('#ae-confirm-cancel');
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) msgEl.textContent = message;
+  if (cancelBtn) cancelBtn.textContent = cancelText;
+  if (acceptBtn) {
+    acceptBtn.textContent = confirmText;
+    acceptBtn.className = 'btn ' + (
+      variant === 'danger'
+        ? 'ae-confirm-dialog__btn--danger'
+        : variant === 'primary'
+          ? 'ae-confirm-dialog__btn--emerald'
+          : 'btn-primary'
+    );
+  }
+  if (iconEl) {
+    iconEl.className = 'ae-confirm-dialog__icon ae-confirm-dialog__icon--' + variant;
+    iconEl.innerHTML = variant === 'primary'
+      ? '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const cleanup = () => {
+      acceptBtn?.removeEventListener('click', onAccept);
+      dialog.querySelectorAll('[data-confirm-cancel]').forEach((el) => el.removeEventListener('click', onCancel));
+      dialog.removeEventListener('modal:closed', onModalClosed);
+      document.removeEventListener('keydown', onFallbackEsc);
+      if (activeConfirmResolver === finish) activeConfirmResolver = null;
+    };
+
+    const finish = (confirmed) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (typeof window.closeModal === 'function') {
+        window.closeModal('modal-confirm-dialog');
+      } else {
+        dialog.classList.remove('modal--active');
+        dialog.setAttribute('aria-hidden', 'true');
+      }
+      resolve(confirmed);
+    };
+
+    const onAccept = () => finish(true);
+    const onCancel = () => finish(false);
+    const onModalClosed = () => finish(false);
+    const onFallbackEsc = (e) => {
+      if (e.key === 'Escape' && typeof window.closeModal !== 'function') finish(false);
+    };
+
+    activeConfirmResolver = finish;
+    acceptBtn?.addEventListener('click', onAccept);
+    dialog.querySelectorAll('[data-confirm-cancel]').forEach((el) => el.addEventListener('click', onCancel));
+    dialog.addEventListener('modal:closed', onModalClosed);
+    document.addEventListener('keydown', onFallbackEsc);
+
+    if (typeof window.openModal === 'function') {
+      window.openModal('modal-confirm-dialog');
+    } else {
+      dialog.setAttribute('aria-hidden', 'false');
+      dialog.classList.add('modal--active');
+      acceptBtn?.focus();
+    }
+  });
+}
+
+/**
+ * Copy text to clipboard using Clipboard API with execCommand fallback, notifying via Toast.
+ */
+export async function copyTextWithFeedback(text, successTitle = 'Đã sao chép', successMessage = '') {
+  const value = String(text ?? '');
+  if (!value || typeof document === 'undefined') return false;
+
+  let copied = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    }
+  } catch {
+    copied = false;
+  }
+
+  if (!copied) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      textarea.remove();
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (copied) {
+    showToast(successTitle, successMessage || value, 'success', 3000);
+  } else {
+    showToast('Không thể tự động sao chép', 'Vui lòng sao chép thủ công: ' + value, 'info', 4500);
+  }
+  return copied;
+}
+
 // Window global bindings for backward compatibility
 if (typeof window !== 'undefined') {
   window.getLotStatus = getLotStatus;
   window.generateFallbackSVG = generateFallbackSVG;
   window.maskSecureEmail = maskSecureEmail;
   window.showToast = showToast;
+  window.showConfirmModal = showConfirmModal;
 }
