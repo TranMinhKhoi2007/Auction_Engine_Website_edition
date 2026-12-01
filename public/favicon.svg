@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" fill="none">
+  <defs>
+    <linearGradient id="aeFavBg" x1="2" y1="2" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B2130"/>
+      <stop offset="55%" stop-color="#0F131C"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="aeFavGold" x1="8" y1="4" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="aeFavMono" x1="19" y1="8" x2="19" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 2.2H26L35.8 12V26L26 35.8H12L2.2 26V12Z"
+        fill="url(#aeFavBg)"
+        stroke="url(#aeFavGold)"
+        stroke-width="1.5"
+        stroke-linejoin="miter"/>
+  <path d="M19 8.4L27.8 28.4H24.3L19 15.8L13.7 28.4H10.2Z"
+        fill="url(#aeFavMono)"/>
+  <path d="M13.28 21.4H24.72L25.86 24H12.14Z"
+        fill="url(#aeFavGold)"/>
+</svg>
