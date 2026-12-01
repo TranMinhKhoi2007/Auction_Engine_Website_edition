@@ -395,18 +395,115 @@
   color: #dc2626;
 }
 
-@media (max-width: 600px) {
-  #dash-won-grid > div,
-  #dash-listed-lots-list > div {
+/* Listed Lots 3-Block Non-Wrapping Row (Desktop) */
+.dash-listed-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.dash-listed-row__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.dash-listed-row__info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dash-listed-row__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.dash-listed-row__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dash-listed-row__badge {
+  font-size: 0.65rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.badge--rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.dash-listed-row__meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dash-listed-row__reject {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.dash-listed-row__action {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.dash-listed-row__btn {
+  font-size: 0.75rem;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+.dash-listed-row__btn--reject {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  #dash-won-grid > div {
     padding: 14px !important;
   }
-  #dash-won-grid > div > div:first-child,
-  #dash-listed-lots-list > div > div:first-child {
+  #dash-won-grid > div > div:first-child {
     min-width: 0;
     max-width: 100%;
     flex-wrap: wrap;
   }
   .dash-won-status-label {
     white-space: normal;
+  }
+  .dash-listed-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 14px;
+  }
+  .dash-listed-row__info {
+    flex: 1 1 calc(100% - 66px);
+  }
+  .dash-listed-row__action {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .dash-listed-row__btn {
+    width: 100%;
+    justify-content: center;
   }
 }

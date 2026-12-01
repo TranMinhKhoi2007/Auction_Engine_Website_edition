@@ -106,7 +106,7 @@ if (document.readyState === 'loading') {
           if (heroPrimaryBtn) {
             heroPrimaryBtn.innerHTML = `
               <span>Vào sàn đấu giá</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <svg class="collection-arrow collection-arrow--right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             `;
             heroPrimaryBtn.onclick = function() { window.location.href = 'index.html'; };
           }
@@ -125,7 +125,7 @@ if (document.readyState === 'loading') {
           if (heroPrimaryBtn) {
             heroPrimaryBtn.innerHTML = `
               <span>Đăng nhập để tham gia</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <svg class="collection-arrow collection-arrow--right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             `;
             heroPrimaryBtn.onclick = function() { if (window.openAuthModal) window.openAuthModal('login'); };
           }

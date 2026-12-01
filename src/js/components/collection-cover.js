@@ -72,7 +72,9 @@ for (const cover of document.querySelectorAll('[data-gallery-start]')) {
   play.type = 'button';
   play.className = 'collection-play';
   function paint() {
-    play.textContent = paused ? '▶' : 'Ⅱ';
+    play.innerHTML = paused
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="3.5" height="16" rx="1"></rect><rect x="14.5" y="4" width="3.5" height="16" rx="1"></rect></svg>';
     play.title = paused ? 'Phát chuyển ảnh' : 'Tạm dừng chuyển ảnh';
     play.setAttribute('aria-label', play.title);
     cover.classList.toggle('is-paused', paused);

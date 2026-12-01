@@ -401,32 +401,35 @@ if (document.readyState === 'loading') {
         var listContainer = document.getElementById('dash-listed-lots-list');
         if (listContainer) {
           listContainer.innerHTML = listedLots.map(function(r) {
-            var statusBadge = r.status === 'WAITING' ? '<span class="badge badge--waiting" style="font-size:0.65rem;">CHỜ DUYỆT / CHỜ BẮT ĐẦU</span>' : (r.status === 'REJECTED' ? '<span class="badge" style="background:#FEE2E2;color:#DC2626;font-size:0.65rem;">BỊ TỪ CHỐI</span>' : '<span class="badge badge--live" style="font-size:0.65rem;">ĐÃ DUYỆT</span>');
+            var badgeClass = r.status === 'WAITING'
+              ? 'badge badge--waiting'
+              : (r.status === 'REJECTED' ? 'badge badge--rejected' : 'badge badge--live');
+            var badgeText = r.status === 'WAITING'
+              ? 'CHỜ DUYỆT / CHỜ BẮT ĐẦU'
+              : (r.status === 'REJECTED' ? 'BỊ TỪ CHỐI' : 'ĐÃ DUYỆT');
+            var statusBadge = `<span class="${badgeClass} dash-listed-row__badge">${badgeText}</span>`;
             var img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
             if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
               img = generateFallbackSVG(r.title, r.categoryName);
             }
             return `
-              <div style="background:var(--bg-page);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
-                <div style="display:flex;align-items:center;gap:14px;">
-                  <img src="${img}" style="width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid var(--border-color);" alt=""/>
-                  <div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <strong style="font-size:0.88rem;color:var(--text-primary);">${r.title}</strong>
-                      ${statusBadge}
-                    </div>
-                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">
-                      PIN: #${r.roomPin || r.roomId} &bull; Khởi điểm: <strong class="font-mono text-emerald price-val">${store.formatCurrency(r.startPrice)}</strong>
-                      ${r.rejectionReason ? ` &bull; <span style="color:#DC2626;font-weight:600;">Lý do thẩm định: "${r.rejectionReason}"</span>` : ''}
-                    </div>
+              <div class="dash-listed-row">
+                <img src="${img}" class="dash-listed-row__thumb" alt=""/>
+                <div class="dash-listed-row__info">
+                  <div class="dash-listed-row__head">
+                    <strong class="dash-listed-row__title">${r.title}</strong>
+                    ${statusBadge}
+                  </div>
+                  <div class="dash-listed-row__meta">
+                    PIN: #${r.roomPin || r.roomId} &bull; Khởi điểm: <strong class="font-mono text-emerald price-val">${store.formatCurrency(r.startPrice)}</strong>
+                    ${r.rejectionReason ? ` &bull; <span class="dash-listed-row__reject">Lý do thẩm định: "${r.rejectionReason}"</span>` : ''}
                   </div>
                 </div>
-
-                <div style="display:flex;gap:8px;">
+                <div class="dash-listed-row__action">
                   ${r.status === 'REJECTED' ? `
-                    <a href="seller-studio.html?edit=${r.roomId}" class="btn btn-primary" style="font-size:0.75rem;padding:6px 14px;background:#DC2626;border-color:#DC2626;">Sửa & Gửi Lại Thẩm Định</a>
+                    <a href="seller-studio.html?edit=${r.roomId}" class="btn btn-primary dash-listed-row__btn dash-listed-row__btn--reject">Sửa & Gửi Lại Thẩm Định</a>
                   ` : `
-                    <a href="live-room.html?room=${r.roomPin || r.roomId}" class="btn btn-outline" style="font-size:0.75rem;padding:6px 14px;">Vào Phòng Phiên Này &rarr;</a>
+                    <a href="live-room.html?room=${r.roomPin || r.roomId}" class="btn btn-outline dash-listed-row__btn">Vào Phòng Phiên Này &rarr;</a>
                   `}
                 </div>
               </div>
