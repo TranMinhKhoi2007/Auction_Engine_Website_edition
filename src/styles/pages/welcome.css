@@ -882,3 +882,115 @@
   font-weight: 800;
   color: #F8FAFC;
 }
+
+/* Warm Editorial Light Mode parity for Welcome landing page */
+[data-theme="light"] body {
+  background-color: var(--bg-page, #FAF7F2);
+  color: var(--text-primary, #181613);
+}
+
+[data-theme="light"] .welcome-header {
+  background: rgba(250, 247, 242, 0.9);
+  border-bottom: 1px solid rgba(24, 22, 19, 0.08);
+}
+
+[data-theme="light"] .brand-name {
+  color: #181613;
+}
+
+[data-theme="light"] .brand-sub {
+  color: #70685D;
+}
+
+[data-theme="light"] .nav-anchor {
+  color: #433D35;
+}
+
+[data-theme="light"] .nav-anchor:hover {
+  color: #B45309;
+}
+
+[data-theme="light"] .section-tag {
+  color: #B45309;
+}
+
+[data-theme="light"] .section-title {
+  color: #181613;
+}
+
+[data-theme="light"] .lot-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color, #E4DDD0);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .lot-card:hover {
+  border-color: rgba(180, 83, 9, 0.45);
+  box-shadow: 0 12px 26px rgba(24, 22, 19, 0.08);
+}
+
+[data-theme="light"] .lot-img-wrap {
+  background: var(--bg-subtle, #F2ECE1);
+}
+
+[data-theme="light"] .lot-cat {
+  color: #70685D;
+}
+
+[data-theme="light"] .lot-title {
+  color: #181613;
+}
+
+[data-theme="light"] .lot-foot {
+  border-top: 1px solid var(--border-color, #E4DDD0);
+}
+
+[data-theme="light"] .lot-price-label {
+  color: #70685D;
+}
+
+[data-theme="light"] .lot-price-val {
+  color: #047857;
+}
+
+[data-theme="light"] .lot-pin-badge {
+  color: #B45309;
+  background: rgba(180, 83, 9, 0.1);
+}
+
+[data-theme="light"] .standards-grid {
+  border-top: 1px solid var(--border-color, #E4DDD0);
+}
+
+[data-theme="light"] .standard-card + .standard-card {
+  border-left-color: var(--border-color, #E4DDD0);
+}
+
+[data-theme="light"] .standard-num {
+  color: #B45309;
+}
+
+[data-theme="light"] .standard-title {
+  color: #181613;
+}
+
+[data-theme="light"] .standard-text {
+  color: #433D35;
+}
+
+[data-theme="light"] .welcome-footer {
+  background: var(--bg-subtle, #F2ECE1);
+  border-top: 1px solid var(--border-color, #E4DDD0);
+  color: #433D35;
+}
+
+[data-theme="light"] .welcome-footer__brand-name {
+  color: #181613;
+}
+
+@media (max-width: 1024px) {
+  [data-theme="light"] .standard-card + .standard-card {
+    border-left: none;
+    border-top-color: var(--border-color, #E4DDD0);
+  }
+}

@@ -292,3 +292,72 @@
   .collection-actions > *,
   .collection-primary .collection-arrow { transition: none; }
 }
+
+/* Warm Gallery Ivory adaptation for Light Mode */
+[data-theme="light"] .collection-cover:not(.collection-login) {
+  --collection-dark: #EFE8DB;
+  --collection-paper: #181613;
+  --collection-muted: #4A433A;
+  --collection-gold: var(--action-fill, #E6AE46);
+  background: #EFE8DB;
+  color: #181613;
+  border-bottom: 1px solid rgba(24, 22, 19, 0.08);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-images::before {
+  filter: blur(26px) brightness(1.06) saturate(0.75);
+  opacity: 0.25;
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-images::after {
+  background: linear-gradient(to right, #EFE8DB 0%, transparent 100%);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login)::before {
+  background:
+    linear-gradient(90deg, #EFE8DB 14%, rgba(239, 232, 219, 0.96) 33%, rgba(239, 232, 219, 0.72) 45%, transparent 66%),
+    linear-gradient(0deg, var(--bg-page, #FAF7F2), transparent 24%);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-actions .collection-secondary {
+  color: #181613;
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(24, 22, 19, 0.24);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-actions .collection-secondary:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(180, 83, 9, 0.55);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls button {
+  color: #5E564B;
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls .collection-play::before {
+  background: rgba(24, 22, 19, 0.2);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls [aria-pressed=true],
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls button:hover {
+  color: #181613;
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls button:hover {
+  background: rgba(24, 22, 19, 0.06);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) :focus-visible {
+  outline-color: #181613;
+}
+
+@media (max-width: 760px) {
+  [data-theme="light"] .collection-cover:not(.collection-login)::before {
+    background: linear-gradient(180deg, transparent 155px, #EFE8DB 180px);
+  }
+  [data-theme="light"] .collection-cover:not(.collection-login) .collection-images::before {
+    background: radial-gradient(ellipse, #DFD6C5, #EFE8DB 78%);
+    filter: none;
+    opacity: 1;
+  }
+}

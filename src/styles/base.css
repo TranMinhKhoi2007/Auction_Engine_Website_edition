@@ -134,7 +134,7 @@ a {
 :root :is(.btn-primary, .btn--primary, .btn--gold, .lot-card__action-btn, .btn-header-gold, .btn-submit-gold, .collection-primary) {
   background: var(--action-fill) !important;
   color: var(--action-ink) !important;
-  border-color: var(--action-fill) !important;
+  border-color: var(--action-border, var(--action-fill)) !important;
   box-shadow: none !important;
   font-family: var(--font-control);
   font-weight: 600;
@@ -155,14 +155,15 @@ a {
 }
 
 .btn-outline, .btn-secondary, .btn--outline, .btn--secondary {
-  background-color: #FFFFFF !important;
-  color: #0F172A !important;
-  border: 1px solid #CBD5E1 !important;
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
 }
 .btn-outline:hover:not(:disabled), .btn-secondary:hover:not(:disabled),
 .btn--outline:hover:not(:disabled), .btn--secondary:hover:not(:disabled) {
-  background-color: #F1F5F9 !important;
-  color: #0F172A !important;
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: rgba(180, 83, 9, 0.45) !important;
 }
 
 button:disabled, .btn:disabled, .btn--disabled {
@@ -176,16 +177,16 @@ button:disabled, .btn:disabled, .btn--disabled {
   padding: 9px 12px;
   font-size: 14px;
   font-family: var(--font-body);
-  background-color: #FFFFFF;
+  background-color: var(--bg-surface);
   color: var(--text-primary);
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 .form-control:focus, input:focus, select:focus, textarea:focus {
-  border-color: var(--text-primary);
-  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1);
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.14);
 }
 
 .form-label {
@@ -229,9 +230,9 @@ button:disabled, .btn:disabled, .btn--disabled {
   border: 1px solid rgba(217, 119, 6, 0.3);
 }
 .badge--ended {
-  background: #F1F5F9;
+  background: var(--bg-subtle);
   color: var(--text-muted);
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--border-color);
 }
 
 /* Colors */
@@ -341,7 +342,7 @@ button:disabled, .btn:disabled, .btn--disabled {
 [data-theme="dark"] .duration-pill-btn.active,
 [data-theme="dark"] .cat-pill.cat-pill--active {
   background-color: var(--action-fill) !important;
-  border-color: var(--action-fill) !important;
+  border-color: var(--action-border, var(--action-fill)) !important;
   color: var(--action-ink) !important;
   font-weight: 700 !important;
 }

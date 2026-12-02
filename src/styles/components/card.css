@@ -17,8 +17,8 @@
 
 .lot-card:hover {
   transform: translateY(-3px);
-  border-color: #111315;
-  box-shadow: var(--shadow-md);
+  border-color: rgba(180, 83, 9, 0.45);
+  box-shadow: 0 12px 26px rgba(24, 22, 19, 0.09);
 }
 
 [data-theme="dark"] .lot-card:hover {

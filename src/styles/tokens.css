@@ -5,30 +5,32 @@
 
 :root {
   /* ==========================================================================
-     1. COLOR PALETTE - WARM GALLERY EDITORIAL (LIGHT MODE LOCKED)
+     1. COLOR PALETTE - WARM IVORY GALLERY (LIGHT MODE)
      ========================================================================== */
-  --bg-page: #F8FAFC;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --bg-dark: #0F172A;
-  --text-primary: #0F172A;    /* Đen mực in đậm nét cho tiêu đề & chữ chính */
-  --text-secondary: #334155;  /* Xám đậm dễ đọc cho nội dung mô tả */
-  --text-muted: #64748B;      /* Xám trung tính cho nhãn phụ */
+  --bg-page: #FAF7F2;         /* Kem ngà ấm kiểu giấy triển lãm thay cho xám lạnh */
+  --bg-surface: #FFFFFF;      /* Nền thẻ vật phẩm sắc nét */
+  --bg-subtle: #F2ECE1;       /* Nền phụ cát ấm cho input/chip/bảng */
+  --bg-hover: #EAE2D3;
+  --bg-dark: #181613;
+  --text-primary: #181613;    /* Đen than mực in đậm nét cho tiêu đề & chữ chính */
+  --text-secondary: #433D35;  /* Nâu xám đậm dễ đọc cho mô tả */
+  --text-muted: #70685D;      /* Xám ấm cho nhãn phụ */
   --text-inverse: #FFFFFF;    /* Chữ trắng trên nền tối */
-  --border-color: #E2E8F0;
-  --border-focus: #0F172A;
-  --border-hairline: #E2E8F0;
+  --border-color: #E4DDD0;
+  --border-focus: #181613;
+  --border-hairline: #E4DDD0;
 
-  --action-fill: #f4c16f;
-  --action-hover: #ffda96;
-  --action-ink: #211a11;
+  --action-fill: #E6AE46;
+  --action-hover: #D4992A;
+  --action-border: #C98E26;
+  --action-ink: #1A140B;
   --font-control: 'Segoe UI', Arial, sans-serif;
-  --accent-navy: #0F172A;
-  --accent-primary: #0F172A;
-  --accent-emerald: #059669;  /* Xanh lục bảo cho Giá dẫn đầu & Trạng thái LIVE */
-  --accent-bid: #059669;
-  --accent-amber: #D97706;    /* Vàng hổ phách trầm cho Phòng chờ & Ký quỹ */
-  --accent-warning: #D97706;
+  --accent-navy: #181613;
+  --accent-primary: #181613;
+  --accent-emerald: #047857;  /* Xanh ngọc sâu cho Giá dẫn đầu & LIVE trên nền sáng */
+  --accent-bid: #047857;
+  --accent-amber: #B45309;    /* Vàng đồng trầm đủ độ tương phản trên nền trắng */
+  --accent-warning: #B45309;
   --accent-crimson: #DC2626;  /* Đỏ cảnh báo khi < 30s cuối (Anti-Sniping) */
   --accent-danger: #DC2626;
 
@@ -37,9 +39,9 @@
   --radius-lg: 14px;
   --radius-pill: 9999px;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
-  --shadow-modal: 0 20px 40px -10px rgba(15, 23, 42, 0.2);
+  --shadow-sm: 0 1px 3px rgba(24, 22, 19, 0.05);
+  --shadow-card: 0 4px 16px rgba(24, 22, 19, 0.06);
+  --shadow-modal: 0 20px 40px -10px rgba(24, 22, 19, 0.18);
 
   --container-width: 1280px;
 
@@ -97,6 +99,10 @@
   --border-focus: #F59E0B;
   --border-hairline: rgba(255, 255, 255, 0.07);
 
+  --action-fill: #f4c16f;
+  --action-hover: #ffda96;
+  --action-border: #f4c16f;
+  --action-ink: #211a11;
   --accent-navy: #F59E0B;
   --accent-primary: #F59E0B;
   --accent-emerald: #10B981;

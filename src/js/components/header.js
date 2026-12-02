@@ -111,7 +111,7 @@ function renderHeader() {
         <!-- Left: Realtime Market State -->
         <div class="utility-bar__left" title="Sàn Đấu Giá Trực Tuyến AUCTIONENGINE">
           <span class="utility-bar__dot"></span>
-          <span class="utility-text-bold" style="color: #F8FAFC;">Sàn Đấu Giá Trực Tuyến <span style="color: #F59E0B; font-weight: 700;">AUCTIONENGINE</span></span>
+          <span class="utility-text-bold">Sàn Đấu Giá Trực Tuyến <span class="utility-brand-accent">AUCTIONENGINE</span></span>
         </div>
 
         <!-- Right: Quick PIN + Wallet + User Switcher + Theme -->
@@ -119,14 +119,14 @@ function renderHeader() {
           
           <!-- Quick PIN Input -->
           <div class="utility-bar__pin-group" id="header-quick-pin-group" title="Nhập mã PIN 6 số để vào thẳng phòng đấu giá">
-            <svg onclick="window.openPinModal()" title="Bấm để mở danh sách phòng đấu giá & mã PIN" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: #94A3B8; cursor: pointer; flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg onclick="window.openPinModal()" title="Bấm để mở danh sách phòng đấu giá & mã PIN" class="utility-pin-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <input 
               type="text" 
               id="header-quick-pin" 
               maxlength="6" 
               placeholder="Nhập Mã PIN" 
               title="Nhập 6 số PIN để vào thẳng phòng đấu giá (Nhấn Enter)"
-              style="width: 115px !important; min-width: 115px !important; padding: 4px 10px !important; text-align: center !important; background: transparent !important; border: none !important; color: #F8FAFC !important; font-family: var(--font-mono) !important; font-size: 0.74rem !important; font-weight: 700 !important; outline: none !important;"
+              style="width: 115px !important; min-width: 115px !important; padding: 4px 10px !important; text-align: center !important; background: transparent !important; border: none !important; font-family: var(--font-mono) !important; font-size: 0.74rem !important; font-weight: 700 !important; outline: none !important;"
               onkeydown="if(event.key==='Enter'){event.preventDefault(); window.submitHeaderPin();}"
             />
             <button 
@@ -145,18 +145,18 @@ function renderHeader() {
           ${currentUser ? `
             <!-- Wallet Balance -->
             <button type="button" class="utility-wallet-btn" onclick="window.openWalletModal()" title="Ví ký quỹ: Bấm để nạp thêm hoặc kiểm tra số dư">
-              <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; color: #F59E0B; flex-shrink: 0;"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-              <span><span class="utility-wallet-label">Ví: </span><strong style="color: #34D399; font-family: var(--font-mono); white-space: nowrap;">${formatMoney(walletAvailable)}</strong></span>
+              <svg viewBox="0 0 24 24" class="utility-wallet-icon"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+              <span><span class="utility-wallet-label">Ví: </span><strong class="utility-wallet-amount">${formatMoney(walletAvailable)}</strong></span>
             </button>
 
             <span class="utility-sep">|</span>
 
             <!-- Current User Profile -->
             <button type="button" class="utility-user-profile-btn" onclick="window.openAuthModal()" title="Hồ sơ tài khoản: ${userName} • Thẻ ${paddleId}">
-              <img src="${currentUser.avatar || 'assets/images/user_thang.webp'}" alt="Avatar" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; border: 1.5px solid #F59E0B; flex-shrink: 0;" onerror="this.style.display='none';" />
+              <img src="${currentUser.avatar || 'assets/images/user_thang.webp'}" alt="Avatar" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent-amber, #F59E0B); flex-shrink: 0;" onerror="this.style.display='none';" />
               <span class="utility-user-name">${userName}</span>
               <span class="utility-user-paddle">(<strong>${paddleId}</strong>)</span>
-              ${currentUser && (currentUser.role === 'admin' || currentUser.isAdmin) ? `<span class="utility-user-admin" style="color: #F59E0B; font-weight: 700;">&bull; ADMIN</span>` : ''}
+              ${currentUser && (currentUser.role === 'admin' || currentUser.isAdmin) ? `<span class="utility-user-admin">&bull; ADMIN</span>` : ''}
             </button>
 
             <span class="utility-sep">|</span>
@@ -170,7 +170,7 @@ function renderHeader() {
             <!-- Logged Out State: Login / Register Button -->
             <button type="button" class="utility-bar__link" onclick="window.openAuthModal()" title="Đăng nhập hoặc đăng ký tài khoản đấu giá" style="font-weight: 600;">
               <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              <span style="color: #60A5FA;">Đăng Nhập / Đăng Ký</span>
+              <span class="utility-auth-label">Đăng Nhập / Đăng Ký</span>
             </button>
           `}
 
@@ -199,7 +199,7 @@ function renderHeader() {
           <a href="index.html" class="site-header__logo brand-logo" title="Trang chủ AUCTIONENGINE Fine Auctions" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; text-decoration: none !important; white-space: nowrap !important;">
             ${createBrandLogoSvg('aeHdr')}
             <div class="brand-text-wrap" style="display: flex !important; flex-direction: column !important; justify-content: center !important; line-height: 1.15 !important;">
-              <span class="site-header__logo-brand" style="font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.02em;">AUCTION<span style="color: #F59E0B;">ENGINE</span></span>
+              <span class="site-header__logo-brand" style="font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.02em;">AUCTION<span class="utility-brand-accent">ENGINE</span></span>
               <span class="site-header__logo-sub" style="font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">SÀN ĐẤU GIÁ TRỰC TUYẾN</span>
             </div>
           </a>
@@ -217,7 +217,7 @@ function renderHeader() {
               Không Gian Cá Nhân
             </a>
             ${(currentUser && (currentUser.role === 'admin' || currentUser.isAdmin || currentUser.uid === 'usr-thang-6651' || currentUser.paddleId === '#PD-6651')) ? `
-            <a href="admin.html" class="nav-link ${currentPath.includes('admin') ? 'active' : ''}" style="color: #F59E0B; font-weight: 700;">
+            <a href="admin.html" class="nav-link nav-link--admin ${currentPath.includes('admin') ? 'active' : ''}">
               Quản Trị (Admin)
             </a>
             ` : ''}
@@ -239,7 +239,7 @@ function renderHeader() {
                 placeholder="Tìm đồng hồ, xe, nghệ thuật..." 
                 style="padding: 7px 12px 7px 32px; font-size: 0.8rem; border-radius: var(--radius-sm); width: 210px; max-width: 250px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); transition: all 0.2s ease;"
               />
-              <svg style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: #94A3B8; pointer-events: none;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <svg class="header-search-svg" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-muted, #70685D); pointer-events: none;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               <!-- Live Suggestions Dropdown Popup -->
               <div id="header-search-dropdown" class="header-search-dropdown" style="display: none;"></div>
             </form>
