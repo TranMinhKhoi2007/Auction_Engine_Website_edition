@@ -1971,36 +1971,6 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
     return item;
   };
 
-  AppCore.prototype.getUserInventory = function (uid) {
-    var curr = this.getCurrentUser();
-    var targetUid = uid || (curr ? curr.uid : 'usr-thang-6651');
-    var key = (STORAGE_KEYS.VAULT || 'AE_VAULT_V10_FINAL') + '_' + targetUid;
-    try {
-      var raw = localStorage.getItem(key);
-      if (raw) return JSON.parse(raw);
-      if (targetUid === 'usr-thang-6651') {
-        var initAdminVault = [
-          {
-            id: 'vault-192834',
-            roomId: 'room-112',
-            roomPin: '192834',
-            title: 'Rolex Daytona Paul Newman Exotic Dial 1968 Ref. 6239',
-            categoryName: 'Đồng Hồ Cơ Thụy Sĩ',
-            image: 'https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=1200&q=85',
-            estimatedValue: 8500000000,
-            wonAt: new Date(Date.now() - 3600000).toISOString(),
-            status: 'OFFICIALLY_OWNED'
-          }
-        ];
-        localStorage.setItem(key, JSON.stringify(initAdminVault));
-        return initAdminVault;
-      }
-      return [];
-    } catch(e) {
-      return [];
-    }
-  };
-
   // =========================================================================
   // USER PERSONAL VAULT, WON LOTS & INVENTORY
   // =========================================================================
@@ -2010,7 +1980,10 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
     var targetPaddle = curr ? curr.paddleId : '#PD-6651';
     var rooms = this.getRooms();
     return rooms.filter(function (r) {
-      return r.status === 'ENDED' && (r.winnerUid === targetUid || r.winnerPaddle === targetPaddle || r.leaderUid === targetUid);
+      return r.status === 'ENDED' &&
+        r.settleOutcome !== 'NO_BIDS' &&
+        r.settleOutcome !== 'PAYMENT_DEFAULT' &&
+        (r.winnerUid === targetUid || r.winnerPaddle === targetPaddle || r.leaderUid === targetUid);
     });
   };
 
@@ -2036,49 +2009,72 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
   };
 
   AppCore.prototype.getUserInventory = function (uid) {
-    // Inventory includes won lots + personal custody items
+    // Inventory mirrors settled won lots using the bidder's actual winning price
     var won = this.getUserWonLots(uid);
-    var items = won.map(function (r) {
+    return won.map(function (r) {
+      var winningPrice = Number(r.finalPrice || r.currentPrice || r.startPrice || 0);
       return {
         id: 'inv-' + (r.id || r.roomId),
         lotId: r.id || r.roomId,
+        roomPin: r.roomPin,
         title: r.title,
         categoryName: r.categoryName || 'Tài sản cao cấp',
-        acquiredPrice: r.currentPrice || r.startPrice,
+        acquiredPrice: winningPrice,
+        estimatedValue: winningPrice,
         certNo: (r.appraisal && r.appraisal.certNo) ? r.appraisal.certNo : 'AURELIA-VAULT-101',
         acquiredDate: r.settledAt ? new Date(r.settledAt).toLocaleDateString('vi-VN') : '',
         image: (r.images && r.images[0]) ? r.images[0] : 'assets/images/patek_nautilus_gold.webp',
         vaultLocation: 'Geneva FreePort Vault Section B'
       };
     });
-    return items;
   };
 
   AppCore.prototype.resellLot = function (lotId) {
     var room = this.getRoom(lotId);
     if (!room) return { success: false, message: 'Không tìm thấy vật phẩm' };
-    // Create new pending auction in seller studio
+
+    var rooms = this.getRooms();
     var pin = String(Math.floor(100000 + Math.random() * 900000));
+    while (rooms.some(function (r) { return String(r.roomPin) === pin; })) {
+      pin = String(Math.floor(100000 + Math.random() * 900000));
+    }
+
     var curr = this.getCurrentUser();
+    var baseTitle = String(room.title || 'Vật phẩm đấu giá').replace(/^(\[Tái Niêm Yết\]\s*)+/, '');
+    var basePrice = Number(room.finalPrice || room.currentPrice || room.startPrice || 100000);
+    var resellStart = Math.max(100000, Math.round(basePrice * 1.05));
+    var resellStep = Number(room.stepPrice) || Math.max(10000, Math.round(resellStart * 0.05));
+    var durationSecs = (Number(room.durationSeconds) >= 60)
+      ? Number(room.durationSeconds)
+      : (Math.max(1, Number(room.durationMinutes) || 45) * 60);
+
     var newRoom = {
       roomId: 'room-' + pin,
       id: 'lot-' + pin,
       lotNumber: pin.substring(0, 3),
       roomPin: pin,
-      title: '[Tái Niêm Yết] ' + room.title,
+      title: '[Tái Niêm Yết] ' + baseTitle,
       category: room.category,
       categoryName: room.categoryName,
       shortDesc: room.shortDesc,
-      startPrice: Math.round(room.currentPrice * 1.05),
-      currentPrice: Math.round(room.currentPrice * 1.05),
-      stepPrice: room.stepPrice,
-      depositAmount: Math.round(room.currentPrice * 1.05 * 0.15),
-      status: 'PENDING_APPROVAL',
-      durationMinutes: 45,
-      durationSeconds: 2700,
-      startTime: new Date().toISOString(),
-      endTime: new Date(Date.now() + 2700000).toISOString(),
+      startPrice: resellStart,
+      currentPrice: resellStart,
+      stepPrice: resellStep,
+      depositAmount: Math.round(resellStart * 0.15),
+      status: 'WAITING',
+      durationMinutes: durationSecs / 60,
+      durationSeconds: durationSecs,
+      startTime: null,
+      endTime: null,
       featured: false,
+      isNewCreated: true,
+      leaderUid: '',
+      leaderName: '',
+      leaderPaddleId: '',
+      participantsCount: 0,
+      winnerUid: '',
+      winnerName: '',
+      winnerPaddleId: '',
       sellerId: curr ? curr.uid : 'usr-thang-6651',
       sellerName: curr ? curr.fullName : 'Phạm Ngọc Thắng',
       sellerPaddleId: curr ? curr.paddleId : '#PD-6651',
@@ -2087,12 +2083,17 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
       appraisal: room.appraisal || {}
     };
     this.upsertRoom(newRoom);
-    this.logAuditEvent('RESELL_LOT', 'Nhà sưu tầm tái niêm yết tài sản #' + pin + ' ' + room.title, curr ? curr.fullName : 'User');
-    this.addNotification('Tái niêm yết thành công', 'Vật phẩm "' + room.title + '" đã được gửi hồ sơ duyệt niêm yết mã PIN #' + pin + '.', 'info');
-    if (window.showToast) {
-      window.showToast('Tái Niêm Yết Thành Công', 'Đã tạo phiên mới #' + pin + ' chờ Admin duyệt.', 'success', 3000);
+    this.logAuditEvent('RESELL_LOT', 'Nhà sưu tầm tái niêm yết tài sản #' + pin + ' ' + baseTitle, curr ? curr.fullName : 'User');
+    if (curr && curr.uid) {
+      this.addNotificationForUser(curr.uid, {
+        category: 'seller',
+        color: 'gold',
+        title: 'Tái niêm yết thành công',
+        message: 'Vật phẩm "' + baseTitle + '" đã mở phòng chờ mã PIN #' + pin + '. Bạn có thể vào phòng để bắt đầu phiên.',
+        link: 'live-room.html?room=' + pin
+      });
     }
-    return { success: true, newRoom: newRoom };
+    return { success: true, newRoom: newRoom, room: newRoom };
   };
 
   AppCore.prototype.paySettlement = function (roomId) {

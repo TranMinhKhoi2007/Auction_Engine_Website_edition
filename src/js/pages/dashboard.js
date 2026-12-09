@@ -391,7 +391,7 @@ if (document.readyState === 'loading') {
                   <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">${item.categoryName}</div>
                   <h4 style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin:4px 0 8px 0;line-height:1.35;">${item.title}</h4>
                   <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:14px;">
-                    Định giá sở hữu: <strong class="font-mono text-emerald price-val">${store.formatCurrency(item.estimatedValue || 8500000000)}</strong>
+                    Định giá sở hữu: <strong class="font-mono text-emerald price-val">${store.formatCurrency(Number(item.acquiredPrice ?? item.estimatedValue ?? 0))}</strong>
                   </div>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="window.executeResell('${item.lotId || item.roomId || item.id}')" style="font-size:0.78rem;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
@@ -423,12 +423,19 @@ if (document.readyState === 'loading') {
             `;
           } else {
             listContainer.innerHTML = listedLots.map(function(r) {
-            var badgeClass = r.status === 'WAITING'
-              ? 'badge badge--waiting'
-              : (r.status === 'REJECTED' ? 'badge badge--rejected' : 'badge badge--live');
-            var badgeText = r.status === 'WAITING'
-              ? 'CHỜ DUYỆT / CHỜ BẮT ĐẦU'
-              : (r.status === 'REJECTED' ? 'BỊ TỪ CHỐI' : 'ĐÃ DUYỆT');
+            var effStatus = (typeof getLotStatus === 'function') ? getLotStatus(r) : r.status;
+            var badgeClass = r.status === 'REJECTED'
+              ? 'badge badge--rejected'
+              : (effStatus === 'WAITING'
+                  ? 'badge badge--waiting'
+                  : (effStatus === 'ENDED' ? 'badge badge--ended' : 'badge badge--live'));
+            var badgeText = r.status === 'REJECTED'
+              ? 'BỊ TỪ CHỐI'
+              : (r.status === 'PENDING_APPROVAL'
+                  ? 'CHỜ DUYỆT / CHỜ BẮT ĐẦU'
+                  : (effStatus === 'WAITING'
+                      ? 'CHỜ KHAI MẠC'
+                      : (effStatus === 'ENDED' ? 'ĐÃ KẾT THÚC' : 'ĐANG DIỄN RA')));
             var statusBadge = `<span class="${badgeClass} dash-listed-row__badge">${badgeText}</span>`;
             var img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
             if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
@@ -556,10 +563,25 @@ if (document.readyState === 'loading') {
         });
         if (ok) {
           var res = store.resellLot(lotId);
-          if (res.success) {
+          if (res && res.success) {
+            var resoldRoom = res.newRoom || res.room;
+            if (resoldRoom && resoldRoom.roomPin) {
+              try {
+                sessionStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
+                localStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
+              } catch {}
+            }
             updateDashboardData();
             switchTab('tab-buy-sell-history');
-            showToast('Đã đăng bán lại', 'Tài sản đã được đưa lên danh sách Phiên Đăng Bán.', 'success');
+            showToast(
+              'Đã đăng bán lại',
+              resoldRoom && resoldRoom.roomPin
+                ? ('Phiên #' + resoldRoom.roomPin + ' đã được mở ở trạng thái Chờ Khai Mạc trong Phiên Đăng Bán.')
+                : 'Tài sản đã được đưa lên danh sách Phiên Đăng Bán.',
+              'success',
+              4000,
+              'ae-resell-success'
+            );
           } else {
             showToast('Không thể đăng bán lại', (res && res.message) || 'Vui lòng thử lại.', 'error');
           }

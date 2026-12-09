@@ -166,14 +166,14 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
           else if(hostActions.has(action)){
             const room=core.getRoom(args[0]);
             if(!room || (room.sellerId!==user.uid && !user.isAdmin)) reject('Chỉ chủ phòng có thể điều hành phiên.');
-            if(action==='startAuction' && room.status!=='WAITING') reject('Phiên không ở trạng thái chờ.');
-            if(action==='settleAuction' && room.status==='WAITING') reject('Phiên chưa mở.');
+            if(action==='startAuction' && !['WAITING','PENDING_APPROVAL'].includes(room.status)) reject('Phiên không ở trạng thái chờ.');
+            if(action==='settleAuction' && ['WAITING','PENDING_APPROVAL'].includes(room.status)) reject('Phiên chưa mở.');
           }else if(!memberActions.has(action)) reject('Thao tác không được hỗ trợ.');
           if(['depositEscrow','placeBid'].includes(action)){
             const room=core.getRoom(args[0]);
-            if(!room || room.sellerId===user.uid || !['WAITING','LIVE'].includes(room.status)) reject('Không thể tham gia phiên này.');
+            if(!room || room.sellerId===user.uid || (action==='depositEscrow' ? !['WAITING','PENDING_APPROVAL','LIVE'].includes(room.status) : !['WAITING','LIVE'].includes(room.status))) reject('Không thể tham gia phiên này.');
           }
-          if(action==='resellLot' && core.getRoom(args[0])?.winnerUid!==user.uid) reject('Tài sản chưa thuộc tài khoản này.');
+          if(action==='resellLot'){const wonRoom=core.getRoom(args[0]); if(!wonRoom || wonRoom.status!=='ENDED' || (wonRoom.winnerUid!==user.uid && wonRoom.leaderUid!==user.uid)) reject('Tài sản chưa thuộc tài khoản này.');}
           if(action==='deleteRoom' && core.getDeposits(args[0]).length) reject('Không thể xóa phiên đã có ký quỹ.');
           if(['approveRoom','rejectRoom'].includes(action) && !JSON.parse(values[keys.ROOMS]).some(r=>r.roomId===args[0] && r.status==='PENDING_APPROVAL')) reject('Phiên không chờ duyệt.');
           const count=({placeBid:2,rejectRoom:2,cancelAuction:2,resetDemoData:0})[action] ?? 1;

@@ -85,4 +85,35 @@ assert.equal(bidderReload.getCurrentUser().walletEscrow, 0);
 bidderReload.cancelAuction(room.roomId);
 assert.equal(bidderReload.getCurrentUser().walletAvailable, 2_500_000);
 
+// Won item Vault valuation reflects actual winning bid price (not hardcoded 8.5B) & resell creates WAITING room
+bidderReload.logout();
+assert.equal(bidderReload.login(admin.email, 'admin').success, true);
+const { room: winRoom } = bidderReload.createRoom({ title: 'Vault Price Lot', startPrice: 1_000_000, stepPrice: 100_000 });
+bidderReload.logout();
+assert.equal(bidderReload.login('member@example.test', 'test-password').success, true);
+assert.equal(bidderReload.depositEscrow(winRoom.roomId).success, true);
+bidderReload.logout();
+assert.equal(bidderReload.login(admin.email, 'admin').success, true);
+assert.equal(bidderReload.startAuction(winRoom.roomId).status, 'LIVE');
+bidderReload.logout();
+assert.equal(bidderReload.login('member@example.test', 'test-password').success, true);
+assert.equal(bidderReload.placeBid(winRoom.roomId, 1_250_000).success, true);
+bidderReload.logout();
+assert.equal(bidderReload.login(admin.email, 'admin').success, true);
+assert.equal(bidderReload.settleAuction(winRoom.roomId).finalPrice, 1_250_000);
+bidderReload.logout();
+assert.equal(bidderReload.login('member@example.test', 'test-password').success, true);
+const vaultItem = bidderReload.getUserInventory().find(item => item.roomPin === winRoom.roomPin || item.lotId === winRoom.roomId || item.lotId === winRoom.id);
+assert.ok(vaultItem);
+assert.equal(vaultItem.acquiredPrice, 1_250_000);
+assert.equal(vaultItem.estimatedValue, 1_250_000);
+assert.notEqual(vaultItem.estimatedValue, 8_500_000_000);
+
+const resellOut = bidderReload.resellLot(winRoom.roomId);
+assert.equal(resellOut.success, true);
+assert.equal(resellOut.newRoom.status, 'WAITING');
+assert.equal(resellOut.newRoom.startTime, null);
+assert.equal(resellOut.newRoom.endTime, null);
+assert.equal(resellOut.newRoom.sellerId, bidderReload.getCurrentUser().uid);
+
 console.log('ACCOUNT_PERSISTENCE_TESTS_PASSED');

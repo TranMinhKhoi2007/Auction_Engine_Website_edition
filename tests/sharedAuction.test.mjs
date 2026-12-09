@@ -140,4 +140,30 @@ assert.ok(otherCancelNotifs.some(n => n.category === 'system' && n.color === 're
 await member('markNotifsAsRead');
 assert.equal(notifsOf(await member()).every(n => n.read === true), true);
 
+// Resell flow: winner creates a WAITING resell room with full host + bidder controls
+const { room: wonRoom } = (await other('createRoom', { title: 'Resell Target Lot', startPrice: 1000000, stepPrice: 100000 })).result;
+assert.equal((await member('depositEscrow', wonRoom.roomId)).result?.success, true);
+assert.equal((await other('startAuction', wonRoom.roomId)).result?.status, 'LIVE');
+assert.equal((await member('placeBid', wonRoom.roomId, 1200000)).result?.success, true);
+const settledWon = (await other('settleAuction', wonRoom.roomId)).result;
+assert.equal(settledWon.finalPrice, 1200000);
+assert.equal(settledWon.winnerUid, person.uid);
+
+const resellRes = (await member('resellLot', wonRoom.roomId)).result;
+assert.equal(resellRes?.success, true);
+const resoldRoom = resellRes.newRoom;
+assert.equal(resoldRoom.status, 'WAITING');
+assert.equal(resoldRoom.startTime, null);
+assert.equal(resoldRoom.endTime, null);
+assert.equal(resoldRoom.sellerId, person.uid);
+assert.equal(resoldRoom.title, '[Tái Niêm Yết] Resell Target Lot');
+
+// Non-seller can deposit & bid once new host (member) starts the resold auction, and new host can settle it
+assert.equal((await other('depositEscrow', resoldRoom.roomId)).result?.success, true);
+assert.equal((await member('startAuction', resoldRoom.roomId)).result?.status, 'LIVE');
+assert.equal((await other('placeBid', resoldRoom.roomId, resoldRoom.startPrice + resoldRoom.stepPrice)).result?.success, true);
+const resoldSettled = (await member('settleAuction', resoldRoom.roomId)).result;
+assert.equal(resoldSettled.status, 'ENDED');
+assert.equal(resoldSettled.finalPrice, resoldRoom.startPrice + resoldRoom.stepPrice);
+
 console.log('SHARED_AUCTION_TEST_PASSED');

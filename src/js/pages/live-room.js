@@ -353,15 +353,18 @@ if (document.readyState === 'loading') {
         if (descEl) descEl.textContent = room.shortDesc || room.fullDesc || 'Chứng nhận thẩm định chính hãng, lưu trữ theo quy chuẩn sàn đấu giá quốc tế.';
 
         // Status badges
+        var effStatus = (typeof getLotStatus === 'function')
+          ? getLotStatus(room)
+          : ((room.status === 'PENDING_APPROVAL' || !room.status) ? 'WAITING' : room.status);
         var topStatus = document.getElementById('room-top-status-badge');
         var podiumStatus = document.getElementById('podium-status-badge');
         var statusClass = 'badge--waiting';
         var statusLabel = 'CHỜ KHAI MẠC';
 
-        if (room.status === 'LIVE') {
+        if (effStatus === 'LIVE') {
           statusClass = 'badge--live';
           statusLabel = 'ĐANG DIỄN RA';
-        } else if (room.status === 'ENDED') {
+        } else if (effStatus === 'ENDED') {
           statusClass = 'badge--ended';
           statusLabel = 'ĐÃ KẾT THÚC';
         }
@@ -438,10 +441,10 @@ if (document.readyState === 'loading') {
         var displayPrice = room.currentPrice || room.startPrice;
         if (priceValEl) priceValEl.textContent = store.formatCurrency(displayPrice);
 
-        if (room.status === 'WAITING') {
+        if (effStatus === 'WAITING') {
           if (priceLabelEl) priceLabelEl.querySelector('span').textContent = 'Giá khởi điểm';
           if (leaderBoxEl) leaderBoxEl.innerHTML = 'Chưa có lượt trả giá nào';
-        } else if (room.status === 'LIVE') {
+        } else if (effStatus === 'LIVE') {
           if (priceLabelEl) priceLabelEl.querySelector('span').textContent = 'Giá hiện tại';
           if (leaderBoxEl) {
             if (room.leaderName) {
@@ -450,7 +453,7 @@ if (document.readyState === 'loading') {
               leaderBoxEl.innerHTML = 'Chưa có lượt trả giá nào';
             }
           }
-        } else if (room.status === 'ENDED') {
+        } else if (effStatus === 'ENDED') {
           if (priceLabelEl) priceLabelEl.querySelector('span').textContent = 'Giá chốt phiên';
           if (leaderBoxEl) {
             if (room.leaderUid && room.leaderName) {
@@ -488,10 +491,13 @@ if (document.readyState === 'loading') {
         panelLive.style.display = 'none';
         panelEnded.style.display = 'none';
 
+        var effStatus = (typeof getLotStatus === 'function')
+          ? getLotStatus(room)
+          : ((room.status === 'PENDING_APPROVAL' || !room.status) ? 'WAITING' : room.status);
         var isHost = checkIsHost(room, currentUser);
         var hasDeposited = currentUser && deposits.some(function(d) { return d.uid === currentUser.uid && d.status === 'LOCKED'; });
 
-        if (room.status === 'WAITING') {
+        if (effStatus === 'WAITING') {
           panelWaiting.style.display = 'block';
           var hostWaitingActions = document.getElementById('waiting-host-actions');
           var bidderWaitingActions = document.getElementById('waiting-bidder-actions');
@@ -528,7 +534,7 @@ if (document.readyState === 'loading') {
             }
           }
 
-        } else if (room.status === 'LIVE') {
+        } else if (effStatus === 'LIVE') {
           panelLive.style.display = 'block';
           var liveHostControls = document.getElementById('live-host-controls');
           var liveGuestAuth = document.getElementById('live-guest-auth');
@@ -598,7 +604,7 @@ if (document.readyState === 'loading') {
             }
           }
 
-        } else if (room.status === 'ENDED') {
+        } else if (effStatus === 'ENDED') {
           panelEnded.style.display = 'block';
           var endedDesc = document.getElementById('deck-ended-desc');
           if (room.leaderUid && room.leaderName) {
@@ -677,8 +683,11 @@ if (document.readyState === 'loading') {
           var titleEl = document.getElementById('podium-timer-title');
           var subEl = document.getElementById('podium-timer-sub');
           var bannerEl = document.getElementById('anti-sniping-banner');
+          var tickStatus = (typeof getLotStatus === 'function')
+            ? getLotStatus(room)
+            : ((room.status === 'PENDING_APPROVAL' || !room.status) ? 'WAITING' : room.status);
 
-          if (room.status === 'WAITING') {
+          if (tickStatus === 'WAITING') {
             var totalSecs = room.durationSeconds || Math.round((Number(room.durationMinutes) || 15) * 60);
             var wh = Math.floor(totalSecs / 3600);
             var wm = Math.floor((totalSecs % 3600) / 60);
@@ -700,7 +709,7 @@ if (document.readyState === 'loading') {
             return;
           }
 
-          if (room.status === 'ENDED') {
+          if (tickStatus === 'ENDED') {
             if (clockEl) {
               clockEl.textContent = '00:00';
               clockEl.className = 'metric-box__val';
