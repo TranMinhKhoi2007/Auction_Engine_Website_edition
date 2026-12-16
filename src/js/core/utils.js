@@ -14,7 +14,9 @@ export function getLotStatus(lot) {
     }
     return 'LIVE';
   }
-  if (lot.status === 'WAITING' || lot.status === 'PENDING_APPROVAL' || !lot.status) {
+  if (lot.status === 'PENDING_APPROVAL') return 'PENDING_APPROVAL';
+  if (lot.status === 'REJECTED') return 'REJECTED';
+  if (lot.status === 'WAITING' || !lot.status) {
     return 'WAITING';
   }
   return lot.status;
@@ -257,9 +259,7 @@ export function showConfirmModal(optionsOrMessage, detailText) {
     acceptBtn.className = 'btn ' + (
       variant === 'danger'
         ? 'ae-confirm-dialog__btn--danger'
-        : variant === 'primary'
-          ? 'ae-confirm-dialog__btn--emerald'
-          : 'btn-primary'
+        : 'btn-primary'
     );
   }
   if (iconEl) {

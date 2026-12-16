@@ -162,15 +162,25 @@
     }
 
     .auth-brand-title {
-      font-family: var(--font-heading);
-      font-size: 1.2rem;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 1.26rem;
+      font-weight: 600;
       color: var(--text-primary);
-      letter-spacing: -0.02em;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+    }
+
+    [data-theme="dark"] .auth-brand-title {
+      color: #FAF7F2;
     }
 
     .auth-brand-accent {
       color: var(--color-brand-gold);
+      font-weight: inherit;
+    }
+
+    [data-theme="dark"] .auth-brand-accent {
+      color: #F5BE6A;
     }
 
     .auth-brand-sub {

@@ -37,22 +37,11 @@
               <h1 class="admin-banner__title">
                 Quản trị sàn
               </h1>
-              <span class="badge badge--live admin-role-badge">Quản trị viên</span>
             </div>
             <p class="admin-banner__subtitle">
               Quản lý tài khoản, xét duyệt phiên và theo dõi giao dịch.
             </p>
           </div>
-        </div>
-
-        <div class="admin-banner__actions">
-          <button type="button" class="btn btn-outline admin-action-btn" onclick="window.refreshAdminView()">
-            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-            <span>Đồng Bộ Dữ Liệu</span>
-          </button>
-          <a href="index.html" class="btn btn-primary admin-action-btn">
-            <span>Xem Sàn Đấu Giá</span>
-          </a>
         </div>
       </div>
 
@@ -64,46 +53,45 @@
           <button type="button" class="admin-menu-item active" data-tab="adm-analytics">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-              <span>Thống Kê Tổng Quan</span>
+              <span>Thống kê tổng quan</span>
             </div>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-auctions">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              <span>Quản Lý Phiên (Duyệt)</span>
+              <span>Quản lý phiên</span>
             </div>
             <span class="admin-badge admin-badge--amber" id="adm-pending-count" hidden>0</span>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-users">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span>Quản Lý Tài Khoản</span>
+              <span>Quản lý tài khoản</span>
             </div>
-            <span class="admin-badge" id="adm-users-count" hidden>0</span>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-categories">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-              <span>Quản Lý Danh Mục</span>
+              <span>Quản lý danh mục</span>
             </div>
-            <span class="admin-badge" id="adm-cats-count" hidden>0</span>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-products">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Kiểm Tra Vi Phạm</span>
+              <span>Kiểm tra vi phạm</span>
             </div>
+            <span class="admin-badge admin-badge--danger" id="adm-violation-count" hidden>0</span>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-transactions">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-              <span>Quản Lý Giao Dịch</span>
+              <span>Quản lý giao dịch</span>
             </div>
           </button>
           <button type="button" class="admin-menu-item" data-tab="adm-audit-logs">
             <div class="admin-menu-item__inner">
               <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-              <span>Nhật Ký Hệ Thống</span>
+              <span>Nhật ký hệ thống</span>
             </div>
           </button>
         </aside>
@@ -111,53 +99,181 @@
         <!-- MAIN ADMIN PANELS -->
         <div class="admin-content-area">
 
-          <!-- PANEL 1: THỐNG KÊ TỔNG QUAN -->
+          <!-- PANEL 1: THỐNG KÊ TỔNG QUAN (4 TẦNG) -->
           <div class="admin-panel active" id="adm-analytics">
-            <div class="admin-kpi-grid">
-              <div class="admin-kpi-card">
-                <span class="admin-kpi-label">Tổng Khớp Lệnh (GMV)</span>
-                <div class="font-mono price-val text-emerald admin-kpi-val" id="kpi-gmv">186.4 Tỷ ₫</div>
-              </div>
 
-              <div class="admin-kpi-card">
-                <span class="admin-kpi-label">Tổng Số Phiên</span>
-                <div class="font-mono price-val admin-kpi-val admin-kpi-val--default" id="kpi-auctions">12 Phiên</div>
+            <!-- TẦNG 1: CẦN XỬ LÝ -->
+            <section class="admin-card admin-card--spaced adm-alerts-card" aria-labelledby="adm-alerts-heading">
+              <div class="admin-card-header">
+                <div>
+                  <h2 class="admin-card__title" id="adm-alerts-heading">Cần xử lý</h2>
+                  <span class="admin-card__hint" id="adm-alerts-summary">Các đầu việc cần kiểm tra theo mức độ ưu tiên</span>
+                </div>
               </div>
+              <div class="adm-widget-body" id="adm-alerts-strip"></div>
+            </section>
 
-              <div class="admin-kpi-card">
-                <span class="admin-kpi-label">Tài khoản đã đăng ký</span>
-                <div class="font-mono price-val admin-kpi-val admin-kpi-val--default" id="kpi-users">4 Thành viên</div>
+            <!-- TẦNG 2: DẢI CHỈ SỐ CHÍNH -->
+            <section class="adm-metrics-strip admin-card--spaced" aria-label="Các chỉ số chính của sàn">
+              <button type="button" class="adm-metric-item adm-metric-item--primary" data-adm-nav="adm-transactions" data-adm-filter="SETTLEMENT">
+                <span class="adm-metric-label">Tổng giá trị giao dịch</span>
+                <span class="adm-metric-val adm-metric-val--hero font-mono" id="kpi-gmv">—</span>
+                <span class="adm-metric-sub" id="kpi-gmv-delta" hidden></span>
+              </button>
+
+              <button type="button" class="adm-metric-item" data-adm-nav="adm-auctions" data-adm-filter="LIVE">
+                <span class="adm-metric-label">Phiên đang LIVE</span>
+                <span class="adm-metric-val font-mono" id="kpi-live">—</span>
+                <span class="adm-metric-sub" id="kpi-live-sub" hidden></span>
+              </button>
+
+              <button type="button" class="adm-metric-item" data-adm-nav="adm-auctions" data-adm-filter="PENDING_APPROVAL">
+                <span class="adm-metric-label">Phiên chờ duyệt</span>
+                <span class="adm-metric-val font-mono" id="kpi-pending">—</span>
+                <span class="adm-metric-sub" id="kpi-pending-sub" hidden></span>
+              </button>
+
+              <button type="button" class="adm-metric-item" data-adm-nav="adm-users">
+                <span class="adm-metric-label">Tài khoản</span>
+                <span class="adm-metric-val font-mono" id="kpi-users">—</span>
+                <span class="adm-metric-sub" id="kpi-escrow-inline" hidden></span>
+              </button>
+            </section>
+
+            <!-- TẦNG 3: BIỂU ĐỒ XU HƯỚNG -->
+            <section class="admin-card admin-card--spaced" aria-labelledby="adm-trends-heading">
+              <div class="admin-card-header">
+                <div>
+                  <h2 class="admin-card__title" id="adm-trends-heading">
+                    <button type="button" class="adm-title-link" data-adm-nav="adm-transactions" data-adm-filter="SETTLEMENT">Biểu đồ xu hướng</button>
+                  </h2>
+                  <span class="admin-card__hint" id="adm-cat-subtitle">Số phiên và doanh thu khớp lệnh trong 7 ngày gần nhất</span>
+                </div>
               </div>
+              <div class="admin-card--padded" id="adm-trends-body"></div>
+            </section>
 
-              <div class="admin-kpi-card">
-                <span class="admin-kpi-label">Tiền Ký Quỹ Escrow</span>
-                <div class="font-mono price-val text-amber admin-kpi-val" id="kpi-escrow">3.850.000.000 ₫</div>
+            <!-- TẦNG 4: HOẠT ĐỘNG GẦN NHẤT -->
+            <section class="admin-card" aria-labelledby="adm-activity-heading">
+              <div class="admin-card-header">
+                <div>
+                  <h2 class="admin-card__title" id="adm-activity-heading">
+                    <button type="button" class="adm-title-link" data-adm-nav="adm-audit-logs" data-adm-filter="ALL">Hoạt động gần nhất</button>
+                  </h2>
+                  <span class="admin-card__hint">Cập nhật trực tiếp</span>
+                </div>
+                <div class="adm-activity-legend" aria-label="Chú giải biểu tượng hoạt động">
+                  <span class="adm-legend-tag"><i class="adm-act-badge adm-act-badge--create"></i>Tạo / mở phiên</span>
+                  <span class="adm-legend-tag"><i class="adm-act-badge adm-act-badge--settle"></i>Duyệt / chốt giao dịch</span>
+                  <span class="adm-legend-tag"><i class="adm-act-badge adm-act-badge--danger"></i>Xóa / từ chối / khóa</span>
+                </div>
               </div>
-            </div>
+              <div class="adm-widget-body" id="adm-recent-activity"></div>
+            </section>
 
-            <!-- Category Distribution Analytics -->
-            <div class="admin-card admin-card--padded">
-              <h3 class="admin-card__title admin-card__title--spaced">Phân Bổ Giá Trị Giao Dịch Theo Danh Mục</h3>
-              <div id="category-volume"></div>
-            </div>
           </div>
 
           <!-- PANEL 2: QUẢN LÝ PHIÊN ĐẤU GIÁ -->
           <div class="admin-panel" id="adm-auctions">
             <div class="admin-card">
-              <div class="admin-card-header">
-                <h3 class="admin-card__title">Danh Sách Phiên Niêm Yết &amp; Phê Chuẩn</h3>
-                <span class="admin-card__hint">Hỗ trợ duyệt và từ chối kèm nhập lý do cụ thể</span>
+              <div class="admin-card-header admin-card-header--stack">
+                <div class="adm-panel-head-top">
+                  <div>
+                    <h3 class="admin-card__title">Danh sách phiên niêm yết &amp; phê chuẩn</h3>
+                    <span class="admin-card__hint">Duyệt, từ chối kèm lý do hoặc xóa phiên không có ký quỹ</span>
+                  </div>
+                  <div class="adm-filter-bar" id="adm-auctions-filters" role="group" aria-label="Lọc trạng thái phiên">
+                    <button type="button" class="adm-filter-chip active" data-filter="ALL">Tất cả</button>
+                    <button type="button" class="adm-filter-chip" data-filter="PENDING_APPROVAL">Chờ duyệt</button>
+                    <button type="button" class="adm-filter-chip" data-filter="WAITING">Chờ mở</button>
+                    <button type="button" class="adm-filter-chip" data-filter="LIVE">Đang mở</button>
+                    <button type="button" class="adm-filter-chip" data-filter="ENDED">Kết thúc</button>
+                    <button type="button" class="adm-filter-chip" data-filter="REJECTED">Bị từ chối</button>
+                  </div>
+                </div>
+
+                <!-- Search & Collapsible Advanced Filters -->
+                <div class="adm-auc-toolbar" id="adm-auctions-toolbar">
+                  <div class="adm-search-field adm-search-field--grow">
+                    <svg class="adm-search-field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      type="search"
+                      id="adm-auctions-search"
+                      class="adm-toolbar-input"
+                      placeholder="Tìm theo tên phiên, LOT, PIN hoặc người tạo..."
+                      autocomplete="off"
+                      aria-label="Tìm kiếm phiên đấu giá"
+                    />
+                    <button type="button" id="adm-auctions-search-clear" class="adm-search-field__clear" aria-label="Xóa từ khóa" hidden>&times;</button>
+                  </div>
+
+                  <div class="adm-auc-toolbar__actions">
+                    <button
+                      type="button"
+                      id="adm-auctions-adv-toggle"
+                      class="adm-toolbar-btn"
+                      aria-expanded="false"
+                      aria-controls="adm-auctions-adv-panel"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="21" x2="4" y2="14"></line>
+                        <line x1="4" y1="10" x2="4" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12" y2="3"></line>
+                        <line x1="20" y1="21" x2="20" y2="16"></line>
+                        <line x1="20" y1="12" x2="20" y2="3"></line>
+                        <line x1="1" y1="14" x2="7" y2="14"></line>
+                        <line x1="9" y1="8" x2="15" y2="8"></line>
+                        <line x1="17" y1="16" x2="23" y2="16"></line>
+                      </svg>
+                      <span>Bộ lọc nâng cao</span>
+                      <span id="adm-auctions-adv-badge" class="adm-toolbar-badge" hidden>0</span>
+                    </button>
+
+                    <button type="button" id="adm-auctions-reset" class="adm-toolbar-btn adm-toolbar-btn--ghost" hidden>
+                      Đặt lại
+                    </button>
+                  </div>
+
+                  <div class="adm-auc-adv-panel" id="adm-auctions-adv-panel" hidden>
+                    <label class="adm-adv-field">
+                      <span class="adm-adv-field__label">Danh mục</span>
+                      <select id="adm-auctions-cat" class="adm-toolbar-select" aria-label="Lọc theo danh mục">
+                        <option value="">Tất cả danh mục</option>
+                      </select>
+                    </label>
+                    <label class="adm-adv-field">
+                      <span class="adm-adv-field__label">Ngày tạo</span>
+                      <select id="adm-auctions-date" class="adm-toolbar-select" aria-label="Lọc theo ngày tạo">
+                        <option value="ALL">Mọi thời điểm</option>
+                        <option value="TODAY">Hôm nay</option>
+                        <option value="7D">7 ngày gần nhất</option>
+                        <option value="30D">30 ngày gần nhất</option>
+                      </select>
+                    </label>
+                    <label class="adm-adv-field">
+                      <span class="adm-adv-field__label">Sắp xếp</span>
+                      <select id="adm-auctions-sort" class="adm-toolbar-select" aria-label="Sắp xếp danh sách phiên">
+                        <option value="NEWEST">Mới nhất</option>
+                        <option value="PRICE_DESC">Giá khởi điểm cao nhất</option>
+                        <option value="PRICE_ASC">Giá khởi điểm thấp nhất</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
               </div>
               <div class="table-scroll-wrap">
-                <table class="admin-data-table">
+                <table class="admin-data-table admin-auctions-table">
                   <thead>
                     <tr>
-                      <th>Vật Phẩm / Mã PIN</th>
-                      <th>Người Tạo</th>
-                      <th class="admin-col-right">Giá Khởi Điểm</th>
-                      <th class="admin-col-center">Trạng Thái</th>
-                      <th class="admin-col-right">Hành Động Admin</th>
+                      <th>Phiên / Mã PIN</th>
+                      <th>Người tạo</th>
+                      <th class="admin-col-right">Giá khởi điểm</th>
+                      <th class="admin-col-center">Trạng thái</th>
+                      <th class="admin-col-right">Hành động</th>
                     </tr>
                   </thead>
                   <tbody id="adm-auctions-tbody">
@@ -171,18 +287,40 @@
           <!-- PANEL 3: QUẢN LÝ TÀI KHOẢN -->
           <div class="admin-panel" id="adm-users">
             <div class="admin-card">
-              <div class="admin-card-header">
-                <h3 class="admin-card__title">Danh Sách Nhà Sưu Tầm &amp; Thẻ Đấu Giá</h3>
+              <div class="admin-card-header adm-users-header">
+                <h3 class="admin-card__title">Danh sách tài khoản &amp; thẻ đấu giá</h3>
+                <div class="adm-users-controls">
+                  <div class="adm-search-field adm-search-field--compact">
+                    <svg class="adm-search-field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      type="search"
+                      id="adm-users-search"
+                      class="adm-toolbar-input"
+                      placeholder="Tìm tên, email hoặc #PD-..."
+                      autocomplete="off"
+                      aria-label="Tìm kiếm tài khoản"
+                    />
+                    <button type="button" id="adm-users-search-clear" class="adm-search-field__clear" aria-label="Xóa từ khóa tìm tài khoản" hidden>&times;</button>
+                  </div>
+                  <div class="adm-filter-bar" id="adm-users-filters" role="group" aria-label="Lọc trạng thái tài khoản">
+                    <button type="button" class="adm-filter-chip active" data-filter="ALL">Tất cả</button>
+                    <button type="button" class="adm-filter-chip" data-filter="ACTIVE">Hoạt động</button>
+                    <button type="button" class="adm-filter-chip" data-filter="LOCKED">Đã khóa</button>
+                  </div>
+                </div>
               </div>
               <div class="table-scroll-wrap">
-                <table class="admin-data-table">
+                <table class="admin-data-table admin-users-table">
                   <thead>
                     <tr>
-                      <th>Nhà Sưu Tầm</th>
-                      <th>Mã Thẻ</th>
-                      <th class="admin-col-right">Số Dư Ví</th>
-                      <th class="admin-col-center">Tình Trạng</th>
-                      <th class="admin-col-right">Thao Tác</th>
+                      <th>Thành viên</th>
+                      <th>Mã thẻ</th>
+                      <th class="admin-col-right">Số dư ví</th>
+                      <th class="admin-col-center">Tình trạng</th>
+                      <th class="admin-col-right">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="adm-users-tbody">
@@ -196,25 +334,29 @@
           <!-- PANEL 4: QUẢN LÝ DANH MỤC -->
           <div class="admin-panel" id="adm-categories">
             <div class="admin-card admin-card--padded admin-card--spaced">
-              <h3 class="admin-card__title admin-card__title--spaced">Thêm Danh Mục Mới</h3>
-              <form id="form-add-category" class="admin-category-form" onsubmit="window.saveNewCategory(event)">
+              <h3 class="admin-card__title admin-card__title--spaced">Thêm danh mục mới</h3>
+              <form id="form-add-category" class="admin-category-form" onsubmit="window.saveNewCategory(event)" novalidate>
                 <div>
-                  <label class="admin-form-label" for="cat-name-input">Tên Danh Mục</label>
-                  <input type="text" id="cat-name-input" class="form-control admin-form-input" placeholder="Ví dụ: Rượu Vang Quý Hiếm" required />
+                  <label class="admin-form-label" for="cat-name-input">Tên danh mục</label>
+                  <input type="text" id="cat-name-input" class="form-control admin-form-input" placeholder="Vd: Rượu vang quý hiếm" aria-required="true" />
+                  <div class="auth-field-error" id="error-cat-name-input" role="alert"></div>
                 </div>
                 <div>
-                  <label class="admin-form-label" for="cat-slug-input">Mã Slug (URL)</label>
-                  <input type="text" id="cat-slug-input" class="form-control font-mono admin-form-input" placeholder="rare-wine" required />
+                  <label class="admin-form-label" for="cat-slug-input">Mã đường dẫn (slug)</label>
+                  <input type="text" id="cat-slug-input" class="form-control font-mono admin-form-input" placeholder="ruou-vang-quy-hiem" aria-required="true" />
+                  <div class="auth-field-error" id="error-cat-slug-input" role="alert"></div>
                 </div>
                 <div>
                   <label class="admin-form-label" for="cat-desc-input">Mô tả ngắn</label>
                   <input type="text" id="cat-desc-input" class="form-control admin-form-input" placeholder="Tuyển tập Bordeaux Grand Cru, Burgundy..." />
+                  <div class="auth-field-error" id="error-cat-desc-input" role="alert"></div>
                 </div>
-                <div>
-                  <button type="submit" class="btn btn-primary admin-form-submit">
-                    + Thêm Danh Mục
-                  </button>
-                </div>
+                <button type="submit" class="btn btn-primary admin-form-submit">
+                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.4" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                  <span>Thêm danh mục</span>
+                </button>
               </form>
             </div>
 
@@ -223,10 +365,10 @@
                 <table class="admin-data-table">
                   <thead>
                     <tr>
-                      <th>Danh Mục</th>
-                      <th>Mã Slug</th>
-                      <th>Mô Tả</th>
-                      <th class="admin-col-right">Hành Động</th>
+                      <th>Danh mục</th>
+                      <th>Mã slug</th>
+                      <th>Mô tả</th>
+                      <th class="admin-col-right">Hành động</th>
                     </tr>
                   </thead>
                   <tbody id="adm-cats-tbody">
@@ -239,29 +381,90 @@
 
           <!-- PANEL 5: KIỂM TRA VI PHẠM -->
           <div class="admin-panel" id="adm-products">
-            <div class="admin-card admin-card--padded">
-              <h3 class="admin-card__title admin-card__title--spaced">Kiểm Tra Vi Phạm &amp; Tuân Thủ Geneva Seal</h3>
-              <div id="adm-compliance-list" class="admin-compliance-list">
-                <!-- Rendered via JS -->
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h3 class="admin-card__title">Kiểm tra vi phạm &amp; tuân thủ thẩm định</h3>
+                <div class="adm-filter-bar" id="adm-compliance-filters" role="group" aria-label="Lọc vi phạm">
+                  <button type="button" class="adm-filter-chip active" data-filter="UNRESOLVED">Chưa xử lý</button>
+                  <button type="button" class="adm-filter-chip" data-filter="ALL">Tất cả</button>
+                </div>
+              </div>
+              <div class="admin-card--padded">
+                <div id="adm-compliance-list" class="admin-compliance-list">
+                  <!-- Rendered via JS -->
+                </div>
               </div>
             </div>
           </div>
 
           <!-- PANEL 6: QUẢN LÝ GIAO DỊCH -->
           <div class="admin-panel" id="adm-transactions">
-            <div class="admin-card">
-              <div class="admin-card-header">
-                <h3 class="admin-card__title">Sổ Cái Giao Dịch Toàn Sàn (Ledger)</h3>
+            <div class="admin-card adm-tx-card">
+              <div class="adm-tx-header">
+                <div class="adm-tx-head-row1">
+                  <h3 class="admin-card__title">Sổ cái giao dịch toàn sàn</h3>
+                  <button type="button" id="adm-tx-export-csv" class="adm-toolbar-btn adm-tx-csv-btn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Xuất CSV</span>
+                  </button>
+                </div>
+
+                <div class="adm-tx-head-row2">
+                  <div class="adm-filter-bar" id="adm-tx-filters" role="group" aria-label="Lọc nghiệp vụ giao dịch">
+                    <button type="button" class="adm-filter-chip active" data-filter="ALL">Tất cả</button>
+                    <button type="button" class="adm-filter-chip" data-filter="SETTLEMENT">Tất toán</button>
+                    <button type="button" class="adm-filter-chip" data-filter="PAYOUT">Giải ngân</button>
+                    <button type="button" class="adm-filter-chip" data-filter="ESCROW">Ký quỹ / Hoàn cọc</button>
+                    <button type="button" class="adm-filter-chip" data-filter="ISSUES">Bị treo / Lỗi</button>
+                  </div>
+
+                  <div class="adm-search-field adm-search-field--compact adm-tx-search-field">
+                    <svg class="adm-search-field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      type="search"
+                      id="adm-tx-search"
+                      class="adm-toolbar-input"
+                      placeholder="Tìm mã GD, User, #PIN..."
+                      autocomplete="off"
+                      aria-label="Tìm kiếm giao dịch toàn sàn"
+                    />
+                    <button type="button" id="adm-tx-search-clear" class="adm-search-field__clear" aria-label="Xóa từ khóa tìm giao dịch" hidden>&times;</button>
+                  </div>
+                </div>
+
+                <div class="adm-tx-head-row3">
+                  <div class="adm-tx-summary-metrics">
+                    <div class="adm-tx-summary-item">
+                      <span class="adm-tx-summary-item__label">Đang giữ Escrow</span>
+                      <strong class="adm-tx-summary-item__val adm-tx-summary-item__val--escrow" id="adm-tx-metric-escrow">0 ₫</strong>
+                    </div>
+                    <span class="adm-tx-summary-divider" aria-hidden="true"></span>
+                    <div class="adm-tx-summary-item">
+                      <span class="adm-tx-summary-item__label">Đã giải ngân</span>
+                      <strong class="adm-tx-summary-item__val adm-tx-summary-item__val--payout" id="adm-tx-metric-payout">0 ₫</strong>
+                    </div>
+                  </div>
+                  <span class="adm-tx-summary-count" id="adm-tx-total-count">0 giao dịch</span>
+                </div>
               </div>
+
               <div class="table-scroll-wrap">
-                <table class="admin-data-table">
+                <table class="admin-data-table admin-tx-table">
                   <thead>
                     <tr>
-                      <th>Mã GD</th>
-                      <th>Loại Nghiệp Vụ</th>
-                      <th class="admin-col-right">Số Tiền</th>
-                      <th>Thời Gian</th>
-                      <th>Mô Tả Nghiệp Vụ</th>
+                      <th>Mã GD &amp; Thời gian</th>
+                      <th>Tài khoản</th>
+                      <th>Loại nghiệp vụ</th>
+                      <th>Phiên liên quan</th>
+                      <th class="admin-col-right">Số tiền</th>
+                      <th>Trạng thái</th>
                     </tr>
                   </thead>
                   <tbody id="adm-tx-tbody">
@@ -274,25 +477,115 @@
 
           <!-- PANEL 7: NHẬT KÝ HỆ THỐNG -->
           <div class="admin-panel" id="adm-audit-logs">
-            <div class="admin-card">
-              <div class="admin-card-header">
-                <h3 class="admin-card__title">Nhật Ký Kiểm Toán Thời Gian Thực (Audit Trail)</h3>
-                <span class="badge badge--live admin-live-badge">REALTIME ACTIVE</span>
+            <div class="admin-card adm-audit-shell">
+              <div class="adm-audit-header">
+                <div class="adm-audit-header__copy">
+                  <h2 class="adm-audit-header__title">Nhật ký hệ thống</h2>
+                  <p class="adm-audit-header__desc">Theo dõi các quyết định quản trị, vòng đời phiên đấu giá và sự kiện bảo mật trên AuctionEngine.</p>
+                </div>
+                <div class="adm-segmented-control" id="adm-audit-filters" role="tablist" aria-label="Phạm vi nhật ký">
+                  <button type="button" class="adm-segmented-btn active" role="tab" aria-selected="true" data-filter="ALL">Tất cả</button>
+                  <button type="button" class="adm-segmented-btn" role="tab" aria-selected="false" data-filter="ADMIN">Quản trị</button>
+                  <button type="button" class="adm-segmented-btn" role="tab" aria-selected="false" data-filter="USER">Người dùng</button>
+                </div>
               </div>
-              <div class="table-scroll-wrap">
-                <table class="admin-data-table">
+
+              <div class="adm-audit-toolbar" id="adm-audit-toolbar">
+                <div class="adm-audit-search">
+                  <svg class="adm-audit-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input
+                    type="search"
+                    id="adm-audit-search"
+                    class="adm-audit-control adm-audit-search__input"
+                    placeholder="Tìm theo người thực hiện, hành động hoặc đối tượng..."
+                    autocomplete="off"
+                    aria-label="Tìm kiếm nhật ký hệ thống"
+                  />
+                  <button type="button" id="adm-audit-search-clear" class="adm-audit-search__clear" aria-label="Xóa từ khóa tìm kiếm" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+
+                <div class="adm-audit-filters-row">
+                  <select id="adm-audit-type" class="adm-audit-control adm-audit-select" aria-label="Lọc theo loại hoạt động">
+                    <option value="ALL">Tất cả loại hoạt động</option>
+                    <option value="LIFECYCLE">Vòng đời phiên</option>
+                    <option value="GOVERNANCE">Kiểm duyệt &amp; Quản trị</option>
+                    <option value="SECURITY">Tài khoản &amp; Bảo mật</option>
+                  </select>
+
+                  <select id="adm-audit-actor" class="adm-audit-control adm-audit-select" aria-label="Lọc theo người thực hiện">
+                    <option value="ALL">Tất cả người thực hiện</option>
+                  </select>
+
+                  <select id="adm-audit-range" class="adm-audit-control adm-audit-select" aria-label="Lọc theo khoảng thời gian">
+                    <option value="ALL">Mọi thời điểm</option>
+                    <option value="TODAY">Hôm nay</option>
+                    <option value="7D">7 ngày gần nhất</option>
+                    <option value="30D">30 ngày gần nhất</option>
+                    <option value="CUSTOM">Tùy chỉnh</option>
+                  </select>
+
+                  <button type="button" id="adm-audit-reset" class="adm-audit-reset-btn" hidden>
+                    Xóa bộ lọc
+                  </button>
+                </div>
+
+                <div class="adm-audit-custom-dates" id="adm-audit-custom-dates" hidden>
+                  <label class="adm-audit-date-field">
+                    <span>Từ ngày</span>
+                    <input type="date" id="adm-audit-date-from" class="adm-audit-control adm-audit-date-input" />
+                  </label>
+                  <span class="adm-audit-date-sep" aria-hidden="true">–</span>
+                  <label class="adm-audit-date-field">
+                    <span>Đến ngày</span>
+                    <input type="date" id="adm-audit-date-to" class="adm-audit-control adm-audit-date-input" />
+                  </label>
+                </div>
+
+                <div class="adm-audit-active-chips" id="adm-audit-active-chips" hidden></div>
+              </div>
+
+              <div class="adm-audit-table-wrap" id="adm-audit-table-wrap">
+                <table class="admin-data-table admin-audit-table">
                   <thead>
                     <tr>
-                      <th>Thời Gian</th>
-                      <th>Hành Động</th>
-                      <th>Chi Tiết Sự Kiện</th>
-                      <th>Chủ Thể (Actor)</th>
+                      <th class="adm-audit-col-time">Thời gian</th>
+                      <th class="adm-audit-col-action">Hành động</th>
+                      <th class="adm-audit-col-object">Đối tượng</th>
+                      <th class="adm-audit-col-actor">Người thực hiện</th>
                     </tr>
                   </thead>
                   <tbody id="adm-audit-tbody">
                     <!-- Rendered via JS -->
                   </tbody>
                 </table>
+              </div>
+
+              <div class="adm-audit-mobile-list" id="adm-audit-mobile-list" aria-live="polite"></div>
+
+              <div class="adm-audit-state" id="adm-audit-state" hidden></div>
+
+              <div class="adm-audit-pagination" id="adm-audit-pagination" hidden>
+                <div class="adm-audit-pagination__summary" id="adm-audit-count-info">Hiển thị 0 bản ghi</div>
+                <div class="adm-audit-pagination__controls">
+                  <label class="adm-audit-pagesize">
+                    <span>Hiển thị</span>
+                    <select id="adm-audit-page-size" class="adm-audit-control adm-audit-pagesize__select" aria-label="Số dòng mỗi trang">
+                      <option value="10" selected>10</option>
+                      <option value="20">20</option>
+                      <option value="50">50</option>
+                    </select>
+                  </label>
+                  <div class="adm-audit-page-nav">
+                    <button type="button" id="adm-audit-prev" class="adm-audit-page-btn" disabled>Trước</button>
+                    <span class="adm-audit-page-indicator" id="adm-audit-page-info">Trang 1 / 1</span>
+                    <button type="button" id="adm-audit-next" class="adm-audit-page-btn" disabled>Sau</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -303,6 +596,39 @@
 
     </div>
   </main>
+
+  <!-- Floating Overflow Action Menu for Admin Auctions Table -->
+  <div id="adm-row-action-menu" class="adm-action-popover" role="menu" hidden></div>
+
+  <!-- Admin Account Lock / Unlock Confirmation Modal (Connected to Audit Log) -->
+  <div class="modal" id="modal-admin-user-lock" aria-hidden="true" role="dialog" aria-labelledby="adm-user-lock-title">
+    <div class="modal__backdrop" data-close-user-lock></div>
+    <div class="modal__container adm-lock-modal__container">
+      <div class="modal__header">
+        <h3 class="modal__title" id="adm-user-lock-title">Khóa tài khoản thành viên</h3>
+        <button type="button" class="modal__close" data-close-user-lock aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal__body adm-lock-modal__body">
+        <input type="hidden" id="adm-user-lock-uid" value="" />
+        <input type="hidden" id="adm-user-lock-mode" value="lock" />
+        <div class="adm-lock-modal__target" id="adm-user-lock-target"></div>
+        <div class="adm-lock-modal__presets-label" id="adm-user-lock-presets-label">Chọn nhanh lý do:</div>
+        <div class="adm-lock-modal__presets" id="adm-user-lock-presets"></div>
+        <label class="admin-form-label" for="adm-user-lock-reason" id="adm-user-lock-reason-label">Lý do ghi nhận vào nhật ký kiểm toán</label>
+        <textarea
+          id="adm-user-lock-reason"
+          class="form-control adm-lock-modal__textarea"
+          rows="3"
+          placeholder="Nhập lý do chi tiết (sẽ lưu trực tiếp vào Nhật ký hệ thống)..."
+        ></textarea>
+        <div class="auth-field-error" id="error-adm-user-lock-reason" role="alert"></div>
+      </div>
+      <div class="modal__footer adm-lock-modal__footer">
+        <button type="button" class="btn btn-outline" data-close-user-lock>Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" id="adm-user-lock-submit">Xác nhận khóa</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Site Footer Root -->
   <div id="site-footer-root"></div>

@@ -1,11 +1,14 @@
 :root {
   --collection-dark: #0e0e10;
   --collection-paper: #fff9f0;
-  --collection-muted: #e2dcd2;
-  --collection-gold: var(--action-fill);
-  --collection-font: "Segoe UI", Arial, sans-serif;
+  --collection-muted: #d9d3c9;
+  --collection-gold: var(--action-fill, #F5A623);
+  --collection-font: var(--font-body, "Segoe UI", Arial, sans-serif);
 }
 
+/* ==========================================================================
+   HERO COVER — DIRECTION A + C (Full-Bleed Photography + Ambient Blur-Fill)
+   ========================================================================== */
 .collection-cover {
   isolation: isolate;
   position: relative;
@@ -14,20 +17,51 @@
   overflow: hidden;
   margin: 0;
   width: 100%;
-  min-height: clamp(350px, 31vw, 445px);
+  min-height: clamp(410px, 37vw, 520px);
   background: var(--collection-dark);
   color: var(--collection-paper);
   border-radius: 0;
   font-family: var(--collection-font);
 }
 
+/* Layer 0: Full-bleed Ambient Blur-Fill (eliminates dark side bars & unifies color mood) */
+.collection-ambient {
+  position: absolute;
+  inset: -44px;
+  z-index: -3;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-image: var(--scene-image);
+  filter: blur(42px) saturate(1.18) brightness(0.42);
+  transform: scale(1.08);
+  transition: opacity 0.6s ease;
+}
+
+/* Layer 1: Full-Bleed Subject Stage (zero rectangular letterbox edges) */
 .collection-images {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 58%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 58%);
   z-index: -2;
   overflow: hidden;
+  pointer-events: none;
+}
+
+.collection-cover:not(.collection-login) .collection-images {
+  left: 24%;
+  width: 76%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 34%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 34%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.collection-images picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .collection-images img {
@@ -35,41 +69,41 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: var(--focal, 50% 48%);
   opacity: 0;
-  transition: opacity 1s ease-in-out;
+  z-index: 0;
+  transform: scale(calc(var(--base-scale, 1) * 1.035));
+  transition: none;
+  will-change: opacity, transform;
 }
 
-.collection-cover:not(.collection-login) .collection-images img {
-  left: 37%;
-  width: 63%;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 94%, transparent 100%);
+/* Outgoing slide stays solid underneath while incoming slide cleanly dissolves over it (zero ghosting!) */
+.collection-images img.is-leaving {
+  opacity: 1;
+  z-index: 1;
+  transform: scale(var(--base-scale, 1));
+  transition: none;
 }
 
-.collection-images::before {
-  content: "";
-  position: absolute;
-  inset: -28px;
-  background: center / cover var(--scene-image);
-  filter: blur(24px) brightness(.45);
-}
-
-.collection-cover:not(.collection-login) .collection-images::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 37%;
-  width: 18%;
-  pointer-events: none;
-  background: linear-gradient(to right, #0e0e10 0%, transparent 100%);
+/* Incoming / Active slide fades cleanly over outgoing slide with subtle Ken Burns settle */
+.collection-images img.current {
+  opacity: 1;
   z-index: 2;
+  transform: scale(var(--base-scale, 1));
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 7.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.collection-images img.current { opacity: 1; }
+.collection-images img.is-entering {
+  opacity: 0;
+  z-index: 2;
+  transform: scale(calc(var(--base-scale, 1) * 1.045));
+  transition: none;
+}
 
+/* Layer 2: Seamless Editorial Scrim (Left readable copy zone + bottom merge into page) */
 .collection-cover::before {
   content: "";
   position: absolute;
@@ -77,50 +111,76 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #0e0e10 14%, rgba(14, 14, 16, 0.96) 33%, rgba(14, 14, 16, 0.72) 45%, transparent 66%),
-    linear-gradient(0deg, var(--bg-page, #101112), transparent 24%);
+    linear-gradient(
+      90deg,
+      #0e0e10 0%,
+      rgba(14, 14, 16, 0.96) 25%,
+      rgba(14, 14, 16, 0.78) 40%,
+      rgba(14, 14, 16, 0.28) 58%,
+      rgba(14, 14, 16, 0.08) 78%,
+      rgba(14, 14, 16, 0.32) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(14, 14, 16, 0.22) 0%,
+      transparent 18%,
+      transparent 72%,
+      var(--bg-page, #0e0e10) 100%
+    );
 }
 
+/* Copy Column */
 .collection-copy {
-  padding: clamp(25px, 4vw, 60px) clamp(22px, 5.7vw, 90px);
-  padding-bottom: 8px;
+  position: relative;
+  z-index: 2;
+  padding: clamp(32px, 4.5vw, 68px) clamp(22px, 5.7vw, 90px) 10px;
   align-self: center;
+  max-width: 680px;
 }
 
 .collection-copy h1 {
-  font: 650 clamp(2.7rem, 4vw, 4rem)/1.13 var(--collection-font);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.85rem, 4.35vw, 4.35rem);
+  line-height: 1.1;
   color: var(--collection-paper);
-  letter-spacing: -.035em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
   margin: 0;
-  max-width: 16ch;
+  max-width: 14ch;
+}
+
+.collection-copy h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--collection-gold);
 }
 
 .collection-copy p {
   color: var(--collection-muted);
-  max-width: 37ch;
-  font-size: clamp(.94rem, 1.2vw, 1.07rem);
-  line-height: 1.6;
-  margin: 18px 0 24px;
+  max-width: 40ch;
+  font-size: clamp(0.95rem, 1.18vw, 1.06rem);
+  line-height: 1.62;
+  margin: 16px 0 26px;
 }
 
 .collection-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 15px;
+  gap: 10px 14px;
   align-items: center;
 }
 
 .collection-actions > * {
-  font: 600 .92rem/1.3 var(--collection-font);
+  font: 600 0.92rem/1.3 var(--collection-font);
   display: inline-flex;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
   justify-content: center;
   min-height: 46px;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
   text-decoration: none;
   transition:
@@ -131,10 +191,13 @@
     box-shadow 0.22s ease;
 }
 
-.collection-actions svg { width: 15px; height: 15px; }
+.collection-actions svg {
+  width: 15px;
+  height: 15px;
+}
 
 .collection-primary {
-  color: #211a11;
+  color: #1c150c;
   background: var(--collection-gold);
 }
 
@@ -147,7 +210,7 @@
 .collection-primary:hover {
   background: #ffda96;
   color: #161210;
-  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.24);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.26);
 }
 
 .collection-primary:hover .collection-arrow--down {
@@ -160,45 +223,85 @@
 
 .collection-actions .collection-secondary {
   color: var(--collection-paper);
-  background: rgba(16, 17, 16, 0.72);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(16, 17, 19, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .collection-actions .collection-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.72);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.collection-actions .collection-secondary .collection-arrow {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collection-actions .collection-secondary:hover .collection-arrow--right {
+  transform: translateX(4px);
 }
 
 .collection-actions > *:active {
   transform: scale(0.98);
 }
 
+/* Mobile-only subtle PIN shortcut (hidden on desktop because Utility Bar has Quick PIN) */
+.collection-mobile-pin {
+  display: none;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 249, 240, 0.72);
+  font: 500 0.82rem/1.4 var(--collection-font);
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.collection-mobile-pin strong {
+  color: var(--collection-gold);
+  font-weight: 600;
+}
+
+.collection-mobile-pin:hover {
+  color: var(--collection-paper);
+}
+
+/* Slide Selector Controls */
 .collection-controls {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   min-height: 44px;
-  margin: 16px clamp(22px, 5.7vw, 90px) 10px;
+  margin: 18px clamp(22px, 5.7vw, 90px) 16px;
 }
 
 .collection-controls button {
   position: relative;
-  padding: 8px 11px;
-  min-height: 44px;
+  padding: 8px 12px;
+  min-height: 42px;
   border: 0;
   cursor: pointer;
   background: transparent;
-  color: #d4d2cd;
-  font: 600 .78rem/1.3 var(--collection-font);
-  border-radius: 4px;
+  color: rgba(235, 231, 224, 0.68);
+  font: 600 0.8rem/1.3 var(--collection-font);
+  border-radius: 5px;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .collection-controls .collection-play {
   margin-left: 12px;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 8px 11px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 8px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -207,12 +310,12 @@
 .collection-controls .collection-play::before {
   content: "";
   position: absolute;
-  left: -8px;
+  left: -7px;
   top: 50%;
   transform: translateY(-50%);
   width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, 0.2);
+  height: 15px;
+  background: rgba(255, 255, 255, 0.22);
   pointer-events: none;
 }
 
@@ -223,14 +326,17 @@
   display: block;
 }
 
-.collection-controls [aria-pressed=true] { color: var(--collection-paper); }
+.collection-controls [aria-pressed="true"] {
+  color: var(--collection-paper);
+}
 
-.collection-controls [aria-pressed=true]::after {
+.collection-controls [aria-pressed="true"]::after {
   content: "";
   position: absolute;
   height: 2px;
+  border-radius: 2px;
   background: var(--collection-gold);
-  inset: auto 11px 5px;
+  inset: auto 12px 5px;
 }
 
 .collection-controls button:hover {
@@ -238,11 +344,17 @@
   color: var(--collection-paper);
 }
 
-.collection-cover :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.collection-cover :focus-visible {
+  outline: 2px solid var(--collection-gold);
+  outline-offset: 3px;
+}
 
+/* ==========================================================================
+   LOGIN PAGE VARIANT (.collection-login)
+   ========================================================================== */
 .auth-page__body:has(.collection-login) {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   max-width: 1250px;
   align-items: center;
   gap: clamp(18px, 4vw, 65px);
@@ -250,50 +362,129 @@
   width: 100%;
 }
 
-.collection-login { width: 100%; min-height: clamp(460px, 46vw, 640px); margin: 0; }
-.collection-login .collection-images { inset: 0; -webkit-mask-image: none; mask-image: none; }
-.collection-login::before { background: linear-gradient(0deg, #141413ba, transparent 34%); }
-.collection-login .collection-controls { margin: 18px; }
-.auth-page .auth-card { box-shadow: none; }
+.collection-login {
+  width: 100%;
+  min-height: clamp(460px, 46vw, 640px);
+  margin: 0;
+  border-radius: 12px;
+}
+
+.collection-login .collection-images {
+  inset: 0;
+  width: 100%;
+  left: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.collection-login::before {
+  background: linear-gradient(0deg, rgba(14, 14, 16, 0.82) 0%, rgba(14, 14, 16, 0.25) 28%, transparent 50%);
+}
+
+.collection-login .collection-controls {
+  margin: 18px;
+}
+
+.auth-page .auth-card {
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE — TABLET & MOBILE
+   ========================================================================== */
+@media (max-width: 992px) {
+  .collection-mobile-pin {
+    display: inline-flex;
+  }
+}
 
 @media (max-width: 760px) {
-  .collection-cover { min-height: 360px; }
-  .collection-images { inset: 0; -webkit-mask-image: none; mask-image: none; }
-  .collection-cover::before {
-    background: linear-gradient(0deg, #0e0e10 18%, rgba(14, 14, 16, .94) 43%, rgba(14, 14, 16, .56) 62%, transparent 88%);
+  .collection-cover:not(.collection-login) {
+    min-height: 440px;
   }
-  .collection-cover:not(.collection-login) .collection-images { bottom: auto; height: 175px; }
-  .collection-cover:not(.collection-login) .collection-images::after { display: none; }
-  .collection-cover:not(.collection-login) .collection-images img {
+
+  .collection-cover:not(.collection-login) .collection-images {
     left: 0;
     width: 100%;
-    -webkit-mask-image: none;
-    mask-image: none;
+    top: 0;
+    bottom: auto;
+    height: 245px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
   }
+
+  .collection-cover:not(.collection-login) .collection-ambient {
+    filter: blur(36px) saturate(1.1) brightness(0.38);
+  }
+
   .collection-cover:not(.collection-login)::before {
-    background: linear-gradient(180deg, transparent 155px, var(--collection-dark) 180px);
+    background: linear-gradient(
+      180deg,
+      rgba(14, 14, 16, 0.16) 0%,
+      transparent 16%,
+      rgba(14, 14, 16, 0.72) 48%,
+      #0e0e10 62%,
+      var(--bg-page, #0e0e10) 100%
+    );
   }
-  .collection-copy { padding: 188px 22px 0; }
-  .collection-copy h1 { font-size: clamp(2.45rem, 8vw, 3.5rem); max-width: 14ch; }
-  .collection-copy p { margin: 10px 0 16px; }
-  .collection-controls { margin: 20px 22px; }
-  .auth-page__body:has(.collection-login) { grid-template-columns: minmax(0, 520px); gap: 16px; }
-  .collection-login { min-height: 146px; }
-  .collection-login .collection-controls { margin: 8px; }
-  .collection-login::before { background: linear-gradient(0deg, #111a, transparent 65%); }
-  .collection-images::before {
-    background: radial-gradient(ellipse, #44403b, var(--collection-dark) 78%);
-    filter: none;
+
+  .collection-copy {
+    padding: 208px 20px 0;
+  }
+
+  .collection-copy h1 {
+    font-size: clamp(2.4rem, 8.6vw, 3.25rem);
+    max-width: 14ch;
+  }
+
+  .collection-copy p {
+    margin: 12px 0 18px;
+    font-size: 0.94rem;
+  }
+
+  .collection-controls {
+    margin: 18px 20px 16px;
+  }
+
+  .collection-controls button {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+  }
+
+  .auth-page__body:has(.collection-login) {
+    grid-template-columns: minmax(0, 520px);
+    gap: 16px;
+  }
+
+  .collection-login {
+    min-height: 180px;
+  }
+
+  .collection-login .collection-controls {
+    margin: 8px;
+  }
+
+  .collection-login::before {
+    background: linear-gradient(0deg, rgba(14, 14, 16, 0.78), transparent 65%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .collection-ambient,
   .collection-images img,
+  .collection-images img.current,
+  .collection-images img.is-entering,
   .collection-actions > *,
-  .collection-primary .collection-arrow { transition: none; }
+  .collection-primary .collection-arrow,
+  .collection-secondary .collection-arrow {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
-/* Warm Gallery Ivory adaptation for Light Mode */
+/* ==========================================================================
+   WARM GALLERY IVORY — LIGHT MODE ADAPTATION
+   ========================================================================== */
 [data-theme="light"] .collection-cover:not(.collection-login) {
   --collection-dark: #EFE8DB;
   --collection-paper: #181613;
@@ -304,30 +495,52 @@
   border-bottom: 1px solid rgba(24, 22, 19, 0.08);
 }
 
-[data-theme="light"] .collection-cover:not(.collection-login) .collection-images::before {
-  filter: blur(26px) brightness(1.06) saturate(0.75);
-  opacity: 0.25;
-}
-
-[data-theme="light"] .collection-cover:not(.collection-login) .collection-images::after {
-  background: linear-gradient(to right, #EFE8DB 0%, transparent 100%);
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-ambient {
+  filter: blur(44px) brightness(1.08) saturate(0.7);
+  opacity: 0.28;
 }
 
 [data-theme="light"] .collection-cover:not(.collection-login)::before {
   background:
-    linear-gradient(90deg, #EFE8DB 14%, rgba(239, 232, 219, 0.96) 33%, rgba(239, 232, 219, 0.72) 45%, transparent 66%),
-    linear-gradient(0deg, var(--bg-page, #FAF7F2), transparent 24%);
+    linear-gradient(
+      90deg,
+      #EFE8DB 0%,
+      rgba(239, 232, 219, 0.97) 25%,
+      rgba(239, 232, 219, 0.84) 40%,
+      rgba(239, 232, 219, 0.32) 58%,
+      rgba(239, 232, 219, 0.04) 78%,
+      rgba(239, 232, 219, 0.18) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(239, 232, 219, 0.14) 0%,
+      transparent 16%,
+      transparent 74%,
+      var(--bg-page, #FAF7F2) 100%
+    );
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-copy h1 em {
+  color: #9A4809;
 }
 
 [data-theme="light"] .collection-cover:not(.collection-login) .collection-actions .collection-secondary {
   color: #181613;
   background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(24, 22, 19, 0.24);
+  border-color: rgba(24, 22, 19, 0.22);
 }
 
 [data-theme="light"] .collection-cover:not(.collection-login) .collection-actions .collection-secondary:hover {
   background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(180, 83, 9, 0.55);
+  border-color: rgba(180, 83, 9, 0.52);
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-mobile-pin {
+  color: #5E564B;
+}
+
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-mobile-pin strong {
+  color: #B45309;
 }
 
 [data-theme="light"] .collection-cover:not(.collection-login) .collection-controls button {
@@ -338,7 +551,7 @@
   background: rgba(24, 22, 19, 0.2);
 }
 
-[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls [aria-pressed=true],
+[data-theme="light"] .collection-cover:not(.collection-login) .collection-controls [aria-pressed="true"],
 [data-theme="light"] .collection-cover:not(.collection-login) .collection-controls button:hover {
   color: #181613;
 }
@@ -348,16 +561,18 @@
 }
 
 [data-theme="light"] .collection-cover:not(.collection-login) :focus-visible {
-  outline-color: #181613;
+  outline-color: #B45309;
 }
 
 @media (max-width: 760px) {
   [data-theme="light"] .collection-cover:not(.collection-login)::before {
-    background: linear-gradient(180deg, transparent 155px, #EFE8DB 180px);
-  }
-  [data-theme="light"] .collection-cover:not(.collection-login) .collection-images::before {
-    background: radial-gradient(ellipse, #DFD6C5, #EFE8DB 78%);
-    filter: none;
-    opacity: 1;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 30%,
+      rgba(239, 232, 219, 0.72) 50%,
+      #EFE8DB 64%,
+      var(--bg-page, #FAF7F2) 100%
+    );
   }
 }

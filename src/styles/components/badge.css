@@ -52,6 +52,18 @@
   border-color: var(--border-hairline);
 }
 
+.badge--pending {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.badge--rejected {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #F87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
 .badge--gold,
 .badge--warning {
   background-color: var(--accent-warning-subtle);

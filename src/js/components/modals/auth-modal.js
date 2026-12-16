@@ -3,63 +3,68 @@
  */
 
 export function renderAuthModal() {
-  return `<div class="modal" id="modal-auth" aria-hidden="true" role="dialog">
+  return `<div class="modal" id="modal-auth" aria-hidden="true" role="dialog" aria-labelledby="auth-modal-main-title">
       <div class="modal__backdrop" onclick="window.closeModal('modal-auth')"></div>
-      <div class="modal__container" style="max-width: 480px;">
-        <div class="modal__header">
-          <div class="flex items-center gap-2">
-            <svg style="width: 18px; height: 18px; color: var(--text-primary);" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <h3 class="modal__title" id="auth-modal-main-title">Tài Khoản & Thẻ Đấu Giá</h3>
-          </div>
-          <button class="modal__close" onclick="window.closeModal('modal-auth')" aria-label="Đóng">&times;</button>
+      <div class="modal__container prof-modal__container">
+        <div class="modal__header prof-modal__header">
+          <h3 class="modal__title prof-modal__title" id="auth-modal-main-title">Thông tin tài khoản</h3>
+          <button type="button" class="modal__close" onclick="window.closeModal('modal-auth')" aria-label="Đóng">&times;</button>
         </div>
-        <div class="modal__body">
+        <div class="modal__body prof-modal__body">
           
-          <!-- KHỐI 1: HIỂN THỊ KHI ĐÃ ĐĂNG NHẬP (USER PROFILE CARD) -->
-          <div id="auth-view-profile" style="display: none;">
-            <div style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 20px; margin-bottom: var(--space-4);">
-              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-                <div id="auth-prof-avatar-circle" style="width: 52px; height: 52px; border-radius: 50%; background: var(--accent-navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; flex-shrink: 0;">
-                  A
+          <!-- KHỐI 1: HIỂN THỊ KHI ĐÃ ĐĂNG NHẬP (ACCOUNT OVERVIEW) -->
+          <div id="auth-view-profile" class="prof-modal" style="display: none;">
+            <!-- Identity Header -->
+            <div class="prof-modal__identity">
+              <div id="auth-prof-avatar-circle" class="prof-modal__avatar" aria-hidden="true">A</div>
+              <div class="prof-modal__identity-body">
+                <div id="auth-prof-name" class="prof-modal__name">---</div>
+                <div class="prof-modal__meta-row">
+                  <span id="auth-prof-role-badge" class="prof-modal__role-badge">THÀNH VIÊN</span>
+                  <span class="prof-modal__meta-dot" aria-hidden="true">&middot;</span>
+                  <span id="auth-prof-paddle" class="prof-modal__paddle font-mono">#PD----</span>
                 </div>
-                <div>
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <strong id="auth-prof-name" style="font-size: 1.1rem; color: var(--text-primary);">---</strong>
-                    <span id="auth-prof-role-badge" class="badge badge--live" style="font-size: 0.65rem;">THÀNH VIÊN</span>
-                  </div>
-                  <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
-                    Mã Thẻ: <span id="auth-prof-paddle" class="font-mono text-emerald" style="font-weight: 700; font-size: 0.9rem;">#PD----</span> &bull; <span id="auth-prof-email" class="text-muted">---</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Ví & Tiền cọc -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 12px 14px;">
-                <div>
-                  <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Ví khả dụng</div>
-                  <div id="auth-prof-wallet" class="font-mono text-emerald" style="font-size: 1.1rem; font-weight: 800; margin-top: 2px;">0 ₫</div>
-                </div>
-                <div>
-                  <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Tạm khóa cọc</div>
-                  <div id="auth-prof-escrow" class="font-mono" style="font-size: 1.1rem; font-weight: 700; color: var(--text-secondary); margin-top: 2px;">0 ₫</div>
-                </div>
+                <div id="auth-prof-email" class="prof-modal__email">---</div>
               </div>
             </div>
 
-            <!-- Profile Actions -->
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-              <button type="button" class="btn btn--primary btn--md" onclick="window.closeModal('modal-auth'); window.openWalletModal();" style="width: 100%; font-weight: 600;">
-                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Nạp Thêm Tiền Vào Ví</span>
+            <!-- Wallet Summary -->
+            <div class="prof-modal__wallet-card">
+              <div class="prof-modal__wallet-hero">
+                <div class="prof-modal__wallet-eyebrow">Số dư khả dụng</div>
+                <div id="auth-prof-wallet-primary" class="prof-modal__wallet-primary font-mono">0 ₫</div>
+              </div>
+              <div class="prof-modal__wallet-divider" aria-hidden="true"></div>
+              <dl class="prof-modal__wallet-rows">
+                <div class="prof-modal__wallet-row">
+                  <dt class="prof-modal__wallet-key">Ví khả dụng</dt>
+                  <dd id="auth-prof-wallet" class="prof-modal__wallet-val font-mono">0 ₫</dd>
+                </div>
+                <div class="prof-modal__wallet-row">
+                  <dt class="prof-modal__wallet-key">
+                    <span>Đang ký quỹ</span>
+                    <span class="prof-modal__escrow-tip" title="Số tiền tạm khóa 15% cho các phiên đấu giá bạn đang tham gia; tự động hoàn trả 100% nếu không trúng thầu." aria-label="Giải thích đang ký quỹ">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </span>
+                  </dt>
+                  <dd id="auth-prof-escrow" class="prof-modal__wallet-val prof-modal__wallet-val--muted font-mono">0 ₫</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Account Actions -->
+            <div class="prof-modal__actions">
+              <a href="dashboard.html?tab=wallet" class="btn btn-primary prof-modal__btn-primary" onclick="window.closeModal('modal-auth')">
+                <span>Quản lý ví &amp; ký quỹ</span>
+              </a>
+              <button type="button" class="btn btn-outline prof-modal__btn-secondary" onclick="window.closeModal('modal-auth'); window.openWalletModal();">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Nạp tiền vào ví</span>
               </button>
-              
-              <div style="display: flex; gap: 8px;">
-                <a href="dashboard.html" class="btn btn--secondary btn--sm" style="flex: 1; text-align: center; text-decoration: none;">
-                  <span>Ví & Hồ Sơ Ký Quỹ</span>
-                </a>
-                <button type="button" class="btn btn--outline btn--sm" onclick="window.logoutUser()" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2; font-weight: 600;">
-                  <svg viewBox="0 0 24 24" style="stroke: #DC2626;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                  <span>Đăng Xuất</span>
+              <div class="prof-modal__footer-util">
+                <button type="button" class="prof-modal__logout-link" onclick="window.logoutUser()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                  <span>Đăng xuất</span>
                 </button>
               </div>
             </div>
@@ -132,7 +137,7 @@ export function renderAuthModal() {
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="modal-reg-balance">Hạn mức ví khởi tạo (VNĐ)</label>
-                  <input type="number" id="modal-reg-balance" class="form-control" value="5000000000" step="500000000" />
+                  <input type="text" inputmode="numeric" id="modal-reg-balance" class="form-control font-mono" value="5000000000" placeholder="Ví dụ: 5000000000" />
                   <div class="auth-field-error" id="error-modal-reg-balance" role="alert"></div>
                   <div style="font-size: 0.72rem; color: var(--accent-bid); margin-top: 4px;">
                     Mặc định cấp 5.000.000.000 ₫ để tài khoản sẵn sàng đặt cọc ký quỹ và trả giá ngay.

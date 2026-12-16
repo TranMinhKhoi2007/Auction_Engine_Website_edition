@@ -2,6 +2,7 @@
  * AURELIA FINE AUCTIONS - DESIGN TOKENS (SWISS EDITORIAL SYSTEM)
  * Master Specification Standards (Sotheby's × Bring a Trailer)
  */
+@import './fonts.css';
 
 :root {
   /* ==========================================================================
@@ -24,7 +25,7 @@
   --action-hover: #D4992A;
   --action-border: #C98E26;
   --action-ink: #1A140B;
-  --font-control: 'Segoe UI', Arial, sans-serif;
+  --font-control: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --accent-navy: #181613;
   --accent-primary: #181613;
   --accent-emerald: #047857;  /* Xanh ngọc sâu cho Giá dẫn đầu & LIVE trên nền sáng */
@@ -70,11 +71,11 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Typography */
-  --font-serif: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Typography (Editorial Luxury Vietnamese Stack) */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-heading: var(--font-control);
   --font-body: var(--font-control);
-  --font-mono: 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --transition-fast: 0.15s ease;
   --transition-normal: 0.2s ease;

@@ -172,44 +172,160 @@ export function setupRoomModalHandlers() {
     window.openModal('modal-room-invite');
   };
 
-  window.openWatchlistModal = function() {
+  let watchlistPopoverOpen = false;
+  let watchlistGlobalListenersBound = false;
+
+  function escapeWlHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function positionWatchlistPopover() {
+    const popover = document.getElementById('modal-watchlist');
+    if (!popover || !watchlistPopoverOpen) return;
+    const heartBtn = document.getElementById('wishlist-btn');
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 1280;
+    const margin = 12;
+    const popWidth = Math.min(390, viewportW - margin * 2);
+
+    if (heartBtn) {
+      const rect = heartBtn.getBoundingClientRect();
+      const idealLeft = rect.right - popWidth;
+      const clampedLeft = Math.max(margin, Math.min(idealLeft, viewportW - popWidth - margin));
+      const top = Math.max(8, rect.bottom + 8);
+      popover.style.width = popWidth + 'px';
+      popover.style.top = top + 'px';
+      popover.style.left = clampedLeft + 'px';
+      popover.style.right = 'auto';
+    } else {
+      popover.style.width = popWidth + 'px';
+      popover.style.top = '72px';
+      popover.style.left = Math.max(margin, viewportW - popWidth - margin) + 'px';
+      popover.style.right = 'auto';
+    }
+  }
+
+  function syncWatchlistHeaderBtn() {
+    const heartBtn = document.getElementById('wishlist-btn');
+    if (heartBtn) {
+      heartBtn.setAttribute('aria-expanded', watchlistPopoverOpen ? 'true' : 'false');
+      heartBtn.classList.toggle('is-popover-open', watchlistPopoverOpen);
+    }
+  }
+
+  function renderWatchlistItems() {
     const store = window.AureliaApp || window.AuctionStore;
     const listEl = document.getElementById('modal-watchlist-items');
     const emptyEl = document.getElementById('modal-watchlist-empty');
-    if (store && listEl) {
-      const rooms = store.getWatchedRooms();
-      if (rooms.length === 0) {
-        listEl.innerHTML = '';
-        if (emptyEl) emptyEl.style.display = 'block';
-      } else {
-        if (emptyEl) emptyEl.style.display = 'none';
-        listEl.innerHTML = rooms.map(r => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg-page);border:1px solid var(--border-color);border-radius:8px;padding:10px 14px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <img src="${catalogPhoto((r.images && r.images[0]) || store.getFallbackImage(r.title, r.categoryName))}" alt="" style="width:48px;height:48px;border-radius:6px;object-fit:cover;border:1px solid var(--border-color);" />
-              <div>
-                <div style="font-weight:700;font-size:0.82rem;color:var(--text-primary);">${r.title}</div>
-                <div style="font-size:0.72rem;color:var(--text-muted);">
-                  <strong style="color:#059669;font-family:var(--font-mono);">${store.formatCurrency(r.currentPrice || r.startPrice)}</strong> &bull; PIN: #${r.roomPin || r.roomId}
-                </div>
+    if (!store || !listEl) return;
+
+    const rooms = store.getWatchedRooms ? store.getWatchedRooms() : [];
+    if (rooms.length === 0) {
+      listEl.innerHTML = '';
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+
+    if (emptyEl) emptyEl.hidden = true;
+    listEl.innerHTML = rooms.map(r => {
+      const navPin = r.roomPin || r.roomId;
+      const thumbSrc = catalogPhoto((r.images && r.images[0]) || store.getFallbackImage(r.title, r.categoryName));
+      const priceVal = store.formatCurrency(r.currentPrice || r.startPrice || 0);
+      const safeTitle = escapeWlHtml(r.title || 'Phiên đấu giá');
+      const safePin = escapeWlHtml(navPin);
+      const safeRoomId = String(r.roomId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return `
+        <div class="wl-item">
+          <a href="live-room.html?room=${encodeURIComponent(navPin)}" class="wl-item__link" onclick="window.closeWatchlistPopover()">
+            <img src="${escapeWlHtml(thumbSrc)}" alt="" class="wl-item__thumb" loading="lazy" />
+            <div class="wl-item__info">
+              <div class="wl-item__title">${safeTitle}</div>
+              <div class="wl-item__meta">
+                <span class="wl-item__price font-mono">${escapeWlHtml(priceVal)}</span>
+                <span class="wl-item__dot" aria-hidden="true">&bull;</span>
+                <span class="wl-item__pin font-mono">#${safePin}</span>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <a href="live-room.html?room=${r.roomPin || r.roomId}" class="btn btn--primary btn--sm" style="font-size:0.72rem;padding:4px 8px;">Vào Phòng</a>
-              <button type="button" class="btn btn--outline btn--sm" style="font-size:0.72rem;padding:4px 6px;color:#DC2626;" onclick="window.removeWatchlistItem('${r.roomId}')">&times;</button>
-            </div>
-          </div>
-        `).join('');
-      }
+          </a>
+          <button
+            type="button"
+            class="wl-item__remove"
+            title="Bỏ theo dõi"
+            aria-label="Bỏ theo dõi ${safeTitle}"
+            onclick="event.preventDefault(); event.stopPropagation(); window.removeWatchlistItem('${safeRoomId}')"
+          >&times;</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function closeWatchlistPopover() {
+    const popover = document.getElementById('modal-watchlist');
+    watchlistPopoverOpen = false;
+    if (popover) {
+      popover.classList.remove('is-open');
+      popover.setAttribute('aria-hidden', 'true');
     }
-    window.openModal('modal-watchlist');
+    syncWatchlistHeaderBtn();
+  }
+
+  if (!watchlistGlobalListenersBound && typeof document !== 'undefined') {
+    watchlistGlobalListenersBound = true;
+
+    document.addEventListener('click', (event) => {
+      if (!watchlistPopoverOpen) return;
+      const popover = document.getElementById('modal-watchlist');
+      const heartBtn = document.getElementById('wishlist-btn');
+      if (popover && popover.contains(event.target)) return;
+      if (heartBtn && heartBtn.contains(event.target)) return;
+      closeWatchlistPopover();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && watchlistPopoverOpen) {
+        closeWatchlistPopover();
+        const heartBtn = document.getElementById('wishlist-btn');
+        if (heartBtn) heartBtn.focus({ preventScroll: true });
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (watchlistPopoverOpen) positionWatchlistPopover();
+    });
+
+    window.addEventListener('scroll', () => {
+      if (watchlistPopoverOpen) positionWatchlistPopover();
+    }, { passive: true });
+  }
+
+  window.closeWatchlistPopover = closeWatchlistPopover;
+
+  window.openWatchlistModal = function(forceOpen) {
+    const popover = document.getElementById('modal-watchlist');
+    if (!popover) return;
+    if (watchlistPopoverOpen && forceOpen !== true) {
+      closeWatchlistPopover();
+      return;
+    }
+    if (typeof window.closeNotificationsPopover === 'function') window.closeNotificationsPopover();
+    if (typeof window.closeWalletPopover === 'function') window.closeWalletPopover();
+    watchlistPopoverOpen = true;
+    renderWatchlistItems();
+    popover.classList.add('is-open');
+    popover.setAttribute('aria-hidden', 'false');
+    syncWatchlistHeaderBtn();
+    positionWatchlistPopover();
   };
 
   window.removeWatchlistItem = function(roomId) {
     const store = window.AureliaApp || window.AuctionStore;
     if (store) {
       store.toggleWatchlist(roomId);
-      window.openWatchlistModal();
+      renderWatchlistItems();
+      if (watchlistPopoverOpen) positionWatchlistPopover();
     }
   };
 

@@ -2,6 +2,26 @@
  * Pure validation and parsing helpers for the Seller Studio auction creation form.
  */
 
+import {
+  validateCategorySpecs,
+  validateOptionalAppraisal,
+  validateAuthorAndYear,
+  validateAuthorName,
+  validateLogicalYear,
+  getCategorySpecSchema,
+  CATEGORY_SPEC_SCHEMAS
+} from '../core/category-specs.js';
+
+export {
+  validateCategorySpecs,
+  validateOptionalAppraisal,
+  validateAuthorAndYear,
+  validateAuthorName,
+  validateLogicalYear,
+  getCategorySpecSchema,
+  CATEGORY_SPEC_SCHEMAS
+};
+
 export const SELLER_FORM_LIMITS = Object.freeze({
   TITLE_MIN: 5,
   TITLE_MAX: 120,
@@ -12,6 +32,7 @@ export const SELLER_FORM_LIMITS = Object.freeze({
   CONDITION_MIN: 3,
   CONDITION_DEFAULT: 'Đang cập nhật',
   MAX_IMAGE_BYTES: 5 * 1024 * 1024,
+  MAX_IMAGES: 5,
   MIN_START_PRICE: 100000,
   MIN_STEP_PRICE: 10000,
   MAX_STEP_RATIO: 0.5,
@@ -22,11 +43,12 @@ export const SELLER_FORM_LIMITS = Object.freeze({
 const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
   'image/jpg',
+  'image/pjpeg',
   'image/png',
   'image/webp'
 ]);
 
-const ALLOWED_IMAGE_EXT_RE = /\.(jpe?g|png|webp)$/i;
+const ALLOWED_IMAGE_EXT_RE = /\.(jpe?g|jpe|jfif|png|webp)$/i;
 const STRICT_NON_NEG_INT_RE = /^\d+$/;
 
 /**
@@ -69,7 +91,7 @@ export function validateImageFile(file) {
   if (!typeOk || !extOk) {
     return {
       valid: false,
-      message: 'Định dạng ảnh không hỗ trợ (chỉ chấp nhận JPG, PNG, WebP).'
+      message: 'Định dạng ảnh không hỗ trợ (chỉ chấp nhận JPG, JPEG, PNG, WebP).'
     };
   }
   if (typeof file.size !== 'number' || file.size <= 0 || file.size >= SELLER_FORM_LIMITS.MAX_IMAGE_BYTES) {
@@ -124,7 +146,20 @@ export function validateCondition(rawCondition) {
   return { valid: true, value: trimmed, message: '' };
 }
 
+/**
+ * Validate whether a single image source string is a supported local asset, server media URL, HTTP(S) URL, or image data URL.
+ */
+export function isValidImageSourceEntry(rawSrc) {
+  const src = String(rawSrc || '').trim();
+  if (!src) return false;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(src)) return true;
+  if (/^\/api\/media\/img-[a-f0-9]{16,32}$/i.test(src)) return true;
+  if (/^\/?assets\/images\/[\w./-]+$/i.test(src)) return true;
+  return isValidHttpImageUrl(src);
+}
+
 export function validateImageSource({
+  images = null,
   selectedPresetUrl = '',
   imageUrlInput = '',
   uploadedImageDataUrl = '',
@@ -136,21 +171,56 @@ export function validateImageSource({
   const uploaded = String(uploadedImageDataUrl || '').trim();
 
   if (uploadedFileError) {
-    return { valid: false, value: '', message: uploadedFileError };
+    return { valid: false, value: '', images: [], message: uploadedFileError };
   }
-  if (uploaded && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(uploaded)) {
-    return { valid: true, value: uploaded, message: '' };
+
+  if (Array.isArray(images)) {
+    const cleaned = [];
+    for (const raw of images) {
+      const s = String(raw || '').trim();
+      if (!s) continue;
+      if (!isValidImageSourceEntry(s)) {
+        return { valid: false, value: '', images: [], message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
+      }
+      if (!cleaned.includes(s)) cleaned.push(s);
+    }
+
+    if (pastedUrl) {
+      if (!isValidHttpImageUrl(pastedUrl) || urlImageLoadStatus === 'error') {
+        return { valid: false, value: '', images: cleaned, message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
+      }
+      if (!cleaned.includes(pastedUrl)) {
+        cleaned.push(pastedUrl);
+      }
+    }
+
+    if (cleaned.length === 0) {
+      return { valid: false, value: '', images: [], message: 'Vui lòng chọn hoặc tải lên ít nhất 1 hình ảnh vật phẩm.' };
+    }
+    if (cleaned.length > SELLER_FORM_LIMITS.MAX_IMAGES) {
+      return {
+        valid: false,
+        value: cleaned[0],
+        images: cleaned.slice(0, SELLER_FORM_LIMITS.MAX_IMAGES),
+        message: `Tối đa ${SELLER_FORM_LIMITS.MAX_IMAGES} hình ảnh cho mỗi phiên đấu giá.`
+      };
+    }
+    return { valid: true, value: cleaned[0], images: cleaned, message: '' };
+  }
+
+  if (uploaded && (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(uploaded) || /^\/api\/media\/img-[a-f0-9]{16,32}$/i.test(uploaded))) {
+    return { valid: true, value: uploaded, images: [uploaded], message: '' };
   }
   if (pastedUrl) {
     if (!isValidHttpImageUrl(pastedUrl) || urlImageLoadStatus === 'error') {
-      return { valid: false, value: '', message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
+      return { valid: false, value: '', images: [], message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
     }
-    return { valid: true, value: pastedUrl, message: '' };
+    return { valid: true, value: pastedUrl, images: [pastedUrl], message: '' };
   }
   if (preset) {
-    return { valid: true, value: preset, message: '' };
+    return { valid: true, value: preset, images: [preset], message: '' };
   }
-  return { valid: false, value: '', message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
+  return { valid: false, value: '', images: [], message: 'Định dạng ảnh không hỗ trợ / Đường dẫn ảnh không hợp lệ.' };
 }
 
 export function validateStartPrice(rawPrice, badInput = false) {
@@ -233,13 +303,19 @@ export function computeSafeAuctionPricing(rawStartPrice, rawStepPrice, startBadI
 
 /**
  * Validate the full Seller Studio payload and return per-field results + aggregate validity.
+ * Supports both dynamic category specs (`input.specValues` + `input.category`) and legacy (`century`/`origin`/`condition`).
  */
 export function validateSellerAuctionForm(input = {}) {
   const title = validateTitle(input.title);
   const shortDesc = validateShortDesc(input.shortDesc);
-  const century = validateYear(input.century);
-  const origin = validateOrigin(input.origin);
-  const condition = validateCondition(input.condition);
+  const useDynamicSpecs = Boolean(input.specValues && typeof input.specValues === 'object');
+  const categorySpecs = useDynamicSpecs
+    ? validateCategorySpecs(input.category || 'watches', input.specValues)
+    : null;
+  const appraisalResult = validateOptionalAppraisal(input.appraisal || {});
+  const century = useDynamicSpecs ? { valid: true, value: '', message: '' } : validateYear(input.century);
+  const origin = useDynamicSpecs ? { valid: true, value: '', message: '' } : validateOrigin(input.origin);
+  const condition = useDynamicSpecs ? { valid: true, value: '', message: '' } : validateCondition(input.condition);
   const image = validateImageSource(input.imageState || {});
   const startPrice = validateStartPrice(input.startPrice, Boolean(input.startBadInput));
   const stepPrice = validateStepPrice(input.stepPrice, startPrice, Boolean(input.stepBadInput));
@@ -264,18 +340,28 @@ export function validateSellerAuctionForm(input = {}) {
     terms
   };
 
-  const valid = Object.values(fields).every((item) => item.valid);
+  const baseValid = Object.values(fields).every((item) => item.valid);
+  const valid = baseValid && (!categorySpecs || categorySpecs.valid) && appraisalResult.valid;
 
   return {
     valid,
     fields,
+    specFields: categorySpecs ? categorySpecs.fields : {},
+    appraisalFields: appraisalResult.fields,
     sanitized: {
       title: title.value,
       shortDesc: shortDesc.value,
       century: century.value,
       origin: origin.value,
       condition: condition.value,
+      specs: categorySpecs ? categorySpecs.specs : {
+        'Năm sản xuất': century.value,
+        'Xuất xứ': origin.value,
+        'Tình trạng': condition.value
+      },
+      appraisal: appraisalResult.hasAny ? appraisalResult.appraisal : {},
       imageUrl: image.value,
+      images: Array.isArray(image.images) && image.images.length > 0 ? image.images : (image.value ? [image.value] : []),
       startPrice: startPrice.value,
       stepPrice: stepPrice.value,
       depositAmount: Math.round(startPrice.value * 0.15),

@@ -76,18 +76,67 @@ export function checkUrlModalParams() {
   try {
     const params = new URLSearchParams(window.location.search);
     const m = params.get('modal');
+    const tab = params.get('tab');
+    const redirect = params.get('redirect') || '';
+    const store = window.AureliaApp || window.AuctionStore;
+    const isLoggedIn = Boolean(store && typeof store.getCurrentUser === 'function' && store.getCurrentUser());
+
+    const bindAuthModalUrlCleanup = () => {
+      const authModal = document.getElementById('modal-auth');
+      if (!authModal || authModal.dataset.urlCleanupBound) return;
+      authModal.dataset.urlCleanupBound = '1';
+      authModal.addEventListener('modal:closed', () => {
+        try {
+          const activeStore = window.AureliaApp || window.AuctionStore;
+          if (activeStore && typeof activeStore.getCurrentUser === 'function' && activeStore.getCurrentUser()) return;
+          const url = new URL(window.location.href);
+          let changed = false;
+          ['modal', 'tab', 'redirect', 'logout'].forEach((key) => {
+            if (url.searchParams.has(key)) {
+              url.searchParams.delete(key);
+              changed = true;
+            }
+          });
+          if (changed) {
+            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+          }
+        } catch {}
+      });
+    };
+
+    const showRedirectHintToast = () => {
+      if (!redirect || typeof window.showToast !== 'function') return;
+      if (redirect.startsWith('seller-studio.html')) {
+        window.showToast('Yêu cầu đăng nhập', 'Vui lòng đăng nhập để đăng bán tài sản lên sàn.', 'info', 3500);
+      } else if (redirect.startsWith('dashboard.html')) {
+        window.showToast('Yêu cầu đăng nhập', 'Vui lòng đăng nhập để truy cập Không Gian Cá Nhân.', 'info', 3500);
+      } else if (redirect.startsWith('admin.html')) {
+        window.showToast('Khu vực quản trị', 'Vui lòng đăng nhập tài khoản Quản trị viên để tiếp tục.', 'info', 3500);
+      }
+    };
+
     if (m === 'auth' || m === 'login' || m === 'forgot') {
+      if (isLoggedIn && m !== 'forgot') return;
+      const targetTab = m === 'forgot' ? 'forgot' : (tab === 'register' || tab === 'forgot' ? tab : 'login');
+      bindAuthModalUrlCleanup();
       setTimeout(() => {
-        window.openAuthModal(m === 'forgot' ? 'forgot' : (params.get('tab') || 'login'));
-      }, 400);
+        window.openAuthModal(targetTab);
+        showRedirectHintToast();
+      }, 280);
+    } else if (!m && !isLoggedIn && (tab === 'login' || tab === 'register')) {
+      bindAuthModalUrlCleanup();
+      setTimeout(() => {
+        window.openAuthModal(tab);
+        showRedirectHintToast();
+      }, 280);
     } else if (m === 'pin') {
-      setTimeout(() => window.openEnterPinModal(), 400);
+      setTimeout(() => window.openEnterPinModal(), 300);
     } else if (m === 'wallet') {
-      setTimeout(() => window.openWalletModal(), 400);
+      setTimeout(() => window.openWalletModal(), 300);
     } else if (m === 'notif') {
-      setTimeout(() => window.openNotificationsModal(), 400);
+      setTimeout(() => window.openNotificationsModal(), 300);
     } else if (m === 'watchlist') {
-      setTimeout(() => window.openWatchlistModal(), 400);
+      setTimeout(() => window.openWatchlistModal(), 300);
     }
   } catch (e) {}
 }

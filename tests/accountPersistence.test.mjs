@@ -23,7 +23,8 @@ assert.equal(store.updateProfile({ avatar, address: 'Hồ Chí Minh' }).success,
 assert.equal(store.topupWallet(1_000_000).success, true);
 const adminLedgerKey = TRANSACTIONS + '_' + admin.uid;
 const adminLedger = localStorage.getItem(adminLedgerKey);
-assert.equal(store.withdrawWallet(admin.walletAvailable + 1_000_000).success, true);
+const expectedAdminBalance = admin.walletAvailable + 1_000_000;
+assert.equal(store.withdrawWallet, undefined);
 
 localStorage.setItem('AE_SEED_VERSION_V10', 'old-version');
 const previousRooms = localStorage.getItem(ROOMS);
@@ -31,20 +32,20 @@ const previousDeposits = localStorage.getItem(DEPOSITS);
 const { AureliaApp: reloaded } = await import('../src/js/core/state.js?reload');
 assert.equal(reloaded.getCurrentUser().avatar, avatar);
 assert.equal(reloaded.getCurrentUser().address, 'Hồ Chí Minh');
-assert.equal(reloaded.getCurrentUser().walletAvailable, 0);
+assert.equal(reloaded.getCurrentUser().walletAvailable, expectedAdminBalance);
 assert.equal(localStorage.getItem(ROOMS), previousRooms);
 assert.equal(localStorage.getItem(DEPOSITS), previousDeposits);
-assert.equal(reloaded.getTransactions()[0].type, 'WITHDRAW');
+assert.equal(reloaded.getTransactions()[0].type, 'TOPUP');
 
 reloaded.logout();
 assert.equal(reloaded.getCurrentUser(), null);
 assert.equal(reloaded.login(admin.email, 'admin').success, true);
-assert.equal(reloaded.getCurrentUser().walletAvailable, 0);
+assert.equal(reloaded.getCurrentUser().walletAvailable, expectedAdminBalance);
 
 failWrite = adminLedgerKey;
 assert.equal(reloaded.topupWallet(500_000).success, false);
-assert.equal(reloaded.getCurrentUser().walletAvailable, 0);
-assert.equal(reloaded.getTransactions()[0].type, 'WITHDRAW');
+assert.equal(reloaded.getCurrentUser().walletAvailable, expectedAdminBalance);
+assert.equal(reloaded.getTransactions()[0].type, 'TOPUP');
 failWrite = USERS;
 assert.equal(reloaded.updateProfile({ avatar: 'new-avatar' }).success, false);
 assert.equal(reloaded.getCurrentUser().avatar, avatar);

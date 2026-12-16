@@ -3,100 +3,30 @@
  * Handles Login, Register, Forgot Password OTP flow, validation, and user switching.
  */
 
-import { finishAuthentication } from '../../core/auth-navigation.js';
+import { finishAuthentication, performLogout } from '../../core/auth-navigation.js';
 import { showToast } from '../../core/utils.js';
+import {
+  attachNumericNormalizeInput,
+  normalizeLeadingZerosNumeric,
+  createAuthValidatorMap,
+  setFieldError,
+  validateFormFields,
+  bindValidationListeners,
+  clearContainerValidation,
+  bindPasswordToggles
+} from '../../utils/auth-validation.js';
 
-const EYE_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
-const EYE_OFF_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-const AUTH_FIELD_VALIDATORS = {
-  'modal-login-email': (val) => (val.trim() ? '' : 'Vui lòng nhập email, mã thẻ hoặc tên đăng nhập.'),
-  'modal-login-password': (val) => (!val ? 'Vui lòng nhập mật khẩu.' : ''),
-  'modal-reg-fullname': (val) => {
-    if (!val) return 'Vui lòng nhập họ và tên.';
-    if (val.length < 2) return 'Họ và tên phải có ít nhất 2 ký tự.';
-    return '';
-  },
-  'modal-reg-email': (val) => {
-    if (!val) return 'Vui lòng nhập địa chỉ email.';
-    if (!EMAIL_REGEX.test(val)) return 'Địa chỉ email không hợp lệ (vd: tuananh@example.com).';
-    return '';
-  },
-  'modal-reg-password': (val) => {
-    if (!val) return 'Vui lòng nhập mật khẩu.';
-    if (val.length < 6) return 'Mật khẩu phải có tối thiểu 6 ký tự.';
-    return '';
-  },
-  'modal-reg-balance': (val) => {
-    if (!val) return 'Vui lòng nhập hạn mức ví khởi tạo.';
-    const num = Number(val);
-    if (Number.isNaN(num) || num <= 0) return 'Hạn mức ví khởi tạo phải là số lớn hơn 0.';
-    return '';
-  }
-};
-
-function setAuthFieldError(inputEl, message) {
-  if (!inputEl) return;
-  const errorEl = document.getElementById(`error-${inputEl.id}`);
-  if (message) {
-    inputEl.classList.add('is-invalid');
-    inputEl.setAttribute('aria-invalid', 'true');
-    if (errorEl) {
-      errorEl.textContent = message;
-      errorEl.classList.add('is-visible');
-    }
-  } else {
-    inputEl.classList.remove('is-invalid');
-    inputEl.removeAttribute('aria-invalid');
-    if (errorEl) {
-      errorEl.textContent = '';
-      errorEl.classList.remove('is-visible');
-    }
-  }
-}
-
-function validateAuthField(inputEl) {
-  if (!inputEl) return true;
-  const validator = AUTH_FIELD_VALIDATORS[inputEl.id];
-  if (!validator) return true;
-  const errorMsg = validator(inputEl.value.trim());
-  setAuthFieldError(inputEl, errorMsg);
-  return !errorMsg;
-}
-
-function validateAuthForm(fieldIds) {
-  let firstInvalid = null;
-  fieldIds.forEach((id) => {
-    const el = document.getElementById(id);
-    if (!validateAuthField(el) && !firstInvalid) firstInvalid = el;
-  });
-  if (firstInvalid) {
-    firstInvalid.focus();
-    return false;
-  }
-  return true;
-}
-
-function setPasswordVisibility(btn, inputEl, visible) {
-  if (!btn || !inputEl) return;
-  inputEl.type = visible ? 'text' : 'password';
-  btn.innerHTML = visible ? EYE_OFF_ICON_SVG : EYE_ICON_SVG;
-  const label = visible ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu';
-  btn.setAttribute('aria-label', label);
-  btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
-  btn.setAttribute('title', label);
-}
+const AUTH_FIELD_VALIDATORS = createAuthValidatorMap({
+  loginEmailId: 'modal-login-email',
+  loginPasswordId: 'modal-login-password',
+  regFullnameId: 'modal-reg-fullname',
+  regEmailId: 'modal-reg-email',
+  regPasswordId: 'modal-reg-password',
+  regBalanceId: 'modal-reg-balance'
+});
 
 function clearAuthValidationErrors() {
-  document.querySelectorAll('#auth-login-form .form-control, #auth-register-form .form-control').forEach(el => {
-    el.classList.remove('is-invalid');
-    el.removeAttribute('aria-invalid');
-  });
-  document.querySelectorAll('#auth-login-form .auth-field-error, #auth-register-form .auth-field-error').forEach(el => {
-    el.textContent = '';
-    el.classList.remove('is-visible');
-  });
+  clearContainerValidation(['#auth-login-form', '#auth-register-form']);
 }
 
 export function bindAuthModalEvents() {
@@ -106,30 +36,15 @@ export function bindAuthModalEvents() {
     });
   });
 
-  document.querySelectorAll('.password-toggle-btn').forEach(btn => {
-    if (btn.dataset.toggleBound === 'true') return;
-    btn.dataset.toggleBound = 'true';
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-toggle-target');
-      const inputEl = targetId ? document.getElementById(targetId) : null;
-      if (inputEl) setPasswordVisibility(btn, inputEl, inputEl.type === 'password');
-    });
-  });
-
-  Object.keys(AUTH_FIELD_VALIDATORS).forEach((fieldId) => {
-    const inputEl = document.getElementById(fieldId);
-    if (!inputEl) return;
-    inputEl.addEventListener('blur', () => validateAuthField(inputEl));
-    inputEl.addEventListener('input', () => {
-      if (inputEl.classList.contains('is-invalid')) validateAuthField(inputEl);
-    });
-  });
+  bindPasswordToggles(document.getElementById('modal-auth') || document);
+  attachNumericNormalizeInput(document.getElementById('modal-reg-balance'));
+  bindValidationListeners(AUTH_FIELD_VALIDATORS);
 
   const loginForm = document.getElementById('auth-login-form');
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!validateAuthForm(['modal-login-email', 'modal-login-password'])) return;
+      if (!validateFormFields(['modal-login-email', 'modal-login-password'], AUTH_FIELD_VALIDATORS)) return;
       const email = document.getElementById('modal-login-email').value.trim();
       const pass = document.getElementById('modal-login-password').value.trim();
       const store = window.AureliaApp || window.AuctionStore || window.dbService;
@@ -141,7 +56,7 @@ export function bindAuthModalEvents() {
         }
         finishAuthentication();
       } else {
-        setAuthFieldError(document.getElementById('modal-login-password'), res?.message || 'Đăng nhập thất bại.');
+        setFieldError(document.getElementById('modal-login-password'), res?.message || 'Đăng nhập thất bại.');
       }
     });
   }
@@ -150,11 +65,11 @@ export function bindAuthModalEvents() {
   if (regForm) {
     regForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!validateAuthForm(['modal-reg-fullname', 'modal-reg-email', 'modal-reg-password', 'modal-reg-balance'])) return;
+      if (!validateFormFields(['modal-reg-fullname', 'modal-reg-email', 'modal-reg-password', 'modal-reg-balance'], AUTH_FIELD_VALIDATORS)) return;
       const name = document.getElementById('modal-reg-fullname').value.trim();
       const email = document.getElementById('modal-reg-email').value.trim();
       const pass = document.getElementById('modal-reg-password').value.trim();
-      const balance = Number(document.getElementById('modal-reg-balance')?.value) || 5000000000;
+      const balance = Number(normalizeLeadingZerosNumeric(document.getElementById('modal-reg-balance')?.value)) || 0;
       const store = window.AureliaApp || window.AuctionStore || window.dbService;
       if (!store) return;
       const res = store.register(name, email, pass, balance);
@@ -281,35 +196,60 @@ export function setupAuthHandlers() {
     if (user) {
       if (profileView) profileView.style.display = 'block';
       if (guestView) guestView.style.display = 'none';
-      if (modalTitle) modalTitle.textContent = 'Hồ Sơ & Thẻ Đấu Giá';
+      if (modalTitle) modalTitle.textContent = 'Thông tin tài khoản';
 
       const avatarInitial = (user.fullName || 'A').trim().charAt(0).toUpperCase();
       const avatarEl = document.getElementById('auth-prof-avatar-circle');
       if (avatarEl) {
+        avatarEl.textContent = '';
         if (user.avatar) {
-          avatarEl.innerHTML = `<img src="${user.avatar}" alt="${user.fullName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.onerror=null; this.parentElement.textContent='${avatarInitial}';" />`;
+          const img = document.createElement('img');
+          img.src = user.avatar;
+          img.alt = user.fullName || 'Avatar';
+          img.className = 'prof-modal__avatar-img';
+          img.onerror = function () {
+            avatarEl.textContent = avatarInitial;
+          };
+          avatarEl.appendChild(img);
         } else {
           avatarEl.textContent = avatarInitial;
         }
       }
 
-      document.getElementById('auth-prof-name').textContent = user.fullName;
+      const nameEl = document.getElementById('auth-prof-name');
+      if (nameEl) nameEl.textContent = user.fullName || 'Thành viên';
+
       const roleBadge = document.getElementById('auth-prof-role-badge');
       if (roleBadge) {
-        if (user.role === 'admin' || user.isAdmin) {
-          roleBadge.textContent = 'QUẢN TRỊ VIÊN HỆ THỐNG (SUPER ADMIN)';
-          roleBadge.className = 'badge badge--live';
-          roleBadge.style.background = '#059669';
-          roleBadge.style.color = '#FFFFFF';
+        const isSuperAdmin = user.role === 'superadmin' || (user.isAdmin === true && user.role === 'admin');
+        const isAdminRole = user.isAdmin === true || user.role === 'admin' || user.role === 'superadmin';
+        roleBadge.removeAttribute('style');
+        if (isAdminRole) {
+          roleBadge.textContent = isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN';
+          roleBadge.className = 'prof-modal__role-badge prof-modal__role-badge--admin';
         } else {
-          roleBadge.textContent = user.role || 'VIP MEMBER';
-          roleBadge.className = 'badge badge--live';
+          roleBadge.textContent = user.tier ? String(user.tier).toUpperCase() : 'THÀNH VIÊN';
+          roleBadge.className = 'prof-modal__role-badge';
         }
       }
-      document.getElementById('auth-prof-paddle').textContent = user.paddleId || '#PD----';
-      document.getElementById('auth-prof-email').textContent = user.email || '';
-      document.getElementById('auth-prof-wallet').textContent = store.formatCurrency(user.walletAvailable || 0);
-      document.getElementById('auth-prof-escrow').textContent = store.formatCurrency(user.walletEscrow || 0);
+
+      const paddleEl = document.getElementById('auth-prof-paddle');
+      if (paddleEl) paddleEl.textContent = user.paddleId || '#PD----';
+
+      const emailEl = document.getElementById('auth-prof-email');
+      if (emailEl) {
+        emailEl.textContent = user.email || '';
+        emailEl.hidden = !user.email;
+      }
+
+      const availFormatted = store.formatCurrency(user.walletAvailable || 0);
+      const escrowFormatted = store.formatCurrency(user.walletEscrow || 0);
+      const primaryWalletEl = document.getElementById('auth-prof-wallet-primary');
+      if (primaryWalletEl) primaryWalletEl.textContent = availFormatted;
+      const walletEl = document.getElementById('auth-prof-wallet');
+      if (walletEl) walletEl.textContent = availFormatted;
+      const escrowEl = document.getElementById('auth-prof-escrow');
+      if (escrowEl) escrowEl.textContent = escrowFormatted;
     } else {
       if (profileView) profileView.style.display = 'none';
       if (guestView) guestView.style.display = 'block';
@@ -325,24 +265,5 @@ export function setupAuthHandlers() {
     if (store && store.quickLogin(userKey)) finishAuthentication();
   };
 
-  window.logoutUser = function() {
-    const store = window.AureliaApp || window.AuctionStore || window.dbService;
-    if (store && typeof store.logout === 'function') {
-      store.logout();
-    } else {
-      localStorage.setItem('AURELIA_LOGGED_OUT', 'true');
-      localStorage.setItem('AE_AUTH_LOGGED_OUT', 'true');
-      localStorage.removeItem('ae_active_session_user');
-      localStorage.removeItem('AURELIA_CURRENT_USER_V4');
-      localStorage.removeItem('AE_V3_CURRENT_USER');
-    }
-    if (window.showToast) {
-      window.showToast('Đã Đăng Xuất', 'Quý khách đã đăng xuất tài khoản an toàn.', 'info');
-    }
-    if (typeof window.closeModal === 'function') window.closeModal('modal-auth');
-    if (typeof window.renderHeader === 'function') window.renderHeader();
-    setTimeout(() => {
-      window.location.href = 'welcome.html';
-    }, 350);
-  };
+  window.logoutUser = performLogout;
 }

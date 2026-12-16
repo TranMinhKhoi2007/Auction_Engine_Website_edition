@@ -27,12 +27,13 @@ export function renderWalletModal() {
           <div class="form-group">
             <label class="form-label" for="wallet-custom-input">Số tiền nạp (VNĐ)</label>
             <input 
-              type="number" min="1" step="1" inputmode="numeric" 
+              type="text" inputmode="numeric" 
               id="wallet-custom-input" 
               class="form-control" 
               placeholder="Ví dụ: 2000000000" 
               style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600;"
             />
+            <div class="auth-field-error" id="error-wallet-custom-input" role="alert"></div>
             <div id="wallet-preview-text" style="font-size: 0.75rem; color: var(--accent-bid); margin-top: 6px; font-weight: 600; min-height: 18px;"></div>
           </div>
 
@@ -51,9 +52,7 @@ export function renderWalletModal() {
           </button>
         </div>
       </div>
-    </div>
-
-    <!-- MODAL RÚT TIỀN (WITHDRAW MODAL - Bug 6 & Bug 7) -->`;
+    </div>`;
 }
 
 export default renderWalletModal;

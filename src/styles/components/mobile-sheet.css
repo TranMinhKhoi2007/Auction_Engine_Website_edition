@@ -282,14 +282,28 @@ body.mobile-sheet-locked {
     stroke: #F59E0B !important;
   }
 
+  /* Match Desktop Admin Sidebar active styling (subtle gold accent + left gold bar) */
   .admin-menu-item.active {
-    background: #059669 !important;
-    color: #FFFFFF !important;
-    border-color: #059669 !important;
+    background: rgba(245, 166, 35, 0.09) !important;
+    color: #F5A623 !important;
+    border-color: transparent !important;
+    border-left: 3px solid #F5A623 !important;
+    font-weight: 600 !important;
   }
 
   .admin-menu-item.active svg {
-    stroke: #FFFFFF !important;
+    stroke: #F5A623 !important;
+  }
+
+  [data-theme="light"] .admin-menu-item.active {
+    background: rgba(217, 119, 6, 0.1) !important;
+    color: #92400E !important;
+    border-color: transparent !important;
+    border-left: 3px solid #D97706 !important;
+  }
+
+  [data-theme="light"] .admin-menu-item.active svg {
+    stroke: #92400E !important;
   }
 }
 

@@ -5,7 +5,7 @@ const callerHandledToastActions = new Set([
   'placeBid',
   'depositEscrow',
   'topupWallet',
-  'withdrawWallet',
+  'addCategory',
 ]);
 
 export function connectAuctionServer(store) {
@@ -36,14 +36,13 @@ export function connectAuctionServer(store) {
     document.body.textContent = 'Chưa kết nối được máy chủ đấu giá. Hãy mở địa chỉ do npm run dev hoặc npm run preview cung cấp.';
     throw new Error('Auction API unavailable');
   }
-  const actions = ['register','login','logout','recoverLegacyProfile','createRoom','startAuction','settleAuction','cancelAuction','depositEscrow','placeBid','updateProfile','topupWallet','withdrawWallet','toggleWatchlist','markNotifAsRead','markNotifsAsRead','clearNotifications','approveRoom','rejectRoom','toggleUserLock','addCategory','deleteCategory','deleteRoom','resellLot','resetDemoData'];
+  const actions = ['register','login','logout','recoverLegacyProfile','createRoom','startAuction','settleAuction','cancelAuction','depositEscrow','placeBid','updateProfile','topupWallet','toggleWatchlist','markNotifAsRead','markNotifsAsRead','clearNotifications','approveRoom','rejectRoom','toggleUserLock','addCategory','deleteCategory','deleteRoom','resellLot','resetDemoData'];
   for (const action of actions) {
     store[action] = (...args) => {
       generation++;
       try {
         const result = request(action, args);
         store.notify('SERVER_SYNC', {});
-        window.renderHeader?.();
         if (action === 'toggleWatchlist' && result && typeof result.added === 'boolean') {
           notifyWatchlistChange(store.getRoom?.(args[0])?.title, result.added);
         }
@@ -74,22 +73,58 @@ export function connectAuctionServer(store) {
   }
   store.quickLogin = () => null;
   store.paySettlement = () => ({success:false,message:'Máy chủ đã xử lý thanh toán khi chốt phiên.'});
+  store.uploadMedia = async (payload) => {
+    const isBlob = typeof Blob !== 'undefined' && payload instanceof Blob;
+    const response = await fetch('/api/media', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: isBlob
+        ? { 'Content-Type': payload.type || 'image/webp' }
+        : { 'Content-Type': 'application/json' },
+      body: isBlob ? payload : JSON.stringify({ dataUrl: String(payload || '') })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.url) {
+      const err = new Error(data.message || 'Không thể tải hình ảnh lên máy chủ.');
+      err.status = response.status;
+      throw err;
+    }
+    return data;
+  };
   let busy = false;
-  setInterval(async () => {
-    if (busy) return;
+  const pollOnce = async () => {
+    if (busy || (typeof document !== 'undefined' && document.hidden)) return;
     busy = true;
     const previous = generation;
     try {
-      const response = await fetch('/api/auction?version='+encodeURIComponent(version), {cache:'no-store'});
+      const response = await fetch('/api/auction?version=' + encodeURIComponent(version), { cache: 'no-store' });
       const payload = await response.json();
       if (response.ok && previous === generation && payload.values) {
         apply(payload);
         store.notify('SERVER_SYNC', {});
-        window.renderHeader?.();
       }
-      window.dispatchEvent(new CustomEvent('auction-connection',{detail:response.ok}));
+      window.dispatchEvent(new CustomEvent('auction-connection', { detail: response.ok }));
     } catch {
-      window.dispatchEvent(new CustomEvent('auction-connection',{detail:false}));
-    } finally { busy = false; }
-  }, 1000);
+      window.dispatchEvent(new CustomEvent('auction-connection', { detail: false }));
+    } finally {
+      busy = false;
+    }
+  };
+  store.syncNow = pollOnce;
+
+  const pageName = (typeof window !== 'undefined' && window.location)
+    ? (window.location.pathname.split('/').pop() || '').toLowerCase()
+    : '';
+  const isRealtimeRoom = pageName === 'live-room.html';
+  const isStaticPage = pageName === 'guide-about.html' || pageName === 'login.html' || pageName === 'welcome.html';
+  const pollIntervalMs = isRealtimeRoom ? 1000 : (isStaticPage ? 0 : 4000);
+
+  if (pollIntervalMs > 0) {
+    setInterval(pollOnce, pollIntervalMs);
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pollOnce();
+    });
+  }
 }

@@ -54,11 +54,11 @@
                 Danh mục vật phẩm:
               </label>
               <div class="cat-btn-group" id="cat-btn-group">
-                <button type="button" class="cat-select-btn active" data-cat="watches">Đồng Hồ Cao Cấp</button>
-                <button type="button" class="cat-select-btn" data-cat="hypercars">Siêu xe &amp; Mô tô</button>
-                <button type="button" class="cat-select-btn" data-cat="tech">Công nghệ &amp; Máy ảnh</button>
-                <button type="button" class="cat-select-btn" data-cat="art">Nghệ thuật &amp; Cổ vật</button>
-                <button type="button" class="cat-select-btn" data-cat="memorabilia">Kỷ vật &amp; Thời trang</button>
+                <button type="button" class="cat-select-btn active" data-cat="watches">Đồng hồ cao cấp &amp; cổ điển</button>
+                <button type="button" class="cat-select-btn" data-cat="hypercars">Siêu xe &amp; xe cổ điển</button>
+                <button type="button" class="cat-select-btn" data-cat="tech">Thiết bị công nghệ</button>
+                <button type="button" class="cat-select-btn" data-cat="art">Tranh nghệ thuật</button>
+                <button type="button" class="cat-select-btn" data-cat="antiques">Đồ cổ &amp; cổ vật</button>
               </div>
               <input type="hidden" id="f-category" name="category" value="watches" />
             </div>
@@ -94,61 +94,62 @@
               <div class="field-error-msg" id="err-f-short-desc" role="alert" hidden></div>
             </div>
 
-            <!-- Specs Grid (Year & Origin) -->
-            <div class="studio-form-row-2">
-              <div class="form-group studio-group--flush">
-                <label class="form-label form-label--required studio-label studio-label--semi" for="f-century">
-                  Năm sản xuất <span class="req-star" aria-hidden="true">*</span>:
-                </label>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  id="f-century"
-                  name="century"
-                  class="form-control studio-input--compact"
-                  value=""
-                  placeholder="2023"
-                />
-                <div class="field-error-msg" id="err-f-century" role="alert" hidden></div>
+            <!-- Dynamic Category-Specific Specifications (4 synced fields per category) -->
+            <div class="studio-specs-section" id="dynamic-specs-section">
+              <div class="studio-specs-section__head">
+                <span class="studio-label studio-label--flush">
+                  Thông số chi tiết vật phẩm <span class="req-star" aria-hidden="true">*</span>
+                </span>
+                <span id="dynamic-specs-cat-hint" class="studio-specs-section__hint">Đồng hồ cao cấp &amp; cổ điển</span>
               </div>
-
-              <div class="form-group studio-group--flush">
-                <label class="form-label form-label--required studio-label studio-label--semi" for="f-origin">
-                  Xuất xứ <span class="req-star" aria-hidden="true">*</span>:
-                </label>
-                <input
-                  type="text"
-                  id="f-origin"
-                  name="origin"
-                  class="form-control studio-input--compact"
-                  value="Chính Hãng"
-                  placeholder="Xuất xứ vật phẩm"
-                />
-                <div class="field-error-msg" id="err-f-origin" role="alert" hidden></div>
+              <div id="dynamic-specs-container" class="studio-specs-list">
+                <!-- Rendered dynamically according to active category -->
               </div>
             </div>
 
-            <!-- Condition (Optional: defaults to "Đang cập nhật" when left blank) -->
-            <div class="form-group studio-group--lg">
-              <label class="form-label studio-label studio-label--semi" for="f-condition">
-                Tình trạng bảo quản:
-              </label>
-              <input
-                type="text"
-                id="f-condition"
-                name="conditionScore"
-                class="form-control studio-input--compact"
-                value=""
-                placeholder="Ví dụ: Mới 99.9% Fullset hoặc Kèm chứng chỉ chính hãng"
-              />
-              <div class="field-error-msg" id="err-f-condition" role="alert" hidden></div>
-            </div>
-
-            <!-- Preset Images Selector (6 Local WebP Assets) -->
+            <!-- Multi-Image Gallery Uploader & Preset Selector (Up to 5 Photos) -->
             <div id="seller-image-box" class="seller-image-box">
-              <label class="studio-label studio-label--block">
-                Hình ảnh vật phẩm (Chọn 1 trong 6 ảnh mẫu, dán URL hoặc tải ảnh từ máy) <span class="req-star" aria-hidden="true">*</span>:
-              </label>
+              <div class="studio-image-head">
+                <label class="studio-label studio-label--flush">
+                  Hình ảnh vật phẩm (Tối đa 5 ảnh &mdash; Ảnh đầu tiên là ảnh bìa) <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <span id="studio-image-count-badge" class="studio-image-count-badge font-mono">1 / 5 ảnh</span>
+              </div>
+
+              <!-- Selected / Uploaded Gallery List -->
+              <div id="studio-gallery-list" class="studio-gallery-list" aria-label="Danh sách ảnh đã chọn cho phiên"></div>
+
+              <!-- File Upload & URL Addition Controls -->
+              <div class="studio-image-inputs">
+                <div class="studio-upload-row">
+                  <label class="btn btn-outline studio-upload-btn" id="studio-upload-trigger">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Tải ảnh từ máy tính (Chọn nhiều ảnh)</span>
+                    <input type="file" id="f-file-upload" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.jfif,.jpe,.png,.webp" hidden>
+                  </label>
+                  <span id="file-upload-status" class="studio-upload-status">Hỗ trợ JPG/JPEG, PNG, WebP dưới 5MB/ảnh (Tối đa 5 ảnh, tự động nén tối ưu)</span>
+                </div>
+
+                <div class="studio-url-row">
+                  <input
+                    type="url"
+                    id="f-image-url"
+                    name="imageUrl"
+                    class="form-control studio-url-input"
+                    placeholder="Hoặc dán URL ảnh trực tiếp (http:// hoặc https://) rồi bấm Thêm..."
+                    value=""
+                  />
+                  <button type="button" id="btn-add-image-url" class="btn btn-outline studio-url-add-btn">
+                    + Thêm URL
+                  </button>
+                </div>
+
+                <div class="field-error-msg" id="err-f-image" role="alert" hidden></div>
+              </div>
+
+              <div class="studio-preset-divider">
+                <span>Hoặc chọn nhanh ảnh mẫu (bấm để thêm / bỏ chọn)</span>
+              </div>
 
               <div class="preset-img-grid" id="preset-img-grid">
                 <div class="preset-img-thumb selected" data-cat="watches" data-url="assets/images/patek_nautilus_gold.webp">
@@ -176,27 +177,6 @@
                   <div class="thumb-tag">L'Aube Dorée</div>
                 </div>
               </div>
-
-              <div class="studio-image-inputs">
-                <input
-                  type="url"
-                  id="f-image-url"
-                  name="imageUrl"
-                  class="form-control studio-url-input"
-                  placeholder="Hoặc dán URL ảnh trực tiếp (http:// hoặc https://)..."
-                  value=""
-                />
-
-                <div class="studio-upload-row">
-                  <label class="btn btn-outline studio-upload-btn">
-                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <span>Tải ảnh từ máy tính (File Upload)</span>
-                    <input type="file" id="f-file-upload" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
-                  </label>
-                  <span id="file-upload-status" class="studio-upload-status">Hỗ trợ JPG, PNG, WebP dưới 5MB (Tự động nén và hiển thị ngay)</span>
-                </div>
-                <div class="field-error-msg" id="err-f-image" role="alert" hidden></div>
-              </div>
             </div>
 
             <!-- Price & Escrow Setup -->
@@ -206,15 +186,16 @@
                   Giá khởi điểm (VNĐ) <span class="req-star" aria-hidden="true">*</span>:
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
                   id="f-starting-bid"
                   name="startingBid"
                   class="form-control font-mono studio-price-input"
-                  min="100000"
-                  step="1000"
+                  placeholder="Ví dụ: 1500000000"
                   value="1500000000"
                 />
-                <div id="start-price-words" class="font-mono text-emerald studio-price-words">1.500.000.000 ₫</div>
+                <div id="start-price-words" class="font-mono studio-gold-text studio-price-words">1.500.000.000 ₫</div>
                 <div class="field-error-msg" id="err-f-starting-bid" role="alert" hidden></div>
               </div>
 
@@ -223,12 +204,13 @@
                   Bước giá tối thiểu (VNĐ) <span class="req-star" aria-hidden="true">*</span>:
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
                   id="f-min-increment"
                   name="minIncrement"
                   class="form-control font-mono studio-price-input"
-                  min="10000"
-                  step="1000"
+                  placeholder="Ví dụ: 50000000"
                   value="50000000"
                 />
                 <div id="step-price-words" class="font-mono studio-step-words">+50.000.000 ₫ mỗi lần nâng</div>
@@ -240,7 +222,7 @@
             <div class="studio-escrow-box">
               <div class="studio-escrow-box__head">
                 <span class="studio-escrow-box__label">Tiền Ký Quỹ Bắt Buộc (15% Giá khởi điểm):</span>
-                <strong id="calc-deposit-display" class="font-mono text-emerald studio-escrow-box__val">225.000.000 ₫</strong>
+                <strong id="calc-deposit-display" class="font-mono studio-gold-text studio-escrow-box__val">225.000.000 ₫</strong>
               </div>
               <p class="studio-escrow-box__desc">
                 Người tham gia cần tạm khóa số tiền này để nhận Thẻ Đấu Giá (#Paddle). Tiền ký quỹ được hoàn trả 100% về ví ngay lập tức nếu không trúng phiên.
@@ -286,6 +268,80 @@
               <input type="hidden" id="f-selected-seconds" value="900" />
             </div>
 
+            <!-- Optional Appraisal & Certification Accordion (Collapsed by default) -->
+            <div class="studio-appraisal-accordion" id="studio-appraisal-accordion">
+              <button
+                type="button"
+                id="btn-toggle-appraisal-accordion"
+                class="studio-accordion-toggle"
+                aria-expanded="false"
+                aria-controls="appraisal-accordion-panel"
+              >
+                <span class="studio-accordion-toggle__icon" id="appraisal-accordion-icon" aria-hidden="true">+</span>
+                <span class="studio-accordion-toggle__text">Bổ sung thông tin thẩm định &amp; chứng thư (Tùy chọn)</span>
+                <span class="studio-accordion-toggle__badge" id="appraisal-filled-badge" hidden></span>
+              </button>
+
+              <div id="appraisal-accordion-panel" class="studio-accordion-panel" hidden>
+                <p class="studio-accordion-hint">
+                  Không bắt buộc. Nếu bỏ trống cả 4 mục, thẻ <strong>Nguồn gốc và thẩm định</strong> sẽ tự động ẩn trên trang chi tiết phiên.
+                </p>
+                <div class="studio-form-row-2 studio-accordion-grid">
+                  <div class="form-group studio-group--flush">
+                    <label class="form-label studio-label studio-label--semi" for="f-appraisal-inspector">Cơ quan thẩm định</label>
+                    <input
+                      type="text"
+                      id="f-appraisal-inspector"
+                      name="appraisalInspector"
+                      class="form-control studio-input--compact"
+                      placeholder="Vd: Viện Giám Định Nghệ Thuật, Geneva Horology Bureau..."
+                      value=""
+                    />
+                    <div class="field-error-msg" id="err-f-appraisal-inspector" role="alert" hidden></div>
+                  </div>
+
+                  <div class="form-group studio-group--flush">
+                    <label class="form-label studio-label studio-label--semi" for="f-appraisal-score">Điểm tình trạng</label>
+                    <input
+                      type="text"
+                      id="f-appraisal-score"
+                      name="appraisalScore"
+                      class="form-control studio-input--compact"
+                      placeholder="Vd: 9.8/10 (Mint Pristine)"
+                      value=""
+                    />
+                    <div class="field-error-msg" id="err-f-appraisal-score" role="alert" hidden></div>
+                  </div>
+
+                  <div class="form-group studio-group--flush">
+                    <label class="form-label studio-label studio-label--semi" for="f-appraisal-certno">Số chứng thư số</label>
+                    <input
+                      type="text"
+                      id="f-appraisal-certno"
+                      name="appraisalCertNo"
+                      class="form-control studio-input--compact font-mono"
+                      placeholder="Vd: CERT-VN-2026-01"
+                      value=""
+                    />
+                    <div class="field-error-msg" id="err-f-appraisal-certno" role="alert" hidden></div>
+                  </div>
+
+                  <div class="form-group studio-group--flush">
+                    <label class="form-label studio-label studio-label--semi" for="f-appraisal-provenance">Lai lịch bộ sưu tập</label>
+                    <input
+                      type="text"
+                      id="f-appraisal-provenance"
+                      name="appraisalProvenance"
+                      class="form-control studio-input--compact"
+                      placeholder="Vd: Bộ sưu tập tư nhân Hà Nội"
+                      value=""
+                    />
+                    <div class="field-error-msg" id="err-f-appraisal-provenance" role="alert" hidden></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Terms Agreement -->
             <div class="studio-terms-section">
               <label class="terms-agree-row">
@@ -317,30 +373,31 @@
               <span id="preview-photo-note" class="preview-photo-note">Ảnh vật phẩm sẽ hiển thị tại đây</span>
               <img id="preview-card-img" hidden alt="Ảnh xem trước của vật phẩm" class="studio-preview-img">
               <div class="studio-preview-overlays">
-                <span class="badge badge--waiting">CHỜ MỞ SÀN</span>
+                <span class="badge badge--waiting">SẮP MỞ SÀN</span>
                 <span class="studio-preview-pin">#MÃ PIN 6 SỐ</span>
               </div>
+              <span id="preview-photo-count" class="studio-preview-photo-count font-mono" hidden>1 ảnh</span>
             </div>
 
             <!-- Body Content -->
             <div class="studio-preview-body">
               <div>
-                <div id="preview-card-category" class="studio-preview-cat">ĐỒNG HỒ CAO CẤP &amp; CỔ ĐIỂN</div>
+                <div id="preview-card-category" class="studio-preview-cat">Đồng hồ cao cấp &amp; cổ điển</div>
                 <h3 id="preview-card-title" class="studio-preview-title">
                   Patek Philippe Nautilus 5711/1R Rose Gold 18K
                 </h3>
               </div>
 
               <div class="studio-preview-specs">
-                <span id="preview-tag-century">2023</span>
+                <span id="preview-tag-century">Automatic Calibre 324 S C</span>
                 <span>&bull;</span>
-                <span id="preview-tag-origin">Chính Hãng</span>
+                <span id="preview-tag-origin">40 mm</span>
               </div>
 
               <div class="studio-preview-price-row">
                 <div>
                   <div class="studio-preview-label">Giá khởi điểm</div>
-                  <div id="preview-card-price" class="font-mono text-emerald studio-preview-price">1.500.000.000 ₫</div>
+                  <div id="preview-card-price" class="font-mono studio-gold-text studio-preview-price">1.500.000.000 ₫</div>
                 </div>
                 <div class="studio-preview-deposit-col">
                   <div class="studio-preview-label">Cọc (15%)</div>

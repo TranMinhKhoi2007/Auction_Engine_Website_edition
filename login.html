@@ -59,15 +59,15 @@
       </div>
     </a>
 
-    <a href="welcome.html" class="btn btn--outline btn--sm flex items-center gap-1 auth-back-welcome">
+    <a href="index.html" class="btn btn--outline btn--sm flex items-center gap-1 auth-back-welcome">
       <span>&larr;</span>
-      <span>Cổng Khán Phòng (Welcome)</span>
+      <span>Quay lại Trang Chủ</span>
     </a>
   </header>
 
   <!-- MAIN BODY: Auth Card -->
   <main class="auth-page__body">
-    <aside class="collection-cover collection-login" data-gallery-start="0" aria-label="Ảnh bộ sưu tập"><div class="collection-images" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="/assets/images/patek_nautilus_profile-small.webp"><img class="current" src="/assets/images/patek_nautilus_profile.webp" srcset="/assets/images/patek_nautilus_profile-small.webp 520w, /assets/images/patek_nautilus_profile.webp 1200w" sizes="(max-width: 760px) 100vw, 63vw" alt=""></picture></div><div class="collection-controls" aria-label="Điều khiển ảnh bìa"></div></aside>
+    <aside class="collection-cover collection-login" data-gallery-start="0" aria-label="Ảnh bộ sưu tập"><div class="collection-ambient" aria-hidden="true" style="--scene-image: url('/assets/images/patek_nautilus_profile-small.webp');"></div><div class="collection-images" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="/assets/images/patek_nautilus_profile-small.webp"><img class="current" style="--focal: 52% 48%;" src="/assets/images/patek_nautilus_profile.webp" srcset="/assets/images/patek_nautilus_profile-small.webp 520w, /assets/images/patek_nautilus_profile.webp 1200w" sizes="(max-width: 760px) 100vw, 60vw" alt=""></picture></div><div class="collection-controls" aria-label="Điều khiển ảnh bìa"></div></aside>
     <div class="auth-card">
 
       <!-- Card Header -->
@@ -105,7 +105,7 @@
 
         <!-- PANEL 1: ĐĂNG NHẬP -->
         <div class="auth-panel auth-panel--active" id="auth-panel-login">
-          <form id="form-login" class="auth-form">
+          <form id="form-login" class="auth-form" novalidate>
             <div class="form-group auth-form-group">
               <label class="form-label" for="login-email">Email, mã thẻ hoặc tên đăng nhập</label>
               <input
@@ -113,8 +113,8 @@
                 id="login-email"
                 class="form-control"
                 placeholder="Email, #PD-6651 hoặc admin"
-                required
               />
+              <div class="auth-field-error" id="error-login-email" role="alert"></div>
             </div>
 
             <div class="form-group auth-form-group">
@@ -122,21 +122,25 @@
                 <label class="form-label auth-label--flush" for="login-password">Mật khẩu</label>
                 <a href="javascript:void(0)" onclick="switchAuthTab('forgot')" class="auth-link">Quên mật khẩu?</a>
               </div>
-              <input
-                type="password"
-                id="login-password"
-                class="form-control"
-                placeholder="Nhập mật khẩu của bạn..."
-                required
-              />
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  class="form-control"
+                  placeholder="Nhập mật khẩu của bạn..."
+                />
+                <button type="button" class="password-toggle-btn" data-toggle-target="login-password" aria-label="Hiển thị mật khẩu" aria-pressed="false" title="Hiển thị mật khẩu">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+              <div class="auth-field-error" id="error-login-password" role="alert"></div>
             </div>
 
-            <div class="flex items-center justify-between auth-remember-row">
+            <div class="flex items-center auth-remember-row">
               <label class="flex items-center gap-2 auth-remember-label">
                 <input type="checkbox" id="chk-remember" checked class="auth-remember-chk">
-                <span>Ghi nhớ phiên đăng nhập</span>
+                <span>Ghi nhớ đăng nhập</span>
               </label>
-              <span class="text-muted">Lưu bảo mật trên thiết bị</span>
             </div>
 
             <button type="submit" class="btn btn--gold btn--lg auth-submit-btn">
@@ -154,7 +158,7 @@
 
         <!-- PANEL 2: ĐĂNG KÝ MỚI -->
         <div class="auth-panel" id="auth-panel-register">
-          <form id="form-register" class="auth-form auth-form--compact">
+          <form id="form-register" class="auth-form auth-form--compact" novalidate>
             <div class="form-group auth-form-group">
               <label class="form-label" for="reg-fullname">Họ và Tên Của Bạn:</label>
               <input
@@ -162,8 +166,8 @@
                 id="reg-fullname"
                 class="form-control"
                 placeholder="Ví dụ: Hoàng Long"
-                required
               />
+              <div class="auth-field-error" id="error-reg-fullname" role="alert"></div>
             </div>
 
             <div class="form-group auth-form-group">
@@ -173,32 +177,38 @@
                 id="reg-email"
                 class="form-control"
                 placeholder="hoanglong@collector.io"
-                required
               />
+              <div class="auth-field-error" id="error-reg-email" role="alert"></div>
             </div>
 
             <div class="form-group auth-form-group">
               <label class="form-label" for="reg-password">Mật Khẩu:</label>
-              <input
-                type="password"
-                id="reg-password"
-                class="form-control"
-                placeholder="Tối thiểu 6 ký tự..."
-                required
-              />
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="reg-password"
+                  class="form-control"
+                  placeholder="Tối thiểu 6 ký tự..."
+                />
+                <button type="button" class="password-toggle-btn" data-toggle-target="reg-password" aria-label="Hiển thị mật khẩu" aria-pressed="false" title="Hiển thị mật khẩu">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+              <div class="auth-field-error" id="error-reg-password" role="alert"></div>
             </div>
 
             <div class="form-group auth-form-group">
               <label class="form-label" for="reg-balance">Hạn Mức Ví Khởi Tạo (VNĐ):</label>
               <input
                 type="text"
+                inputmode="numeric"
                 id="reg-balance"
                 class="form-control font-mono"
-                value="1.000.000.000"
-                placeholder="Ví dụ: 500.000.000 hoặc 1.000.000.000"
-                required
+                value="1000000000"
+                placeholder="Ví dụ: 500000000 hoặc 1000000000"
               />
-              <div class="auth-field-hint">
+              <div class="auth-field-error" id="error-reg-balance" role="alert"></div>
+              <div class="auth-field-hint" id="reg-balance-hint">
                 Tự do nhập số tiền muốn nạp ban đầu vào ví để trải nghiệm đặt cọc và đấu giá.
               </div>
             </div>
@@ -315,11 +325,6 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- Card Footer -->
-      <div class="auth-card__footer">
-        Cơ chế bảo mật Escrow • Ký quỹ minh bạch • Không spam quảng cáo
       </div>
 
     </div>

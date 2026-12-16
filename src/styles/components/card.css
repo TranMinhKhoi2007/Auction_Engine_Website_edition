@@ -53,12 +53,26 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  right: 52px;
+  right: 10px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 6px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 4;
+}
+
+.lot-card__media-control {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.lot-card__list-control {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .lot-card__badges {
@@ -70,10 +84,7 @@
 
 /* Circular Heart Watchlist Button (Fixed 34x34, zero horizontal oval padding) */
 .lot-card-heart-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  left: auto;
+  position: relative;
   z-index: 6;
   width: 34px;
   height: 34px;
@@ -113,26 +124,100 @@
   stroke: #DC2626 !important;
 }
 
-/* Admin quick delete inside media container */
+/* Matched 1:1 in height, padding, font-size, and radius with .lot-card__top-overlay .badge */
+.lot-card-own-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  color: #E4E4E7;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Inline variants used inside horizontal list-view meta row */
+.lot-card-own-badge--inline {
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="light"] .lot-card-own-badge--inline {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.lot-card-heart-btn--inline {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lot-card-heart-btn--inline svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.lot-card-heart-btn--inline:hover,
+.lot-card-heart-btn--inline.active {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #EF4444;
+}
+
+/* Admin quick delete inside media container (soft dark-glass style matching status badges) */
 .lot-card-admin-del-btn {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  bottom: 10px;
+  right: 10px;
   z-index: 6;
-  background: rgba(220, 38, 38, 0.92);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(15, 15, 18, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #F87171;
+  border: 1px solid rgba(248, 113, 113, 0.42);
   border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 0.68rem;
-  font-weight: 700;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  gap: 5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
   white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.lot-card-admin-del-btn:hover {
+  background: rgba(127, 29, 29, 0.88);
+  border-color: rgba(248, 113, 113, 0.75);
+  color: #FECACA;
+  transform: translateY(-1px);
 }
 
 .lot-card-admin-del-btn svg {
@@ -149,6 +234,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .lot-card__meta-row {
@@ -160,6 +246,14 @@
   min-width: 0;
 }
 
+.lot-card__meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
 .lot-card__meta-row .lot-card__category {
   font-size: 0.76rem;
   font-weight: 700;
@@ -168,6 +262,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+
+.lot-card__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lot-card__likes-icon {
+  width: 13px !important;
+  height: 13px !important;
+  fill: none;
+  stroke: #EF4444;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .lot-card-pin-badge {
@@ -204,16 +321,17 @@
   color: var(--accent-primary);
 }
 
-/* Data strip: left-aligned content throughout */
+/* Data strip: balanced 2-column grid with guaranteed gap */
 .lot-card__data-strip {
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 4px;
   margin-top: auto;
   margin-bottom: 12px;
   text-align: left;
@@ -229,33 +347,56 @@
 }
 
 .lot-card__data-timer-col {
+  align-items: flex-end;
+  text-align: right;
   flex-shrink: 0;
 }
 
 .lot-card__data-label {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
   margin-bottom: 2px;
+  white-space: nowrap;
 }
 
 .lot-card__price {
-  font-size: 0.88rem;
+  font-size: clamp(0.78rem, 0.85vw, 0.86rem);
   font-weight: 800;
   line-height: 1.25;
-  color: #10B981;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .lot-card__timer {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.25;
   white-space: nowrap;
+}
+
+.lot-card__timer--muted {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+@container (max-width: 245px) {
+  .lot-card__data-strip {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .lot-card__data-timer-col {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 .lot-card__action-btn {
@@ -265,12 +406,38 @@
   font-weight: 700;
   text-align: center;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   transition: all var(--transition-fast);
   text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+
+.lot-card__action-btn--ended {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #CBD5E1;
+  font-weight: 600;
+}
+
+.lot-card__action-btn--ended:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .lot-card__action-btn--ended {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .lot-card__action-btn--ended:hover {
+  background: rgba(24, 22, 19, 0.06);
+  border-color: rgba(24, 22, 19, 0.28);
+  color: var(--text-primary);
 }
 
 /* Responsive Compact 2-Column Mobile Card Layout */
@@ -286,31 +453,31 @@
   .lot-card__top-overlay {
     top: 6px !important;
     left: 6px !important;
-    right: 44px !important;
+    right: 6px !important;
+    gap: 4px !important;
   }
 
-  .lot-card__top-overlay .badge {
+  .lot-card__top-overlay .badge,
+  .lot-card__top-overlay .lot-card-own-badge {
     font-size: 0.56rem !important;
-    padding: 2px 5px !important;
-    letter-spacing: 0 !important;
+    padding: 3px 6px !important;
+    letter-spacing: 0.01em !important;
     line-height: 1.15 !important;
+    border-radius: 5px !important;
   }
 
   .lot-card-heart-btn {
-    top: 6px !important;
-    right: 6px !important;
-    left: auto !important;
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    min-height: 32px !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
     padding: 0 !important;
     border-radius: 50% !important;
   }
 
   .lot-card-heart-btn svg {
-    width: 14px !important;
-    height: 14px !important;
+    width: 13px !important;
+    height: 13px !important;
   }
 
   .lot-card-admin-del-btn {
@@ -334,17 +501,32 @@
   }
 
   .lot-card__meta-row {
-    gap: 4px !important;
+    gap: 6px !important;
     margin-bottom: 4px !important;
   }
 
   .lot-card__meta-row .lot-card__category {
-    font-size: 0.64rem !important;
+    font-size: 0.66rem !important;
   }
 
+  .lot-card__meta-left {
+    gap: 6px !important;
+    justify-content: space-between;
+  }
+
+  .lot-card__likes {
+    font-size: 0.64rem !important;
+    gap: 2px !important;
+  }
+
+  .lot-card__likes-icon {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  /* Hide #PIN badge on mobile cards to keep Category + Likes readable */
   .lot-card-pin-badge {
-    font-size: 0.56rem !important;
-    padding: 1px 5px !important;
+    display: none !important;
   }
 
   .lot-card__title {
@@ -356,16 +538,16 @@
   }
 
   .lot-card__data-strip {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     text-align: left !important;
-    gap: 4px !important;
+    row-gap: 4px !important;
+    column-gap: 0 !important;
     margin-bottom: 8px !important;
     padding: 6px 8px !important;
   }
 
-  .lot-card__data-col {
+  .lot-card__data-col,
+  .lot-card__data-timer-col {
     width: 100%;
     align-items: flex-start !important;
     text-align: left !important;

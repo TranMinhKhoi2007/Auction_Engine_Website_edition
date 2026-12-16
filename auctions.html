@@ -32,6 +32,12 @@
         <span class="catalog-breadcrumb__current">Danh Mục Đấu Giá</span>
       </nav>
 
+      <!-- Semantic Page Heading -->
+      <header class="catalog-page-header">
+        <h1 class="catalog-page-title">Khám phá &amp; lọc phiên đấu giá</h1>
+        <p class="catalog-page-subtitle">Tra cứu toàn bộ hiện vật đang diễn ra, sắp khai mạc và đã chốt giá trên sàn AUCTIONENGINE.</p>
+      </header>
+
       <!-- Mobile Filter Toggle Button -->
       <div class="filter-mobile-toggle-bar" id="btn-toggle-mobile-filter" onclick="window.toggleMobileFilters()">
         <span>
@@ -76,23 +82,23 @@
             <div class="filter-checkbox-list">
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="cat" value="watches" checked class="filter-checkbox-input">
-                <span>Đồng Hồ Cao Cấp &amp; Cổ Điển</span>
+                <span>Đồng hồ cao cấp &amp; cổ điển</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="cat" value="hypercars" checked class="filter-checkbox-input">
-                <span>Siêu xe &amp; Mô tô hiếm</span>
+                <span>Siêu xe &amp; xe cổ điển</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="cat" value="tech" checked class="filter-checkbox-input">
-                <span>Công nghệ &amp; Bản mẫu</span>
+                <span>Thiết bị công nghệ</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="cat" value="art" checked class="filter-checkbox-input">
-                <span>Tranh Nghệ Thuật</span>
+                <span>Tranh nghệ thuật</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="cat" value="antiques" checked class="filter-checkbox-input">
-                <span>Đồ Cổ &amp; Cổ Vật</span>
+                <span>Đồ cổ &amp; cổ vật</span>
               </label>
             </div>
           </div>
@@ -105,17 +111,14 @@
             <div class="filter-checkbox-list">
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="status" value="LIVE" checked class="filter-checkbox-input">
-                <span class="badge badge--live filter-status-badge">LIVE</span>
                 <span>Đang diễn ra</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="status" value="WAITING" checked class="filter-checkbox-input">
-                <span class="badge badge--waiting filter-status-badge">WAITING</span>
                 <span>Chờ khai mạc</span>
               </label>
               <label class="flex items-center gap-2 filter-checkbox-label">
                 <input type="checkbox" name="status" value="ENDED" checked class="filter-checkbox-input">
-                <span class="badge badge--ended filter-status-badge">ENDED</span>
                 <span>Đã kết thúc</span>
               </label>
             </div>
@@ -127,9 +130,9 @@
               Khoảng giá (VNĐ)
             </h4>
             <div class="filter-price-row">
-              <input type="number" id="filter-price-min" class="form-control filter-price-input" placeholder="Tối thiểu" value="0">
+              <input type="text" inputmode="numeric" autocomplete="off" id="filter-price-min" class="form-control filter-price-input" placeholder="Tối thiểu" value="0">
               <span class="filter-price-sep">-</span>
-              <input type="number" id="filter-price-max" class="form-control filter-price-input" placeholder="Không giới hạn" value="">
+              <input type="text" inputmode="numeric" autocomplete="off" id="filter-price-max" class="form-control filter-price-input" placeholder="Tối đa" value="">
             </div>
           </div>
         </aside>
@@ -149,6 +152,7 @@
               <div class="flex items-center gap-2">
                 <label for="catalog-sort-select" class="catalog-sort-label">Sắp xếp:</label>
                 <select id="catalog-sort-select" class="form-control catalog-sort-select">
+                  <option value="default" selected>Mặc định</option>
                   <option value="endingSoonest">Sắp kết thúc sớm nhất</option>
                   <option value="priceDesc">Giá cao nhất</option>
                   <option value="priceAsc">Giá thấp nhất</option>
@@ -169,23 +173,23 @@
 
           <!-- Interactive Category Pills -->
           <div class="category-pills-bar">
-            <button type="button" class="btn-cat-pill active" data-cat="all" data-label="Tất Cả">
-              Tất Cả
+            <button type="button" class="btn-cat-pill active" data-cat="all" data-label="Tất cả">
+              Tất cả
             </button>
-            <button type="button" class="btn-cat-pill" data-cat="watches" data-label="Đồng Hồ Cao Cấp & Cổ Điển">
-              Đồng Hồ Cao Cấp &amp; Cổ Điển
+            <button type="button" class="btn-cat-pill" data-cat="watches" data-label="Đồng hồ cao cấp & cổ điển">
+              Đồng hồ cao cấp &amp; cổ điển
             </button>
-            <button type="button" class="btn-cat-pill" data-cat="hypercars" data-label="Siêu Xe & Xe Cổ Điển">
-              Siêu Xe &amp; Xe Cổ Điển
+            <button type="button" class="btn-cat-pill" data-cat="hypercars" data-label="Siêu xe & xe cổ điển">
+              Siêu xe &amp; xe cổ điển
             </button>
-            <button type="button" class="btn-cat-pill" data-cat="tech" data-label="Công Nghệ & Bản Mẫu">
-              Công Nghệ &amp; Bản Mẫu
+            <button type="button" class="btn-cat-pill" data-cat="tech" data-label="Thiết bị công nghệ">
+              Thiết bị công nghệ
             </button>
-            <button type="button" class="btn-cat-pill" data-cat="art" data-label="Tranh Nghệ Thuật">
-              Tranh Nghệ Thuật
+            <button type="button" class="btn-cat-pill" data-cat="art" data-label="Tranh nghệ thuật">
+              Tranh nghệ thuật
             </button>
-            <button type="button" class="btn-cat-pill" data-cat="antiques" data-label="Đồ Cổ & Cổ Vật">
-              Đồ Cổ &amp; Cổ Vật
+            <button type="button" class="btn-cat-pill" data-cat="antiques" data-label="Đồ cổ & cổ vật">
+              Đồ cổ &amp; cổ vật
             </button>
           </div>
 

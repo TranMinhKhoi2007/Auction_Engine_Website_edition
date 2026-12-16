@@ -10,12 +10,21 @@ import '../../styles/pages/login.css';
 
 import { finishAuthentication } from '../core/auth-navigation.js';
 import { AureliaApp } from '../core/state.js';
-import { authService } from '../core/auth.js';
-import { showToast, getLotStatus, maskSecureEmail, generateFallbackSVG } from '../core/utils.js';
-import { formatCurrency, formatUSD, formatCountdown, formatDate } from '../core/formatters.js';
+import { showToast } from '../core/utils.js';
+import { formatCurrency } from '../core/formatters.js';
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
 import { renderModals } from '../components/modals/index.js';
+import {
+  attachNumericNormalizeInput,
+  normalizeLeadingZerosNumeric,
+  createAuthValidatorMap,
+  setFieldError,
+  validateFormFields,
+  bindValidationListeners,
+  clearContainerValidation,
+  bindPasswordToggles
+} from '../utils/auth-validation.js';
 
 // Initialize standard DOM shell if elements exist
 function initPageShell() {
@@ -35,8 +44,18 @@ if (document.readyState === 'loading') {
 (function() {
     })();
 
+    const LOGIN_FIELD_VALIDATORS = createAuthValidatorMap({
+      loginEmailId: 'login-email',
+      loginPasswordId: 'login-password',
+      regFullnameId: 'reg-fullname',
+      regEmailId: 'reg-email',
+      regPasswordId: 'reg-password',
+      regBalanceId: 'reg-balance'
+    });
+
     // 1. Quản lý chuyển đổi Tabs
     function switchAuthTab(tabName) {
+      clearContainerValidation(['#form-login', '#form-register']);
       document.querySelectorAll('.auth-tab-trigger').forEach(btn => {
         btn.classList.remove('auth-tab-trigger--active');
       });
@@ -102,9 +121,26 @@ if (document.readyState === 'loading') {
       if (curr && params.get('logout') !== 'true') finishAuthentication();
     });
 
+    bindPasswordToggles(document);
+    bindValidationListeners(LOGIN_FIELD_VALIDATORS);
+    const regBalanceInput = document.getElementById('reg-balance');
+    const regBalanceHint = document.getElementById('reg-balance-hint');
+    attachNumericNormalizeInput(regBalanceInput, (normalized) => {
+      if (regBalanceHint) {
+        const val = Number(normalized);
+        regBalanceHint.textContent = val > 0
+          ? `Số dư khởi tạo: ${formatCurrency(val)}`
+          : 'Tự do nhập số tiền muốn nạp ban đầu vào ví để trải nghiệm đặt cọc và đấu giá.';
+      }
+      if (regBalanceInput && regBalanceInput.classList.contains('is-invalid')) {
+        validateFormFields(['reg-balance'], LOGIN_FIELD_VALIDATORS);
+      }
+    });
+
     // 4. Xử lý Form Đăng Nhập
     document.getElementById('form-login').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!validateFormFields(['login-email', 'login-password'], LOGIN_FIELD_VALIDATORS)) return;
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-password').value.trim();
 
@@ -117,21 +153,22 @@ if (document.readyState === 'loading') {
         }
         finishAuthentication();
       } else {
-        showToast('Đăng nhập thất bại', (res && res.message) || 'Thông tin tài khoản không chính xác.', 'error');
+        setFieldError(document.getElementById('login-password'), (res && res.message) || 'Thông tin tài khoản không chính xác.');
       }
     });
 
     // 5. Xử lý Form Đăng Ký
     document.getElementById('form-register').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!validateFormFields(['reg-fullname', 'reg-email', 'reg-password', 'reg-balance'], LOGIN_FIELD_VALIDATORS)) return;
       const name = document.getElementById('reg-fullname').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const pass = document.getElementById('reg-password').value.trim();
 
       const store = window.AureliaApp || window.AuctionStore || window.dbService;
       if (!store) return;
-      const balRaw = document.getElementById('reg-balance') ? document.getElementById('reg-balance').value : '';
-      const balance = Number(String(balRaw).replace(/[^0-9]/g, '')) || 1000000000;
+      const normalized = normalizeLeadingZerosNumeric(document.getElementById('reg-balance')?.value);
+      const balance = Number(normalized) || 0;
       const res = store.register(name, email, pass, balance);
       if (res && res.success) {
         if (window.showToast) {

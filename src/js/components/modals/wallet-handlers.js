@@ -1,58 +1,17 @@
 /**
  * AUCTION ENGINE - WALLET & ESCROW MODAL HANDLERS
- * Handles Wallet Top-Up, Withdraw, and 15% Escrow Custody deposit submissions.
+ * Handles Wallet Top-Up and 15% Escrow Custody deposit submissions.
  */
 
 import { showToast } from '../../core/utils.js';
+import {
+  attachNumericNormalizeInput,
+  normalizeLeadingZerosNumeric,
+  validatePositiveAmount,
+  setFieldError
+} from '../../utils/auth-validation.js';
 
 let pendingDepositRoomId = null;
-
-function broadcastEscrowDepositMqtt(store, targetRoomId, depositResult) {
-  try {
-    const client = window.mqttClient;
-    const cleanPin = String(targetRoomId || '').replace(/[^0-9]/g, '');
-    const topic = window.mqttTopic || ('aurelia/auction/room/' + cleanPin);
-    const u = store.getCurrentUser();
-    const depObj = depositResult.deposit || {};
-    const depPayload = {
-      id: depObj.id || ('dep-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
-      roomId: targetRoomId,
-      uid: depObj.uid || (u ? u.uid : 'usr-cust'),
-      fullName: depObj.fullName || depObj.userName || (u ? u.fullName : 'Nhà Sưu Tầm'),
-      userName: depObj.fullName || depObj.userName || (u ? u.fullName : 'Nhà Sưu Tầm'),
-      paddleId: depObj.paddleId || (u ? u.paddleId : '#PD-0000'),
-      amount: depObj.amount || 150000,
-      status: depObj.status || 'LOCKED',
-      timestamp: depObj.timestamp || Date.now()
-    };
-
-    if (client && client.connected) {
-      client.publish(topic, JSON.stringify({
-        type: 'NEW_DEPOSIT',
-        senderId: window.mqttClientId || ('ae_client_' + Date.now()),
-        roomId: targetRoomId,
-        deposit: depPayload
-      }), { qos: 1 });
-    } else if (typeof mqtt !== 'undefined' && typeof mqtt.connect === 'function') {
-      const tempC = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-        clientId: 'ae_dep_' + Math.random().toString(16).substring(2, 8),
-        clean: true
-      });
-      tempC.on('connect', function() {
-        tempC.publish(topic, JSON.stringify({
-          type: 'NEW_DEPOSIT',
-          senderId: 'ae_dep_sender',
-          roomId: targetRoomId,
-          deposit: depPayload
-        }), { qos: 1 }, function() {
-          setTimeout(function() { tempC.end(); }, 1200);
-        });
-      });
-    }
-  } catch (e) {
-    console.warn('[MQTT Deposit Broadcast Error]:', e);
-  }
-}
 
 export function bindWalletAndEscrowEvents() {
   const confirmDepositBtn = document.getElementById('btn-confirm-submit-deposit');
@@ -90,7 +49,6 @@ export function bindWalletAndEscrowEvents() {
             );
           }
         }
-        broadcastEscrowDepositMqtt(store, targetRoomId, res);
         window.closeModal('modal-escrow-deposit');
         if (typeof window.renderRoom === 'function') {
           window.renderRoom();
@@ -123,11 +81,16 @@ export function bindWalletAndEscrowEvents() {
   const walletPreviewText = document.getElementById('wallet-preview-text');
   const submitWalletTopupBtn = document.getElementById('btn-submit-wallet-topup');
 
-  if (walletCustomInput && walletPreviewText) {
-    walletCustomInput.addEventListener('input', () => {
-      const val = Number(walletCustomInput.value);
+  if (walletCustomInput) {
+    attachNumericNormalizeInput(walletCustomInput, (normalized) => {
+      const val = Number(normalized);
       const store = window.AureliaApp || window.AuctionStore || window.dbService;
-      walletPreviewText.textContent = val > 0 && store ? `Số tiền sẽ nạp: ${store.formatCurrency(val)}` : '';
+      if (walletPreviewText) {
+        walletPreviewText.textContent = val > 0 && store ? `Số tiền sẽ nạp: ${store.formatCurrency(val)}` : '';
+      }
+      if (walletCustomInput.classList.contains('is-invalid')) {
+        setFieldError(walletCustomInput, validatePositiveAmount(normalized, 'Số tiền nạp'));
+      }
     });
   }
 
@@ -135,55 +98,33 @@ export function bindWalletAndEscrowEvents() {
     btn.addEventListener('click', () => {
       const amt = Number(btn.getAttribute('data-amt'));
       if (walletCustomInput) {
-        const curr = Number(walletCustomInput.value) || 0;
-        walletCustomInput.value = curr + amt;
+        const curr = Number(normalizeLeadingZerosNumeric(walletCustomInput.value)) || 0;
+        const nextNormalized = normalizeLeadingZerosNumeric(String(curr + amt));
+        walletCustomInput.value = nextNormalized;
+        setFieldError(walletCustomInput, '');
         const store = window.AureliaApp || window.AuctionStore || window.dbService;
         if (walletPreviewText && store) {
-          walletPreviewText.textContent = `Số tiền sẽ nạp: ${store.formatCurrency(Number(walletCustomInput.value))}`;
+          walletPreviewText.textContent = `Số tiền sẽ nạp: ${store.formatCurrency(Number(nextNormalized))}`;
         }
       }
     });
   });
 
-  const btnWithdraw = document.getElementById('btn-submit-withdraw-confirm');
-  const withdrawInput = document.getElementById('withdraw-custom-input');
-  const withdrawPreview = document.getElementById('withdraw-preview-text');
-
-  if (withdrawInput && withdrawPreview) {
-    withdrawInput.addEventListener('input', () => {
-      const val = Number(withdrawInput.value);
-      const store = window.AureliaApp || window.AuctionStore;
-      withdrawPreview.textContent = val > 0 && store ? `Số tiền sẽ rút: -${store.formatCurrency(val)}` : '';
-    });
-  }
-
-  if (btnWithdraw) {
-    btnWithdraw.addEventListener('click', () => {
-      const amt = Number(withdrawInput ? withdrawInput.value : 0);
-      if (!amt || amt <= 0) {
-        showToast('Thiếu số tiền', 'Vui lòng nhập số tiền hợp lệ muốn rút!', 'warning');
-        return;
-      }
-      const store = window.AureliaApp || window.AuctionStore;
-      const res = store.withdrawWallet ? store.withdrawWallet(amt) : null;
-      if (res && res.success) {
-        window.closeModal('modal-withdraw');
-        showToast('Đã cập nhật ví thử nghiệm', `Đã trừ ${store.formatCurrency(amt)}. Số dư còn lại: ${store.formatCurrency(res.balance)}`, 'success', 4000);
-        if (typeof window.renderDashboardContent === 'function') window.renderDashboardContent();
-        if (typeof window.renderHeader === 'function') window.renderHeader();
-      } else {
-        showToast('Rút Tiền Thất Bại', (res && res.message) || 'Số dư không đủ!', 'error', 4000);
-      }
-    });
-  }
-
   if (submitWalletTopupBtn) {
     submitWalletTopupBtn.addEventListener('click', () => {
-      const amt = Number(walletCustomInput?.value);
-      if (!amt || amt <= 0) {
-        showToast('Thiếu số tiền', 'Vui lòng nhập hoặc chọn số tiền bạn muốn nạp vào ví!', 'warning');
+      const normalized = normalizeLeadingZerosNumeric(walletCustomInput?.value);
+      if (walletCustomInput && walletCustomInput.value !== normalized) {
+        walletCustomInput.value = normalized;
+      }
+      const err = validatePositiveAmount(normalized, 'Số tiền nạp');
+      if (err) {
+        setFieldError(walletCustomInput, err);
+        walletCustomInput?.focus();
+        showToast('Số tiền chưa hợp lệ', err, 'warning');
         return;
       }
+      const amt = Number(normalized) || 0;
+      setFieldError(walletCustomInput, '');
       const store = window.AureliaApp || window.AuctionStore || window.dbService;
       if (!store) return;
       const res = store.topupWallet(amt);
@@ -203,22 +144,6 @@ export function bindWalletAndEscrowEvents() {
 }
 
 export function setupWalletHandlers() {
-  window.openWithdrawModal = function() {
-    const store = window.AureliaApp || window.AuctionStore;
-    const user = store ? store.getCurrentUser() : null;
-    if (!user) {
-      if (window.openAuthModal) window.openAuthModal('login');
-      return;
-    }
-    const el = document.getElementById('modal-withdraw-avail-val');
-    if (el) el.textContent = store.formatCurrency(user.walletAvailable || 0);
-    const input = document.getElementById('withdraw-custom-input');
-    if (input) input.value = '';
-    const prev = document.getElementById('withdraw-preview-text');
-    if (prev) prev.textContent = '';
-    window.openModal('modal-withdraw');
-  };
-
   window.openWalletModal = function() {
     const store = window.AureliaApp || window.AuctionStore || window.dbService;
     const user = store ? store.getCurrentUser() : null;
@@ -235,7 +160,10 @@ export function setupWalletHandlers() {
       return;
     }
     const input = document.getElementById('wallet-custom-input');
-    if (input) input.value = '';
+    if (input) {
+      input.value = '';
+      setFieldError(input, '');
+    }
     const preview = document.getElementById('wallet-preview-text');
     if (preview) preview.textContent = '';
     window.openModal('wallet-modal');
@@ -258,9 +186,18 @@ export function setupWalletHandlers() {
     if (!room) return;
 
     const needed = room.depositAmount || Math.round(room.startPrice * 0.15);
+    const available = Number(user.walletAvailable || 0);
+    const remaining = available - Number(needed || 0);
     document.getElementById('deposit-modal-lot-price').textContent = store.formatCurrency(room.startPrice);
     document.getElementById('deposit-modal-amount-needed').textContent = store.formatCurrency(needed);
-    document.getElementById('deposit-modal-user-balance').textContent = store.formatCurrency(user.walletAvailable);
+    document.getElementById('deposit-modal-user-balance').textContent = store.formatCurrency(available);
+    const remainingEl = document.getElementById('deposit-modal-remaining-balance');
+    if (remainingEl) {
+      remainingEl.textContent = remaining >= 0
+        ? store.formatCurrency(remaining)
+        : ('Thiếu ' + store.formatCurrency(Math.abs(remaining)));
+      remainingEl.classList.toggle('is-insufficient', remaining < 0);
+    }
 
     window.openModal('modal-escrow-deposit');
   };

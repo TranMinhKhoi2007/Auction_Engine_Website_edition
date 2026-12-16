@@ -4,12 +4,10 @@
   <script src="/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Immediate Theme Initializer (Prevents Theme Flash & Enforces Persistence) -->
 
-  <meta name="description" content="Quy chuẩn đấu giá trực tuyến, cơ chế bảo vệ giá Anti-Sniping, bảo chứng Escrow 15% và tiêu chuẩn giám định độc lập tại AUCTIONENGINE.">
-  <title>Quy Chuẩn Đấu Giá • AUCTIONENGINE</title>
+  <meta name="description" content="Hướng dẫn tham gia đấu giá, quy trình ký quỹ Escrow 15%, cơ chế gia hạn Anti-Sniping (+30s) và câu hỏi thường gặp tại AUCTIONENGINE.">
+  <title>Hướng Dẫn &amp; Quy Chuẩn Đấu Giá • AUCTIONENGINE</title>
 
-  <!-- Standard Swiss Editorial Design System Stylesheets -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/base.css">
@@ -21,180 +19,296 @@
   <!-- Header Root -->
   <div id="site-header-root"></div>
 
-  <!-- MAIN GUIDE CONTENT -->
+  <!-- MAIN EDITORIAL DOCUMENTATION -->
   <main class="guide-main">
-    <div class="container container--wide">
+    <div class="container guide-container">
 
       <!-- Breadcrumb -->
       <nav aria-label="Breadcrumb" class="guide-breadcrumb">
         <a href="index.html" class="guide-breadcrumb__link">AUCTIONENGINE</a>
-        <span class="guide-breadcrumb__sep">/</span>
-        <span class="guide-breadcrumb__current">Quy Chuẩn Thẩm Định &amp; Đấu Giá</span>
+        <span class="guide-breadcrumb__sep" aria-hidden="true">/</span>
+        <span class="guide-breadcrumb__current">Hướng dẫn &amp; Quy chuẩn</span>
       </nav>
 
-      <!-- Section Header -->
-      <div class="guide-header">
-        <div class="guide-eyebrow">
-          BẢO CHỨNG PHÁP LÝ &amp; QUY CHUẨN QUỐC TẾ
-        </div>
-        <h1 class="guide-title">
-          Quy Chuẩn Vận Hành Sàn Đấu Giá AUCTIONENGINE
-        </h1>
+      <!-- Minimal Editorial Header -->
+      <header class="guide-header">
+        <p class="guide-eyebrow">Trung tâm hướng dẫn</p>
+        <h1 class="guide-title">Hướng dẫn &amp; Quy chuẩn đấu giá</h1>
         <p class="guide-subtitle">
-          AUCTIONENGINE Fine Auctions thiết lập chuẩn mực giao dịch minh bạch dành cho tài sản giá trị cao với cơ chế gia hạn thời gian thực Anti-Sniping, tài khoản bảo chứng Escrow 15% và biên bản xác nhận điện tử.
+          Tóm tắt quy trình tham gia phiên, cơ chế ký quỹ Escrow 15%, gia hạn chống cướp cò Anti-Sniping và những câu hỏi thường gặp trên AuctionEngine.
         </p>
+      </header>
+
+      <!-- Mobile / Tablet Horizontal Jump Bar -->
+      <nav class="guide-mobile-toc" aria-label="Điều hướng nhanh mục hướng dẫn">
+        <a href="#how-to-bid" class="guide-mobile-toc__pill is-active" data-toc-link="how-to-bid">Cách tham gia</a>
+        <a href="#escrow" class="guide-mobile-toc__pill" data-toc-link="escrow">Ký quỹ Escrow</a>
+        <a href="#anti-sniping" class="guide-mobile-toc__pill" data-toc-link="anti-sniping">Anti-Sniping</a>
+        <a href="#appraisal" class="guide-mobile-toc__pill" data-toc-link="appraisal">Kiểm tra vật phẩm</a>
+        <a href="#faq" class="guide-mobile-toc__pill" data-toc-link="faq">Câu hỏi thường gặp</a>
+      </nav>
+
+      <!-- 2-Column Docs Shell: Sticky TOC (Left) + Readable Prose (Right) -->
+      <div class="guide-layout">
+        <aside class="guide-toc" id="guide-toc" aria-label="Mục lục trang hướng dẫn">
+          <div class="guide-toc__label">Trên trang này</div>
+          <ul class="guide-toc__list">
+            <li><a href="#how-to-bid" class="guide-toc__link is-active" data-toc-link="how-to-bid">1. Cách tham gia đấu giá</a></li>
+            <li><a href="#escrow" class="guide-toc__link" data-toc-link="escrow">2. Quy trình ký quỹ Escrow</a></li>
+            <li><a href="#anti-sniping" class="guide-toc__link" data-toc-link="anti-sniping">3. Cơ chế Anti-Sniping (+30s)</a></li>
+            <li><a href="#appraisal" class="guide-toc__link" data-toc-link="appraisal">4. Kiểm tra thông tin vật phẩm</a></li>
+            <li><a href="#faq" class="guide-toc__link" data-toc-link="faq">5. Câu hỏi thường gặp</a></li>
+          </ul>
+        </aside>
+
+        <div class="guide-content">
+
+          <!-- SECTION 1: HOW TO PARTICIPATE -->
+          <section class="guide-section" id="how-to-bid" aria-labelledby="heading-how-to-bid">
+            <div class="guide-section__kicker">01 &middot; Bắt đầu</div>
+            <h2 class="guide-section__title" id="heading-how-to-bid">Cách tham gia đấu giá</h2>
+            <p class="guide-section__lead">
+              Mọi phiên đấu giá trên AuctionEngine diễn ra công khai theo thời gian thực. Bạn có thể tham gia trả giá sau 4 bước cơ bản:
+            </p>
+
+            <ol class="guide-step-list">
+              <li class="guide-step-row">
+                <span class="guide-step-row__num font-mono">01</span>
+                <div class="guide-step-row__body">
+                  <h3 class="guide-step-row__title">Đăng nhập và chuẩn bị số dư ví</h3>
+                  <p class="guide-step-row__text">
+                    Đăng ký hoặc đăng nhập tài khoản để được cấp Thẻ Đấu Giá (<code>#PD-XXXX</code>). Kiểm tra số dư khả dụng trong Không Gian Cá Nhân và nạp thêm hạn mức nếu cần.
+                  </p>
+                </div>
+              </li>
+              <li class="guide-step-row">
+                <span class="guide-step-row__num font-mono">02</span>
+                <div class="guide-step-row__body">
+                  <h3 class="guide-step-row__title">Chọn phiên và nộp ký quỹ 15%</h3>
+                  <p class="guide-step-row__text">
+                    Mở phòng đấu giá từ danh mục hoặc nhập mã PIN 6 số trên thanh tiện ích. Xác nhận tạm khóa 15% giá khởi điểm vào ví Escrow để kích hoạt quyền trả giá.
+                  </p>
+                </div>
+              </li>
+              <li class="guide-step-row">
+                <span class="guide-step-row__num font-mono">03</span>
+                <div class="guide-step-row__body">
+                  <h3 class="guide-step-row__title">Theo dõi diễn biến và đặt giá</h3>
+                  <p class="guide-step-row__text">
+                    Khi chủ phòng khai mạc phiên, sử dụng các nút tăng nhanh (+1, +2, +5 bước giá) hoặc nhập trực tiếp mức giá hợp lệ cao hơn giá hiện tại tối thiểu 1 bước giá.
+                  </p>
+                </div>
+              </li>
+              <li class="guide-step-row">
+                <span class="guide-step-row__num font-mono">04</span>
+                <div class="guide-step-row__body">
+                  <h3 class="guide-step-row__title">Tất toán và nhận chứng thư sở hữu</h3>
+                  <p class="guide-step-row__text">
+                    Khi đồng hồ kết thúc hoặc chủ phòng chốt phiên, người trả giá cao nhất được xác nhận thắng thầu, tự động khấu trừ tiền cọc 15% + phần chênh lệch 85% và lưu chứng thư trong Kho Đồ Cá Nhân (Vault).
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- SECTION 2: ESCROW -->
+          <section class="guide-section" id="escrow" aria-labelledby="heading-escrow">
+            <div class="guide-section__kicker">02 &middot; Tài chính</div>
+            <h2 class="guide-section__title" id="heading-escrow">Quy trình ký quỹ Escrow 15%</h2>
+            <p class="guide-section__lead">
+              Ký quỹ Escrow 15% giá khởi điểm giúp đảm bảo mọi lượt trả giá đều có năng lực thanh toán thực tế, tránh tình trạng bỏ giá ảo.
+            </p>
+
+            <div class="guide-feature-grid">
+              <div class="guide-feature-item">
+                <h3 class="guide-feature-item__title">Tạm khóa 15% khi tham gia</h3>
+                <p class="guide-feature-item__text">
+                  Khoản tiền cọc được chuyển từ số dư khả dụng sang trạng thái tạm khóa riêng cho phiên đó. Bạn chỉ cần nộp ký quỹ một lần duy nhất cho mỗi phiên.
+                </p>
+              </div>
+              <div class="guide-feature-item">
+                <h3 class="guide-feature-item__title">Hoàn trả 100% nếu không thắng</h3>
+                <p class="guide-feature-item__text">
+                  Nếu bạn không phải người trả giá cao nhất khi phiên đóng hoặc phiên bị hủy, toàn bộ tiền cọc được tự động mở khóa về số dư khả dụng ngay lập tức.
+                </p>
+              </div>
+              <div class="guide-feature-item">
+                <h3 class="guide-feature-item__title">Khấu trừ vào giá chốt phiên</h3>
+                <p class="guide-feature-item__text">
+                  Với người thắng đấu giá, 15% tiền ký quỹ được trừ trực tiếp vào tổng giá gõ búa; ví khả dụng chỉ thanh toán phần chênh lệch 85% còn lại.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-note">
+              <strong>Lưu ý về giới hạn thanh toán:</strong> Hệ thống chỉ chấp nhận mức trả giá nằm trong tổng khả năng thanh toán của bạn (số dư khả dụng cộng tiền cọc đã khóa cho phiên, trừ các cam kết đang dẫn đầu ở phiên khác).
+            </div>
+          </section>
+
+          <!-- SECTION 3: ANTI-SNIPING -->
+          <section class="guide-section" id="anti-sniping" aria-labelledby="heading-anti-sniping">
+            <div class="guide-section__kicker">03 &middot; Quy tắc thời gian</div>
+            <h2 class="guide-section__title" id="heading-anti-sniping">Cơ chế Anti-Sniping (+30s)</h2>
+            <p class="guide-section__lead">
+              Để ngăn việc đợi đến giây cuối cùng mới đặt giá khiến người tham gia khác không kịp phản hồi, AuctionEngine áp dụng cơ chế tự động gia hạn thời gian cuối phiên.
+            </p>
+
+            <div class="guide-stages" role="list">
+              <div class="guide-stage" role="listitem">
+                <span class="guide-stage__tag font-mono">Giai đoạn 01</span>
+                <h3 class="guide-stage__title">Đấu giá trực tiếp</h3>
+                <p class="guide-stage__text">
+                  Đồng hồ đếm ngược chạy theo thời lượng phiên. Mọi mức giá hợp lệ và người dẫn đầu được đồng bộ tức thì cho tất cả người xem.
+                </p>
+              </div>
+
+              <div class="guide-stage" role="listitem">
+                <span class="guide-stage__tag font-mono">Giai đoạn 02 &middot; &lt; 30 giây</span>
+                <h3 class="guide-stage__title">Phát sinh lượt trả giá phút chót</h3>
+                <p class="guide-stage__text">
+                  Khi đồng hồ còn dưới 30 giây và có một lượt trả giá mới hợp lệ được ghi nhận, bộ đếm Anti-Sniping tự động kích hoạt.
+                </p>
+              </div>
+
+              <div class="guide-stage" role="listitem">
+                <span class="guide-stage__tag font-mono">Giai đoạn 03 &middot; +30 giây</span>
+                <h3 class="guide-stage__title">Tự động cộng thêm 30 giây</h3>
+                <p class="guide-stage__text">
+                  Phiên được gia hạn thêm 30 giây để những người tham gia khác có đủ thời gian cân nhắc và đặt mức giá tiếp theo nếu muốn.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-note">
+              <strong>Ý nghĩa thực tế:</strong> Phiên chỉ khép lại khi không còn lượt trả giá mới nào trong 30 giây cuối, đảm bảo quyền sở hữu thuộc về người sẵn sàng trả mức giá cao nhất.
+            </div>
+          </section>
+
+          <!-- SECTION 4: ASSET VERIFICATION -->
+          <section class="guide-section" id="appraisal" aria-labelledby="heading-appraisal">
+            <div class="guide-section__kicker">04 &middot; Thẩm định &amp; đối chiếu</div>
+            <h2 class="guide-section__title" id="heading-appraisal">Kiểm tra thông tin vật phẩm</h2>
+            <p class="guide-section__lead">
+              Trước khi nộp tiền ký quỹ 15%, hãy dành thời gian rà soát 4 hạng mục thông tin ngay trên trang chi tiết phòng đấu giá:
+            </p>
+
+            <div class="guide-check-grid">
+              <div class="guide-check-item">
+                <span class="guide-check-item__num font-mono">01</span>
+                <h3 class="guide-check-item__title">Mô tả &amp; thông số kỹ thuật</h3>
+                <p class="guide-check-item__text">
+                  Đối chiếu danh mục, năm sản xuất, chất liệu, kích thước, tình trạng bảo tồn và phụ kiện đi kèm do người bán kê khai.
+                </p>
+              </div>
+              <div class="guide-check-item">
+                <span class="guide-check-item__num font-mono">02</span>
+                <h3 class="guide-check-item__title">Hình ảnh chi tiết</h3>
+                <p class="guide-check-item__text">
+                  Chuyển qua từng ảnh trong thư viện và dùng chế độ phóng to hoặc toàn màn hình để kiểm tra bề mặt và dấu hiệu nhận diện.
+                </p>
+              </div>
+              <div class="guide-check-item">
+                <span class="guide-check-item__num font-mono">03</span>
+                <h3 class="guide-check-item__title">Hồ sơ nguồn gốc &amp; chứng thư</h3>
+                <p class="guide-check-item__text">
+                  Xem mục Nguồn gốc &amp; Thẩm định (nếu tài sản có đính kèm chứng thư giám định, điểm tình trạng và xuất xứ).
+                </p>
+              </div>
+              <div class="guide-check-item">
+                <span class="guide-check-item__num font-mono">04</span>
+                <h3 class="guide-check-item__title">Cấu trúc giá &amp; bước giá</h3>
+                <p class="guide-check-item__text">
+                  Kiểm tra giá khởi điểm, bước giá tối thiểu, số tiền ký quỹ 15% và thời lượng phiên trước khi xác nhận tham gia.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 5: FAQ -->
+          <section class="guide-section" id="faq" aria-labelledby="heading-faq">
+            <div class="guide-section__kicker">05 &middot; Giải đáp</div>
+            <h2 class="guide-section__title" id="heading-faq">Câu hỏi thường gặp</h2>
+            <p class="guide-section__lead">
+              Các thắc mắc phổ biến trong quá trình nạp ví, tham gia đặt giá, tất toán và đăng bán tài sản trên sàn.
+            </p>
+
+            <div class="faq-list">
+              <div class="faq-item open">
+                <button type="button" class="faq-question" aria-expanded="true" aria-controls="faq-ans-1">
+                  <span>Làm thế nào để vào nhanh một phiên đấu giá bằng mã PIN?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-1">
+                  Nhập trực tiếp mã PIN 6 số vào ô <strong>Nhập Mã PIN</strong> trên thanh tiện ích đầu trang rồi bấm <strong>Vào</strong>. Hệ thống sẽ kiểm tra mã phòng ngay tại chỗ và đưa bạn tới đúng phiên đấu giá tương ứng.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-ans-2">
+                  <span>Tiền ký quỹ 15% được hoàn trả trong bao lâu nếu không trúng thầu?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-2">
+                  Tiền ký quỹ được mở khóa và hoàn trả tự động 100% về số dư ví khả dụng ngay tại thời điểm phiên đấu giá kết thúc hoặc khi chủ phòng chốt phiên. Bạn có thể đối chiếu chi tiết tại mục <strong>Lịch Sử Giao Dịch</strong> trong Không Gian Cá Nhân.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-ans-3">
+                  <span>Khi thắng đấu giá, phần tiền còn lại (85%) được thanh toán như thế nào?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-3">
+                  Hệ thống tự động khấu trừ 15% tiền ký quỹ đã khóa và trừ phần chênh lệch còn lại từ số dư ví khả dụng của người thắng. Toàn bộ chi tiết giá gõ búa và khoản khấu trừ cọc đều hiển thị minh bạch trong <strong>Lịch Sử Giao Dịch</strong> và <strong>Các Phiên Đã Thắng</strong>.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-ans-4">
+                  <span>Chủ phòng (Host) có quyền hạn và giới hạn gì trong phiên do mình tạo?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-4">
+                  Sau khi phiên được phê duyệt sang trạng thái Chờ khai mạc, chủ phòng có quyền bấm <strong>Bắt đầu phiên đấu giá</strong>, theo dõi danh sách người đã ký quỹ và chốt phiên sớm khi đã có ít nhất 1 lượt trả giá hợp lệ. Chủ phòng không được phép tự ký quỹ, tự đặt giá hoặc tự theo dõi phiên do chính mình tạo.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-ans-5">
+                  <span>Phiên đấu giá mới do người dùng đăng bán có hiển thị ngay trên sàn không?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-5">
+                  Phiên do thành viên tạo mới sẽ ở trạng thái <strong>Chờ duyệt</strong> để quản trị viên rà soát thông tin vật phẩm. Ngay khi được phê duyệt, phiên chuyển sang <strong>Chờ khai mạc</strong>, hiển thị công khai trên sàn và mở khóa nút Bắt đầu phiên cho chủ phòng.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-ans-6">
+                  <span>Tôi có thể đăng bán lại (Resell) tài sản đã thắng đấu giá không?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-answer" id="faq-ans-6">
+                  Có. Mọi tài sản đã thắng và hoàn tất thanh toán được lưu trong <strong>Kho Đồ Cá Nhân (Vault)</strong>. Bạn có thể bấm <strong>Đưa Lên Đấu Giá Lại (Resell)</strong> để tạo phòng chờ mới; khi có người mua mới thắng phiên, quyền sở hữu tài sản sẽ tự động chuyển sang kho đồ của người mua và doanh thu được cộng vào ví của bạn.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quiet Next-Step Strip -->
+          <div class="guide-next-strip">
+            <div class="guide-next-strip__copy">
+              <div class="guide-next-strip__title">Sẵn sàng tham gia sàn đấu giá?</div>
+              <p class="guide-next-strip__desc">Xem danh sách các phiên đang mở hoặc niêm yết tài sản của bạn lên AuctionEngine.</p>
+            </div>
+            <div class="guide-next-strip__actions">
+              <a href="seller-studio.html" class="guide-next-strip__secondary">Đăng bán tài sản</a>
+              <a href="auctions.html" class="btn btn-primary guide-next-strip__cta">Khám phá phiên đấu giá &rarr;</a>
+            </div>
+          </div>
+
+        </div>
       </div>
-
-      <!-- 1. ANTI-SNIPING ENGINE -->
-      <section class="protocol-card" id="anti-sniping">
-        <div class="protocol-card__head">
-          <span class="badge badge--live">THUẬT TOÁN ĐỘT PHÁ</span>
-          <h2 class="protocol-card__title">
-            1. Cơ Chế Chống Cướp Cò Phút Chót (Anti-Sniping Engine)
-          </h2>
-        </div>
-        <p class="protocol-card__desc">
-          Trong các sàn trực tuyến thông thường, bot tự động thường đợi đến 1 giây cuối cùng để trả giá (Bid Sniping) khiến người mua thực sự không kịp phản ứng. Tại AUCTIONENGINE, chúng tôi áp dụng <strong>Quy luật Gia hạn Thời gian thực tế của các sàn đấu giá quốc tế</strong>:
-        </p>
-
-        <div class="timeline-strip">
-          <div class="timeline-node">
-            <div class="timeline-node__tag">Giai Đoạn 1</div>
-            <h4 class="timeline-node__title">Đấu Giá Công Khai</h4>
-            <p class="timeline-node__text">Đồng hồ đếm ngược thời gian thực, mọi lượt trả giá hợp lệ cập nhật tức thì qua BroadcastChannel.</p>
-          </div>
-
-          <div class="timeline-arrow">&rarr;</div>
-
-          <div class="timeline-node timeline-node--danger">
-            <div class="timeline-node__tag timeline-node__tag--danger">Giai Đoạn 2: &lt; 30 Giây</div>
-            <h4 class="timeline-node__title timeline-node__title--danger">Vùng Cảnh Báo Phút Chót</h4>
-            <p class="timeline-node__text">Nếu phát sinh lượt trả giá mới khi thời gian còn dưới 30 giây...</p>
-          </div>
-
-          <div class="timeline-arrow">&rarr;</div>
-
-          <div class="timeline-node timeline-node--emerald">
-            <div class="timeline-node__tag timeline-node__tag--emerald">Giai Đoạn 3: Tự Động Gia Hạn</div>
-            <h4 class="timeline-node__title timeline-node__title--emerald">Cộng Thêm +30 Giây</h4>
-            <p class="timeline-node__text">Hệ thống tự động gia hạn thêm 30 giây để đảm bảo sự cạnh tranh công bằng tuyệt đối.</p>
-          </div>
-        </div>
-
-        <div class="protocol-callout">
-          <strong>Ý nghĩa thực tiễn:</strong> Đảm bảo người trả giá cao nhất luôn là người sẵn sàng chi trả mức giá xứng đáng nhất cho tài sản, loại bỏ hoàn toàn ưu thế của các tool bot đường truyền mạng.
-        </div>
-      </section>
-
-      <!-- 2. ESCROW FIDUCIARY GUARANTEE -->
-      <section class="protocol-card" id="escrow">
-        <div class="protocol-card__head">
-          <span class="badge badge--dark">TIÊU CHUẨN TÀI CHÍNH</span>
-          <h2 class="protocol-card__title">
-            2. Cơ Chế Bảo Chứng Ký Quỹ Escrow 15%
-          </h2>
-        </div>
-        <p class="protocol-card__desc protocol-card__desc--spaced">
-          Để bảo vệ tính nghiêm túc của mỗi phiên giao dịch, AUCTIONENGINE áp dụng tỷ lệ ký quỹ bắt buộc 15% giá khởi điểm đối với mọi người tham gia:
-        </p>
-
-        <div class="protocol-grid-3">
-          <div class="protocol-box">
-            <div class="protocol-box__title">Tạm Khóa An Toàn</div>
-            <p class="protocol-box__text">
-              Khi vào phòng đấu giá, người tham gia bấm "Nộp Ký Quỹ 15%". Khoản tiền này được tạm khóa trong ví ký quỹ để cấp Thẻ Đấu Giá (#Paddle) hợp lệ.
-            </p>
-          </div>
-
-          <div class="protocol-box">
-            <div class="protocol-box__title protocol-box__title--emerald">Hoàn Trả 100% Tức Thì</div>
-            <p class="protocol-box__text">
-              Nếu bạn không phải là người trúng thầu hoặc phiên đóng mà không có giao dịch, 100% số tiền cọc được mở khóa hoàn trả về ví khả dụng ngay khi phiên kết thúc.
-            </p>
-          </div>
-
-          <div class="protocol-box">
-            <div class="protocol-box__title">Khấu Trừ Hợp Đồng</div>
-            <p class="protocol-box__text">
-              Đối với người thắng thầu, số tiền ký quỹ 15% sẽ được tự động khấu trừ vào tổng giá trị thanh toán cuối cùng của hợp đồng mua bán chính thức.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. FOUR-STEP APPRAISAL -->
-      <section class="protocol-card" id="appraisal">
-        <div class="protocol-card__head">
-          <span class="badge badge--live">QUY TRÌNH 4 BƯỚC</span>
-          <h2 class="protocol-card__title">
-            3. Kiểm tra thông tin vật phẩm
-          </h2>
-        </div>
-        <p class="protocol-card__desc protocol-card__desc--spaced">
-          Trước khi ký quỹ, hãy đối chiếu các thông tin sau trong phòng đấu giá.
-        </p>
-
-        <div class="protocol-grid-4">
-          <div class="protocol-box protocol-box--compact">
-            <div class="font-mono step-box__num">01</div>
-            <strong class="step-box__title">Xem mô tả</strong>
-            <p class="step-box__text">Đọc tên, xuất xứ và tình trạng do người bán mô tả.</p>
-          </div>
-          <div class="protocol-box protocol-box--compact">
-            <div class="font-mono step-box__num">02</div>
-            <strong class="step-box__title">Xem ảnh</strong>
-            <p class="step-box__text">Chọn từng góc chụp và phóng to các chi tiết bạn quan tâm.</p>
-          </div>
-          <div class="protocol-box protocol-box--compact">
-            <div class="font-mono step-box__num">03</div>
-            <strong class="step-box__title">Đối chiếu hồ sơ</strong>
-            <p class="step-box__text">Kiểm tra nguồn gốc và thông tin thẩm định nếu người bán đã cung cấp.</p>
-          </div>
-          <div class="protocol-box protocol-box--compact">
-            <div class="font-mono step-box__num">04</div>
-            <strong class="step-box__title">Kiểm tra giá</strong>
-            <p class="step-box__text">Xem giá khởi điểm, bước giá và số tiền ký quỹ của phiên.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. FAQ -->
-      <section class="protocol-card" id="faq">
-        <h2 class="protocol-card__title protocol-card__title--faq">
-          Câu Hỏi Thường Gặp (FAQ)
-        </h2>
-
-        <div class="faq-item open">
-          <button type="button" class="faq-question">
-            <span>Làm thế nào để tham gia một phiên đấu giá bằng mã PIN?</span>
-            <span>&plus;</span>
-          </button>
-          <div class="faq-answer">
-            Bạn có thể nhập trực tiếp mã PIN 6 số vào ô "Nhập Mã PIN" trên thanh tiện ích trên cùng, hoặc bấm nút "Vào Phòng Đấu Giá" trên bất kỳ thẻ vật phẩm nào để truy cập trực tiếp vào sàn.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-question">
-            <span>Tiền ký quỹ 15% được hoàn trả trong bao lâu nếu không trúng thầu?</span>
-            <span>&plus;</span>
-          </button>
-          <div class="faq-answer">
-            Tiền ký quỹ được hoàn trả tự động 100% về số dư ví khả dụng của bạn ngay tại thời điểm phiên đấu giá kết thúc hoặc khi Chủ phòng gõ búa chốt phiên.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-question">
-            <span>Chủ phòng (Host) có quyền hạn gì trong phiên do mình tạo?</span>
-            <span>&plus;</span>
-          </button>
-          <div class="faq-answer">
-            Chủ phòng có toàn quyền bấm nút "Khai Mạc Phiên" để kích hoạt đếm ngược, theo dõi danh sách người nộp cọc và bấm "Chốt Phiên Ngay" khi có lượt trả giá hợp lệ. Chủ phòng bị nghiêm cấm tự trả giá cho vật phẩm của chính mình.
-          </div>
-        </div>
-      </section>
-
     </div>
   </main>
 

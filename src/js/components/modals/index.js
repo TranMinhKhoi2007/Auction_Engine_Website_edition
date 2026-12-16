@@ -7,7 +7,6 @@ import { renderEnterPinModal } from './pin-modal.js';
 import { renderAuthModal } from './auth-modal.js';
 import { renderEscrowDepositModal } from './escrow-modal.js';
 import { renderWalletModal } from './wallet-modal.js';
-import { renderWithdrawModal } from './withdraw-modal.js';
 import { renderAuctionResultModal } from './result-modal.js';
 import { renderRoomInviteModal } from './invite-modal.js';
 import { renderNotificationsModal } from './notif-modal.js';
@@ -36,7 +35,6 @@ export function renderModals() {
     renderAuthModal(),
     renderEscrowDepositModal(),
     renderWalletModal(),
-    renderWithdrawModal(),
     renderAuctionResultModal(),
     renderRoomInviteModal(),
     renderNotificationsModal(),

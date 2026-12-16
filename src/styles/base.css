@@ -52,7 +52,8 @@ body {
   color: var(--text-primary) !important;
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.55;
+  letter-spacing: -0.004em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -131,7 +132,7 @@ a {
   font-size: 15px;
 }
 
-:root :is(.btn-primary, .btn--primary, .btn--gold, .lot-card__action-btn, .btn-header-gold, .btn-submit-gold, .collection-primary) {
+:root :is(.btn-primary, .btn--primary, .btn--gold, .lot-card__action-btn:not(.lot-card__action-btn--ended), .btn-header-gold, .btn-submit-gold, .collection-primary) {
   background: var(--action-fill) !important;
   color: var(--action-ink) !important;
   border-color: var(--action-border, var(--action-fill)) !important;
@@ -139,7 +140,7 @@ a {
   font-family: var(--font-control);
   font-weight: 600;
 }
-:root :is(.btn-primary, .btn--primary, .btn--gold, .lot-card__action-btn, .btn-header-gold, .btn-submit-gold, .collection-primary):hover:not(:disabled) {
+:root :is(.btn-primary, .btn--primary, .btn--gold, .lot-card__action-btn:not(.lot-card__action-btn--ended), .btn-header-gold, .btn-submit-gold, .collection-primary):hover:not(:disabled) {
   background: var(--action-hover) !important;
   border-color: var(--action-hover) !important;
   color: var(--action-ink) !important;
@@ -187,6 +188,30 @@ button:disabled, .btn:disabled, .btn--disabled {
 .form-control:focus, input:focus, select:focus, textarea:focus {
   border-color: var(--accent-amber);
   box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.14);
+}
+
+/* Replace Chromium default blue search clear icon with crisp system-matched neutral/white X */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  cursor: pointer;
+  opacity: 0.72;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+  transition: opacity 0.15s ease;
+}
+
+[data-theme="dark"] input[type="search"]::-webkit-search-cancel-button {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F4F5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+}
+
+input[type="search"]::-webkit-search-cancel-button:hover {
+  opacity: 1;
 }
 
 .form-label {
@@ -275,14 +300,9 @@ button:disabled, .btn:disabled, .btn--disabled {
   color: #FBBF24 !important;
 }
 
-[data-theme="dark"] .site-header__nav a[href="admin.html"].nav-link:hover,
-[data-theme="dark"] .site-header__nav a[href="admin.html"].nav-link:focus-visible {
-  color: #FDE68A !important;
-}
-
 [data-theme="dark"] .site-footer {
-  background-color: var(--bg-surface) !important;
-  border-top-color: var(--border-color) !important;
+  background-color: var(--footer-bg, #111113);
+  border-top-color: var(--footer-border, #2B2B30);
 }
 
 [data-theme="dark"] .lot-card,
@@ -347,13 +367,67 @@ button:disabled, .btn:disabled, .btn--disabled {
   font-weight: 700 !important;
 }
 
-/* Badge waiting over dark visual backgrounds */
-.lot-card .badge--waiting,
-.hero-spotlight .badge--waiting,
+/* Unified Glassmorphism Status Badges over Card Photos (Home, Catalog, Dashboard, Seller Studio) */
+.lot-card__top-overlay .badge,
+#dash-active-grid .badge,
+.studio-preview-overlays .badge,
 .preview-card .badge--waiting {
-  background: rgba(15, 23, 42, 0.85) !important;
-  color: #F8FAFC !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  padding: 5px 10px;
+  border-radius: 6px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.lot-card__top-overlay .badge--live,
+#dash-active-grid .badge--live,
+.studio-preview-overlays .badge--live {
+  background: rgba(9, 9, 11, 0.72) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+.lot-card__top-overlay .badge--live::before,
+#dash-active-grid .badge--live::before,
+.studio-preview-overlays .badge--live::before {
+  width: 6px;
+  height: 6px;
+  background-color: #10B981 !important;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+}
+
+.lot-card__top-overlay .badge--waiting,
+#dash-active-grid .badge--waiting,
+.studio-preview-overlays .badge--waiting,
+.preview-card .badge--waiting {
+  background: rgba(9, 9, 11, 0.70) !important;
+  color: #F5E9D3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.lot-card__top-overlay .badge--waiting::before,
+#dash-active-grid .badge--waiting::before,
+.studio-preview-overlays .badge--waiting::before {
+  display: none !important;
+}
+
+.lot-card__top-overlay .badge--ended,
+#dash-active-grid .badge--ended,
+.studio-preview-overlays .badge--ended {
+  background: rgba(9, 9, 11, 0.86) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.lot-card__top-overlay .badge--ended::before,
+#dash-active-grid .badge--ended::before,
+.studio-preview-overlays .badge--ended::before {
+  display: none !important;
 }
 
 /* ==========================================================================
