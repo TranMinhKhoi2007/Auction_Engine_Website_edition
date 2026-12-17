@@ -981,7 +981,7 @@ if (document.readyState === 'loading') {
       function renderOverviewPanel(store, rooms, users, cats, deposits, logs, txs) {
         syncDashboardAlerts(rooms, txs, deposits);
 
-        let stats = computeAdminAnalytics({ rooms: rooms, users: users, cats: cats, deposits: deposits, txs: txs, getLotStatus: getLotStatus });
+        let stats = computeAdminAnalytics({ rooms: rooms, users: users, cats: cats, deposits: deposits, getLotStatus: getLotStatus });
 
         // Tầng 2: Dải chỉ số chính (3–4 số quan trọng, không viền/icon template)
         let gmvEl = document.getElementById('kpi-gmv');
@@ -1630,7 +1630,7 @@ if (document.readyState === 'loading') {
               isSellerRole: isSellerRole,
               lotTitle: lotTitle,
               pin: pin,
-              navRoomTarget: (room && (room.roomPin || room.roomId)) || pin || '',
+              navRoomTarget: room ? (room.roomPin || room.roomId || '') : '',
               isInflow: isInflow,
               amountNum: amountNum,
               isIssue: isErrorState || isPendingState,
@@ -1694,9 +1694,10 @@ if (document.readyState === 'loading') {
                 `;
               } else {
                 relatedHtml = `
-                  <div class="adm-tx-lot-static">
+                  <div class="adm-tx-lot-static" title="Phiên này không còn trên sàn">
                     <span class="adm-tx-lot-title">${escapeHtml(lotName)}</span>
                     ${pinTag}
+                    <span class="adm-tx-lot-archived">Không còn trên sàn</span>
                   </div>
                 `;
               }

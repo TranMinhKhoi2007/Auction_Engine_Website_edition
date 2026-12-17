@@ -128,6 +128,27 @@ assert.equal(otherWatchCustom.result?.added, true);
 const hostSelfWatch = await host('toggleWatchlist', 'room-101');
 assert.equal(hostSelfWatch._status, 403);
 assert.ok(hostSelfWatch.message.includes('chính mình tạo'));
+
+// Notifications verification across actors & roles BEFORE demo reset clears notifications
+const notifsOf = (res) => JSON.parse(res.values.AE_NOTIFICATIONS_V10_FINAL || '[]');
+const hostNotifs = notifsOf(await host());
+assert.ok(hostNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.message.includes('Nạp tiền thành công')));
+assert.ok(hostNotifs.some(n => n.category === 'seller' && n.color === 'gold' && n.title.includes('lượt trả giá đầu tiên')));
+assert.ok(hostNotifs.some(n => n.category === 'seller' && n.color === 'green' && n.title.includes('chốt thành công')));
+
+const memberNotifs = notifsOf(await member());
+assert.ok(memberNotifs.some(n => n.category === 'system' && n.color === 'gold' && n.message.includes(person.paddleId)));
+assert.ok(memberNotifs.some(n => n.category === 'finance' && n.color === 'gold' && n.title.includes('Khóa tiền ký quỹ')));
+assert.ok(memberNotifs.some(n => n.category === 'auction' && n.color === 'green' && n.link === 'dashboard.html?tab=won-lots'));
+assert.ok(memberNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.link === 'dashboard.html?tab=vault'));
+// Placing a bid must NOT create a "đặt bid" notification in the bidder's own bell
+assert.equal(memberNotifs.some(n => n.title.includes('Đặt giá thành công') || n.title.includes('Trả giá thành công')), false);
+
+const otherNotifs = notifsOf(await other());
+assert.ok(otherNotifs.some(n => n.category === 'auction' && n.color === 'red' && n.link === 'live-room.html?room=' + room.roomPin));
+assert.ok(otherNotifs.some(n => n.category === 'auction' && n.color === 'gold' && n.message.includes('hoàn về ví')));
+assert.ok(otherNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.link === 'dashboard.html?tab=escrow-history'));
+
 const memberResetReply = await member('resetDemoData');
 assert.equal(memberResetReply._status, 403);
 assert.ok(memberResetReply.message);
@@ -148,38 +169,20 @@ assert.equal(rows(await host(), 'AE_USERS').length, 3);
 const hostAfter = JSON.parse((await host()).values.ae_active_session_user);
 assert.equal(hostAfter.avatar, 'assets/images/user_avatar.webp');
 assert.equal(hostAfter.walletAvailable, 26001450000);
-const hostTxsAfterReset = JSON.parse((await host()).values['AE_TRANSACTIONS_V10_FINAL_' + hostAfter.uid] || '[]');
-assert.equal(hostTxsAfterReset.length, 2, 'Account-level wallet topups/adjustments stay while reset-session SETTLEMENT_PAYOUT is cleared');
-assert.equal(hostTxsAfterReset.some(t => t.type === 'SETTLEMENT_PAYOUT'), false);
+assert.deepEqual(JSON.parse((await host()).values['AE_TRANSACTIONS_V10_FINAL_' + hostAfter.uid] || '[]'), [], 'Reset demo (Cách A) must clear all host transactions');
+assert.deepEqual(JSON.parse((await host()).values.adminTransactions || '[]'), [], 'Reset demo (Cách A) must leave adminTransactions completely clean');
+assert.deepEqual(notifsOf(await host()), [], 'Reset demo (Cách A) must clear host notifications');
 const memberAfter = JSON.parse((await member()).values.ae_active_session_user);
 assert.equal(memberAfter.walletAvailable, 8700000);
 assert.deepEqual(JSON.parse((await member()).values['AE_WATCHLIST_V10_FINAL_' + person.uid]), [baseRoom101.roomPin]);
-assert.deepEqual(JSON.parse((await member()).values['AE_TRANSACTIONS_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo must clear stale session transactions for buyers');
-assert.deepEqual(JSON.parse((await member()).values['AE_VAULT_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo must clear won vault items from reset sessions');
+assert.deepEqual(JSON.parse((await member()).values['AE_TRANSACTIONS_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo (Cách A) must clear all buyer transactions');
+assert.deepEqual(JSON.parse((await member()).values['AE_VAULT_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo (Cách A) must clear won vault items');
+assert.deepEqual(notifsOf(await member()), [], 'Reset demo (Cách A) must clear buyer notifications');
 const otherAfter = JSON.parse((await other()).values.ae_active_session_user);
 assert.equal(otherAfter.walletAvailable, 10000000);
 assert.equal(otherAfter.walletEscrow, 0);
-assert.deepEqual(JSON.parse((await other()).values['AE_TRANSACTIONS_V10_FINAL_' + otherAfter.uid] || '[]'), [], 'Reset demo must clear stale escrow/refund transactions');
-
-// Notifications verification across actors & roles
-const notifsOf = (res) => JSON.parse(res.values.AE_NOTIFICATIONS_V10_FINAL || '[]');
-const hostNotifs = notifsOf(await host());
-assert.ok(hostNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.message.includes('Nạp tiền thành công')));
-assert.ok(hostNotifs.some(n => n.category === 'seller' && n.color === 'gold' && n.title.includes('lượt trả giá đầu tiên')));
-assert.ok(hostNotifs.some(n => n.category === 'seller' && n.color === 'green' && n.title.includes('chốt thành công')));
-
-const memberNotifs = notifsOf(await member());
-assert.ok(memberNotifs.some(n => n.category === 'system' && n.color === 'gold' && n.message.includes(person.paddleId)));
-assert.ok(memberNotifs.some(n => n.category === 'finance' && n.color === 'gold' && n.title.includes('Khóa tiền ký quỹ')));
-assert.ok(memberNotifs.some(n => n.category === 'auction' && n.color === 'green' && n.link === 'dashboard.html?tab=won-lots'));
-assert.ok(memberNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.link === 'dashboard.html?tab=vault'));
-// Placing a bid must NOT create a "đặt bid" notification in the bidder's own bell
-assert.equal(memberNotifs.some(n => n.title.includes('Đặt giá thành công') || n.title.includes('Trả giá thành công')), false);
-
-const otherNotifs = notifsOf(await other());
-assert.ok(otherNotifs.some(n => n.category === 'auction' && n.color === 'red' && n.link === 'live-room.html?room=' + room.roomPin));
-assert.ok(otherNotifs.some(n => n.category === 'auction' && n.color === 'gold' && n.message.includes('hoàn về ví')));
-assert.ok(otherNotifs.some(n => n.category === 'finance' && n.color === 'green' && n.link === 'dashboard.html?tab=escrow-history'));
+assert.deepEqual(JSON.parse((await other()).values['AE_TRANSACTIONS_V10_FINAL_' + otherAfter.uid] || '[]'), [], 'Reset demo (Cách A) must clear all other member transactions');
+assert.deepEqual(notifsOf(await other()), [], 'Reset demo (Cách A) must clear other member notifications');
 
 // Watchlist live opening + Admin cancel notification + markNotifsAsRead
 await host('startAuction', 'room-101');

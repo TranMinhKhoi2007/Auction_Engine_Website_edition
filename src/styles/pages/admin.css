@@ -3384,6 +3384,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.adm-tx-lot-archived {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-style: italic;
+  opacity: 0.85;
+}
+
 .adm-tx-lot-wallet {
   font-size: 0.77rem;
   color: var(--text-muted);

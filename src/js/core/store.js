@@ -1738,15 +1738,6 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
       }
     });
 
-    const sessionTxTypes = {
-      ESCROW_LOCK: true,
-      REFUND: true,
-      ESCROW_REFUND: true,
-      SETTLEMENT: true,
-      SETTLEMENT_PAYOUT: true,
-      SETTLEMENT_DEFAULT: true
-    };
-
     updatedUsers.forEach(function (u) {
       if (!u || !u.uid) return;
       let wlKey = (STORAGE_KEYS.WATCHLIST || 'AE_WATCHLIST_V10_FINAL') + '_' + u.uid;
@@ -1781,31 +1772,21 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
         }
       } catch (e) {}
 
-      // Clear session-linked ledger transactions & won vault items from reset rooms
-      // while preserving account-level wallet top-ups/adjustments.
+      // Cách A: Clear 100% of transaction history, won vault items, and notifications
+      // so the ledger, dashboard, vault, and notifications stay completely in sync with reset rooms.
       let txKey = (STORAGE_KEYS.TRANSACTIONS || 'AE_TRANSACTIONS_V10_FINAL') + '_' + u.uid;
       try {
-        let rawTx = localStorage.getItem(txKey);
-        if (rawTx) {
-          let parsedTx = JSON.parse(rawTx);
-          if (Array.isArray(parsedTx)) {
-            let keptTx = parsedTx.filter(function (entry) {
-              if (!entry || typeof entry !== 'object') return false;
-              let tType = String(entry.type || '').toUpperCase();
-              if (sessionTxTypes[tType]) return false;
-              if (entry.roomId || entry.roomPin || entry.depositId) return false;
-              return true;
-            });
-            localStorage.setItem(txKey, JSON.stringify(keptTx));
-          }
-        }
+        localStorage.setItem(txKey, JSON.stringify([]));
       } catch (e) {}
 
       let vaultKey = (STORAGE_KEYS.VAULT || 'AE_VAULT_V10_FINAL') + '_' + u.uid;
       try {
-        if (localStorage.getItem(vaultKey)) {
-          localStorage.setItem(vaultKey, JSON.stringify([]));
-        }
+        localStorage.setItem(vaultKey, JSON.stringify([]));
+      } catch (e) {}
+
+      let notifKey = (STORAGE_KEYS.NOTIFICATIONS || 'AE_NOTIFICATIONS_V10_FINAL') + '_' + u.uid;
+      try {
+        localStorage.setItem(notifKey, JSON.stringify([]));
       } catch (e) {}
     });
 
@@ -1814,6 +1795,7 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
     localStorage.setItem(STORAGE_KEYS.DEPOSITS, JSON.stringify([]));
     localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify([]));
     localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([]));
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify([]));
 
     this.broadcast('STORAGE_RESET', { rooms: initialRooms });
     if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function' && !sharedBrowser) {

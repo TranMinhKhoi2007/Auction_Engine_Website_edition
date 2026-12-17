@@ -457,13 +457,13 @@ export function computeTransactionLedgerSummary({
 
 /**
  * Computes thin-strip KPI metrics, 7-day trend series, period comparisons, and non-zero category distribution.
+ * Strictly derived from active rooms (Single Source of Truth) so Dashboard matches Auctions Management.
  */
 export function computeAdminAnalytics({
   rooms = [],
   users = [],
   cats = [],
   deposits = [],
-  txs = [],
   now = Date.now(),
   getLotStatus
 } = {}) {
@@ -478,8 +478,6 @@ export function computeAdminAnalytics({
   let rejectedCount = 0;
 
   const soldRooms = [];
-  const recordedSoldEntries = [];
-  const roomByKey = new Map();
   const roomCountByCat = Object.create(null);
 
   const todayStart = startOfDayMs(now);
@@ -504,10 +502,6 @@ export function computeAdminAnalytics({
 
   for (const r of rooms) {
     if (!r) continue;
-    if (r.roomId) roomByKey.set(String(r.roomId).trim().toLowerCase(), r);
-    if (r.roomPin) roomByKey.set(String(r.roomPin).trim().toLowerCase(), r);
-    if (r.lotNumber) roomByKey.set('lot-' + String(r.lotNumber).trim().toLowerCase(), r);
-
     const eff = resolveStatus(r);
     const catKey = r.category || 'other';
     roomCountByCat[catKey] = (roomCountByCat[catKey] || 0) + 1;
@@ -541,17 +535,6 @@ export function computeAdminAnalytics({
       soldRooms.push(r);
       const val = Number(r.finalPrice || r.currentPrice) || 0;
       const settledMs = parseTimestampMs(r.settledAt || r.endTime);
-      const rKeys = new Set();
-      if (r.roomId) rKeys.add(String(r.roomId).trim().toLowerCase());
-      if (r.roomPin) rKeys.add(String(r.roomPin).trim().toLowerCase());
-      if (r.lotNumber) {
-        const lotStr = String(r.lotNumber).trim().toLowerCase();
-        rKeys.add(lotStr);
-        rKeys.add('room-' + lotStr);
-        rKeys.add('lot-' + lotStr);
-      }
-      recordedSoldEntries.push({ keys: rKeys, settledMs, amount: val, matched: false });
-
       if (settledMs) {
         const sDay = startOfDayMs(settledMs);
         if (dailyBuckets.has(sDay)) {
@@ -568,54 +551,10 @@ export function computeAdminAnalytics({
     }
   }
 
-  let totalGmv = soldRooms.reduce(
+  const totalGmv = soldRooms.reduce(
     (sum, r) => sum + (Number(r.finalPrice || r.currentPrice) || 0),
     0
   );
-  let soldCount = soldRooms.length;
-
-  // Reconcile completed settlement transactions whose rooms are no longer in soldRooms
-  // (e.g. legacy reset or archived rooms that still have settled ledger records).
-  const ledgerOnlySales = [];
-  if (Array.isArray(txs) && txs.length > 0) {
-    const settledEvents = extractSettledLedgerEvents(txs);
-    for (const ev of settledEvents) {
-      let matchedRoomEntry = null;
-      for (const entry of recordedSoldEntries) {
-        if (entry.matched) continue;
-        const sharesKey = hasSharedKey(ev.keys, entry.keys);
-        const timeClose = ev.timestamp !== null && entry.settledMs !== null
-          ? Math.abs(ev.timestamp - entry.settledMs) <= 120_000
-          : true;
-        if (sharesKey && (timeClose || Math.abs(ev.amount - entry.amount) < 1)) {
-          matchedRoomEntry = entry;
-          break;
-        }
-      }
-      if (matchedRoomEntry) {
-        matchedRoomEntry.matched = true;
-        continue;
-      }
-
-      ledgerOnlySales.push(ev);
-      totalGmv += ev.amount;
-      soldCount += 1;
-
-      if (ev.timestamp) {
-        const sDay = startOfDayMs(ev.timestamp);
-        if (dailyBuckets.has(sDay)) {
-          const b = dailyBuckets.get(sDay);
-          b.soldCount += 1;
-          b.revenue += ev.amount;
-        }
-        if (ev.timestamp >= currentPeriodStart && ev.timestamp <= now) {
-          currentGmvWindow += ev.amount;
-        } else if (ev.timestamp >= prevPeriodStart && ev.timestamp < currentPeriodStart) {
-          prevGmvWindow += ev.amount;
-        }
-      }
-    }
-  }
 
   // Period comparison strictly omitted when prior window has no recorded baseline
   const gmvDeltaPct = prevGmvWindow > 0
@@ -633,12 +572,14 @@ export function computeAdminAnalytics({
   const catStatsMap = new Map();
   const catNames = new Map(cats.filter(Boolean).map((c) => [c.slug, c.name || c.slug]));
 
-  const addCategoryGmv = (slug, fallbackName, val) => {
-    if (val <= 0) return;
+  for (const r of soldRooms) {
+    const slug = r.category || 'other';
+    const val = Number(r.finalPrice || r.currentPrice) || 0;
+    if (val <= 0) continue;
     if (!catStatsMap.has(slug)) {
       catStatsMap.set(slug, {
         slug,
-        name: catNames.get(slug) || fallbackName || 'Danh mục khác',
+        name: catNames.get(slug) || r.categoryName || 'Danh mục khác',
         gmv: 0,
         soldCount: 0,
         totalCount: roomCountByCat[slug] || 0
@@ -647,25 +588,6 @@ export function computeAdminAnalytics({
     const bucket = catStatsMap.get(slug);
     bucket.gmv += val;
     bucket.soldCount += 1;
-  };
-
-  for (const r of soldRooms) {
-    const slug = r.category || 'other';
-    const val = Number(r.finalPrice || r.currentPrice) || 0;
-    addCategoryGmv(slug, r.categoryName || 'Danh mục khác', val);
-  }
-
-  for (const ev of ledgerOnlySales) {
-    let refRoom = null;
-    for (const k of ev.keys) {
-      if (roomByKey.has(k)) {
-        refRoom = roomByKey.get(k);
-        break;
-      }
-    }
-    const slug = refRoom?.category || 'other';
-    const fallbackName = refRoom?.categoryName || 'Phiên đã lưu trữ';
-    addCategoryGmv(slug, fallbackName, ev.amount);
   }
 
   const categoriesBreakdown = Array.from(catStatsMap.values())
@@ -680,7 +602,7 @@ export function computeAdminAnalytics({
     totalGmv,
     gmvDeltaPct,
     createdDeltaPct,
-    soldCount,
+    soldCount: soldRooms.length,
     totalRooms: rooms.length,
     pendingCount,
     liveCount,

@@ -355,30 +355,26 @@ assert.equal(modernLedgerSummary.totalLockedEscrow, 300_000_000);
 assert.equal(modernLedgerSummary.totalDisbursedPayout, 24_150_000_000, 'Paired SETTLEMENT + SETTLEMENT_PAYOUT must not double-count');
 assert.equal(modernLedgerSummary.settledCount, 3);
 
-// Dashboard analytics reconciles legacy SETTLEMENT txs even when rooms were reset to WAITING
+// Dashboard analytics stays strictly derived from active rooms (Single Source of Truth)
 const waitingResetRooms = [
   { roomId: 'room-101', roomPin: '839201', category: 'watches', categoryName: 'Đồng hồ cao cấp & cổ điển', status: 'WAITING', startPrice: 2_400_000_000 },
   { roomId: 'room-102', roomPin: '911300', category: 'hypercars', categoryName: 'Siêu xe & xe cổ điển', status: 'WAITING', startPrice: 14_500_000_000 }
 ];
-const reconciledDashStats = computeAdminAnalytics({
+const resetDashStats = computeAdminAnalytics({
   rooms: waitingResetRooms,
   users: sampleUsers,
   cats: store.getCategories(),
   deposits: [],
-  txs: legacyOnlyTxs,
   now,
   getLotStatus
 });
-assert.equal(reconciledDashStats.totalGmv, 19_150_000_000);
-assert.equal(reconciledDashStats.soldCount, 2);
-assert.ok(reconciledDashStats.categoriesBreakdown.some((c) => c.slug === 'hypercars' && c.gmv === 16_700_000_000));
-assert.ok(reconciledDashStats.categoriesBreakdown.some((c) => c.slug === 'watches' && c.gmv === 2_450_000_000));
-const reconciledChartHtml = buildTrendChartsMarkup(reconciledDashStats);
-assert.ok(reconciledChartHtml.includes('<svg'), 'Dashboard charts must render when settled ledger transactions exist');
+assert.equal(resetDashStats.totalGmv, 0, 'Dashboard GMV must remain 0 when no active rooms are SOLD');
+assert.equal(resetDashStats.soldCount, 0);
+assert.equal(buildTrendChartsMarkup(resetDashStats).includes('<svg'), false);
 
-// Dashboard analytics must NOT double-count when the SOLD room IS present alongside its SETTLEMENT + SETTLEMENT_PAYOUT txs
-const activeSoldRoom = {
-  roomId: 'room-mod',
+// Active SOLD room outside 7-day window renders chart with 0 peak label (never fake "1 ₫")
+const olderSoldRoom = {
+  roomId: 'room-old-sold',
   roomPin: '555111',
   category: 'art',
   categoryName: 'Tranh nghệ thuật',
@@ -386,18 +382,20 @@ const activeSoldRoom = {
   settleOutcome: 'SOLD',
   winnerUid: 'u1',
   finalPrice: 5_000_000_000,
-  settledAt: new Date(now - 5_000).toISOString()
+  settledAt: new Date(now - 20 * 86_400_000).toISOString()
 };
-const dedupedDashStats = computeAdminAnalytics({
-  rooms: [activeSoldRoom],
+const olderDashStats = computeAdminAnalytics({
+  rooms: [olderSoldRoom],
   users: sampleUsers,
   cats: store.getCategories(),
   deposits: [],
-  txs: pairedModernTxs.slice(3),
   now,
   getLotStatus
 });
-assert.equal(dedupedDashStats.totalGmv, 5_000_000_000);
-assert.equal(dedupedDashStats.soldCount, 1);
+assert.equal(olderDashStats.totalGmv, 5_000_000_000);
+assert.equal(olderDashStats.soldCount, 1);
+const olderChartHtml = buildTrendChartsMarkup(olderDashStats);
+assert.ok(olderChartHtml.includes('<svg'));
+assert.ok(olderChartHtml.includes('Đỉnh: 0 ₫'));
 
 console.log('ADMIN_ANALYTICS_TESTS_PASSED');

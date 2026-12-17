@@ -747,6 +747,17 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
               isTechnical: false
             });
           }
+          if (action === 'resetDemoData') {
+            for (const k of Object.keys(values)) {
+              if (
+                k.startsWith(keys.TRANSACTIONS + '_') ||
+                k.startsWith(keys.VAULT + '_') ||
+                k.startsWith(keys.NOTIFICATIONS + '_')
+              ) {
+                values[k] = '[]';
+              }
+            }
+          }
           user=core.getUser(user.uid);
         }
         identity(null);save();

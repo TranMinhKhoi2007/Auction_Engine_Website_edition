@@ -220,7 +220,7 @@ function setupResetDemoAction() {
     const confirmed = await showConfirmModal({
       title: 'Khôi phục dữ liệu demo?',
       message:
-        'Thao tác này sẽ khôi phục toàn bộ danh sách phiên đấu giá về bộ phiên mẫu ban đầu, xóa các lượt trả giá, ký quỹ, giao dịch phiên, vật phẩm kho đồ và nhật ký hệ thống, đồng thời hoàn lại tiền cọc đang tạm khóa về số dư khả dụng (tài khoản và lịch sử nạp ví vẫn được giữ nguyên). Thao tác này không thể hoàn tác.',
+        'Thao tác này sẽ khôi phục toàn bộ danh sách phiên đấu giá về bộ phiên mẫu ban đầu, xóa toàn bộ lượt trả giá, ký quỹ, lịch sử giao dịch, vật phẩm kho đồ, thông báo và nhật ký hệ thống, đồng thời hoàn lại tiền cọc đang tạm khóa về số dư khả dụng (các tài khoản đã đăng ký vẫn được giữ nguyên). Thao tác này không thể hoàn tác.',
       confirmText: 'Khôi phục dữ liệu',
       cancelText: 'Hủy',
       variant: 'danger'
