@@ -216,20 +216,37 @@ assert.ok(
   'Winner vault should receive won item before resell'
 );
 
-const resellRes = (await member('resellLot', wonRoom.roomId)).result;
+// Invalid custom resell options must be rejected
+assert.ok((await member('resellLot', wonRoom.roomId, { startPrice: 50000, stepPrice: 10000, durationSeconds: 600 })).message);
+assert.ok((await member('resellLot', wonRoom.roomId, { startPrice: 1500000, stepPrice: 900000, durationSeconds: 600 })).message);
+assert.ok((await member('resellLot', wonRoom.roomId, { startPrice: 1500000, stepPrice: 100000, durationSeconds: 30 })).message);
+
+const resellRes = (await member('resellLot', wonRoom.roomId, { startPrice: 1500000, stepPrice: 200000, durationSeconds: 900 })).result;
 assert.equal(resellRes?.success, true);
 const resoldRoom = resellRes.newRoom;
 assert.equal(resoldRoom.status, 'WAITING');
+assert.equal(resoldRoom.startPrice, 1500000);
+assert.equal(resoldRoom.stepPrice, 200000);
+assert.equal(resoldRoom.depositAmount, 225000);
+assert.equal(resoldRoom.durationSeconds, 900);
 assert.equal(resoldRoom.startTime, null);
 assert.equal(resoldRoom.endTime, null);
 assert.equal(resoldRoom.sellerId, person.uid);
 assert.equal(resoldRoom.resoldFromRoomId, wonRoom.roomId);
 assert.equal(resoldRoom.title, '[Tái Niêm Yết] Resell Target Lot');
 
-// Non-seller can deposit & bid once new host (member) starts the resold auction, and new host can settle it
+// Duplicate resell must be blocked while resold room is WAITING
+const dupResellWaiting = await member('resellLot', wonRoom.roomId, { startPrice: 1600000, stepPrice: 200000, durationSeconds: 900 });
+assert.equal(dupResellWaiting.result, undefined);
+assert.ok(dupResellWaiting.message && dupResellWaiting.message.includes('trùng lặp'));
+
+// Non-seller can deposit & bid once new host (member) starts the resold auction, and duplicate resell stays blocked while LIVE
 const memberBalanceBeforeResellSale = rows(await member(), 'AE_USERS').find(u => u.uid === person.uid).walletAvailable;
 assert.equal((await other('depositEscrow', resoldRoom.roomId)).result?.success, true);
 assert.equal((await member('startAuction', resoldRoom.roomId)).result?.status, 'LIVE');
+const dupResellLive = await member('resellLot', wonRoom.roomId);
+assert.equal(dupResellLive.result, undefined);
+assert.ok(dupResellLive.message && dupResellLive.message.includes('trùng lặp'));
 assert.equal((await other('placeBid', resoldRoom.roomId, resoldRoom.startPrice + resoldRoom.stepPrice)).result?.success, true);
 const resoldSettled = (await member('settleAuction', resoldRoom.roomId)).result;
 assert.equal(resoldSettled.status, 'ENDED');
@@ -379,10 +396,18 @@ await member('startAuction', unsoldCreated.roomId);
 const unsoldEnded = (await member('settleAuction', unsoldCreated.roomId)).result;
 assert.equal(unsoldEnded.settleOutcome, 'NO_BIDS');
 assert.ok((await other('resellLot', unsoldCreated.roomId)).message, 'Non-seller cannot relist another seller unsold lot');
-const relistReply = (await member('resellLot', unsoldCreated.roomId)).result;
-assert.equal(relistReply?.success, true, 'Seller can relist their own unsold lot');
-assert.equal(relistReply.newRoom.startPrice, 5000000, 'Unsold relist preserves original startPrice');
+const relistReply = (await member('resellLot', unsoldCreated.roomId, { startPrice: 4500000, stepPrice: 250000, durationSeconds: 1200 })).result;
+assert.equal(relistReply?.success, true, 'Seller can relist their own unsold lot with custom pricing/duration');
+assert.equal(relistReply.newRoom.startPrice, 4500000, 'Unsold relist applies custom startPrice');
+assert.equal(relistReply.newRoom.stepPrice, 250000);
+assert.equal(relistReply.newRoom.durationSeconds, 1200);
 assert.equal(relistReply.newRoom.status, 'WAITING');
+// Duplicate relist while active is blocked, then unlocked once cancelled
+assert.ok((await member('resellLot', unsoldCreated.roomId)).message, 'Duplicate relist while WAITING must be blocked');
+await member('cancelAuction', relistReply.newRoom.roomId, 'Hủy để chỉnh lại lịch');
+const relistAfterCancel = (await member('resellLot', unsoldCreated.roomId, { startPrice: 4000000, stepPrice: 200000, durationSeconds: 600 })).result;
+assert.equal(relistAfterCancel?.success, true, 'Seller can relist again once prior relist was cancelled');
+assert.equal(relistAfterCancel.newRoom.startPrice, 4000000);
 
 // Legacy watchlist hygiene: self-created rooms, deleted/non-existent rooms, and duplicates are purged automatically
 const deletableWatchRoom = (await other('createRoom', { title: 'Deletable Watched Lot', startPrice: 3000000, stepPrice: 100000 })).result.room;

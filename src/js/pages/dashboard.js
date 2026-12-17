@@ -18,6 +18,12 @@ import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
 import { renderModals } from '../components/modals/index.js';
 import { initMobileNavSheet } from '../components/mobile-nav-sheet.js';
+import {
+  validateStartPrice,
+  validateStepPrice,
+  validateDurationFields,
+  computeSafeAuctionPricing
+} from '../utils/seller-form-validation.js';
 
 // Initialize standard DOM shell if elements exist
 function initPageShell() {
@@ -183,6 +189,22 @@ if (document.readyState === 'loading') {
       let initialTab = urlParams.get('tab');
       if (initialTab) {
         switchTab('tab-' + initialTab);
+      }
+
+      function resolveDashRoomImage(r) {
+        let raw = (r && r.images && r.images[0]) || (r && r.image) || '';
+        let img = raw ? String(catalogPhoto(raw)).trim() : '';
+        if (
+          img.startsWith('/api/media/') ||
+          img.startsWith('data:image/') ||
+          img.startsWith('http://') ||
+          img.startsWith('https://') ||
+          img.startsWith('assets/') ||
+          img.startsWith('/assets/')
+        ) {
+          return img;
+        }
+        return generateFallbackSVG(r && r.title, r && r.categoryName);
       }
 
       function updateDashboardData() {
@@ -684,10 +706,7 @@ if (document.readyState === 'loading') {
             activeGrid.innerHTML = activeRooms.map(function(r) {
               let isLeader = r.leaderUid === user.uid || r.leaderPaddleId === user.paddleId;
               let isLive = getLotStatus(r) === 'LIVE';
-              let img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
-              if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
-                img = generateFallbackSVG(r.title, r.categoryName);
-              }
+              let img = resolveDashRoomImage(r);
               return `
                 <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card);display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
@@ -705,7 +724,7 @@ if (document.readyState === 'loading') {
                     <div style="padding:16px;">
                       <h4 style="font-size:0.95rem;font-weight:700;margin:0 0 6px 0;color:var(--text-primary);line-height:1.35;">${r.title}</h4>
                       <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
-                        Giá hiện tại: <strong class="font-mono text-emerald price-val">${store.formatCurrency(r.currentPrice || r.startPrice)}</strong>
+                        Giá hiện tại: <strong class="font-mono price-val" style="color:var(--text-primary);">${store.formatCurrency(r.currentPrice || r.startPrice)}</strong>
                       </div>
                       <div style="font-size:0.72rem;color:var(--text-secondary);">
                         Người dẫn đầu: <strong>${r.leaderName || 'Nhà Sưu Tầm'} (${r.leaderPaddleId || '#PD-****'})</strong>
@@ -734,10 +753,7 @@ if (document.readyState === 'loading') {
           } else {
             if (watchEmpty) watchEmpty.style.display = 'none';
             watchGrid.innerHTML = watchedRooms.map(function(r) {
-              let img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
-              if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
-                img = generateFallbackSVG(r.title, r.categoryName);
-              }
+              let img = resolveDashRoomImage(r);
               return `
                 <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card);display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
@@ -754,7 +770,7 @@ if (document.readyState === 'loading') {
                       <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">${resolveCategoryDisplayName(r.category, r.categoryName, store.getCategories ? store.getCategories() : [])}</div>
                       <h4 style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin:0 0 8px 0;line-height:1.35;">${r.title}</h4>
                       <div style="font-size:0.78rem;color:var(--text-muted);">
-                        Giá hiện tại: <strong class="font-mono text-emerald price-val">${store.formatCurrency(r.currentPrice || r.startPrice)}</strong>
+                        Giá hiện tại: <strong class="font-mono price-val" style="color:var(--text-primary);">${store.formatCurrency(r.currentPrice || r.startPrice)}</strong>
                       </div>
                     </div>
                   </div>
@@ -794,10 +810,7 @@ if (document.readyState === 'loading') {
               let hammerVal = Number(r.finalPrice || r.currentPrice || r.startPrice || 0);
               let lotCode = r.lotNumber || (r.roomPin ? String(r.roomPin).slice(0, 3) : '---');
               let pinCode = r.roomPin || r.roomId || '------';
-              let img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
-              if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
-                img = generateFallbackSVG(r.title, r.categoryName);
-              }
+              let img = resolveDashRoomImage(r);
               let safeRoomId = escapeDashHtml(r.roomId || r.roomPin);
               let safeTitle = escapeDashHtml(r.title || 'Tài sản đấu giá');
               let roomHref = 'live-room.html?room=' + encodeURIComponent(r.roomPin || r.roomId);
@@ -875,20 +888,53 @@ if (document.readyState === 'loading') {
             });
           } else {
             vaultGrid.innerHTML = vaultItems.map(function(item) {
+              let hasActiveResell = Boolean(item.activeResellRoomId);
+              let activePin = item.activeResellPin || item.activeResellRoomId || '';
+              let activeStatusLabel = item.activeResellStatus === 'LIVE'
+                ? 'Đang mở sàn'
+                : (item.activeResellStatus === 'PENDING_APPROVAL' ? 'Chờ duyệt' : 'Đang chờ mở');
+              let activeBadgeMod = item.activeResellStatus === 'LIVE'
+                ? 'dash-vault-status-badge--live'
+                : (item.activeResellStatus === 'PENDING_APPROVAL' ? 'dash-vault-status-badge--pending' : 'dash-vault-status-badge--waiting');
+              let safeItemId = escapeDashHtml(item.roomId || item.lotId || item.id);
+              let safeTitle = escapeDashHtml(item.title || 'Tài sản đấu giá');
+              let safeCat = escapeDashHtml(resolveCategoryDisplayName(item.category, item.categoryName, store.getCategories ? store.getCategories() : []));
+              let activeRoomHref = 'live-room.html?room=' + encodeURIComponent(activePin);
+
               return `
-                <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card);padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div class="dash-vault-card" style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card);padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
-                    <img src="${catalogPhoto(item.image)}" style="width:100%;height:160px;object-fit:cover;border-radius:6px;margin-bottom:12px;border:1px solid var(--border-color);" alt=""/>
-                    <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);">${resolveCategoryDisplayName(item.category, item.categoryName, store.getCategories ? store.getCategories() : [])}</div>
-                    <h4 style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin:4px 0 8px 0;line-height:1.35;">${item.title}</h4>
+                    <div class="dash-vault-img-wrap">
+                      <img src="${resolveDashRoomImage(item)}" style="width:100%;height:160px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);display:block;" alt="${safeTitle}"/>
+                      ${hasActiveResell ? `
+                        <span class="dash-vault-status-badge ${activeBadgeMod}">
+                          <span class="dash-vault-status-dot" aria-hidden="true"></span>
+                          <span>${activeStatusLabel}</span>
+                        </span>
+                      ` : ''}
+                    </div>
+                    <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);">${safeCat}</div>
+                    <h4 style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin:4px 0 8px 0;line-height:1.35;">${safeTitle}</h4>
                     <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:14px;">
                       Định giá sở hữu: <strong class="font-mono dash-vault-price">${formatDashMoney(Number(item.acquiredPrice ?? item.estimatedValue ?? 0))}</strong>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-primary" onclick="window.executeResell('${item.lotId || item.roomId || item.id}')" style="font-size:0.78rem;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
-                    <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                    <span>Đưa Lên Đấu Giá Lại (Resell)</span>
-                  </button>
+                  ${hasActiveResell ? `
+                    <div class="dash-vault-actions">
+                      <button type="button" class="dash-vault-btn-locked" disabled aria-disabled="true">
+                        <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span>Đang niêm yết trên sàn</span>
+                      </button>
+                      <a href="${activeRoomHref}" class="dash-vault-room-link">
+                        <span>Xem phiên #${escapeDashHtml(activePin)} &rarr;</span>
+                      </a>
+                    </div>
+                  ` : `
+                    <button type="button" class="btn btn-primary" onclick="window.executeResell('${safeItemId}', false)" style="font-size:0.78rem;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+                      <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                      <span>Đưa Lên Đấu Giá Lại (Resell)</span>
+                    </button>
+                  `}
                 </div>
               `;
             }).join('');
@@ -1002,10 +1048,7 @@ if (document.readyState === 'loading') {
               let safeTitle = escapeDashHtml(r.title || 'Tài sản đấu giá');
               let safeRoomId = escapeDashHtml(r.roomId || r.roomPin);
               let roomHref = 'live-room.html?room=' + encodeURIComponent(r.roomPin || r.roomId);
-              let img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
-              if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
-                img = generateFallbackSVG(r.title, r.categoryName);
-              }
+              let img = resolveDashRoomImage(r);
 
               // Column 3: Current / Final Price + optional +X,X% growth or "Chưa có lượt đấu"
               let currentPriceHtml = '';
@@ -1024,7 +1067,7 @@ if (document.readyState === 'loading') {
               // Column 4: Semantic Status (distinct outcome instead of generic "ĐÃ KẾT THÚC")
               let statusHtml = '';
               if (item.isLive) {
-                statusHtml = '<div class="dash-listed-status dash-listed-status--live"><span class="dash-listed-dot dash-listed-dot--live" aria-hidden="true"></span><span>Đang LIVE</span></div>';
+                statusHtml = '<div class="dash-listed-status dash-listed-status--live"><span class="dash-listed-dot dash-listed-dot--live" aria-hidden="true"></span><span>Đang mở</span></div>';
               } else if (item.isPending) {
                 statusHtml = '<div class="dash-listed-status dash-listed-status--pending"><span class="dash-listed-dot dash-listed-dot--pending" aria-hidden="true"></span><span>Chờ duyệt</span></div>';
               } else if (item.isWaiting) {
@@ -1034,7 +1077,7 @@ if (document.readyState === 'loading') {
                 statusHtml = '<div class="dash-listed-status dash-listed-status--sold"><span class="dash-listed-dot dash-listed-dot--sold" aria-hidden="true"></span><span>Đã bán</span></div>' +
                   '<div class="dash-listed-status-sub">' + payoutSub + '</div>';
               } else if (item.isRejected) {
-                statusHtml = '<div class="dash-listed-status dash-listed-status--rejected" title="' + escapeDashHtml(r.rejectionReason || '') + '"><span class="dash-listed-dot dash-listed-dot--live" aria-hidden="true"></span><span>Bị từ chối</span></div>';
+                statusHtml = '<div class="dash-listed-status dash-listed-status--rejected" title="' + escapeDashHtml(r.rejectionReason || '') + '"><span class="dash-listed-dot dash-listed-dot--rejected" aria-hidden="true"></span><span>Bị từ chối</span></div>';
               } else {
                 let unsoldLabel = r.settleOutcome === 'CANCELLED' ? 'Phiên đã hủy' : 'Không có người mua';
                 statusHtml = '<div class="dash-listed-status dash-listed-status--unsold"><span class="dash-listed-dot dash-listed-dot--unsold" aria-hidden="true"></span><span>' + unsoldLabel + '</span></div>';
@@ -1043,7 +1086,16 @@ if (document.readyState === 'loading') {
               // Column 5: Contextual Lightweight Action
               let actionHtml = '';
               if (item.isUnsold) {
-                actionHtml = '<button type="button" class="dash-listed-relist-btn" onclick="window.executeResell(\'' + safeRoomId + '\', true)">Tái niêm yết</button>';
+                let activeRelist = store.getActiveResellForRoom ? store.getActiveResellForRoom(r.roomId) : null;
+                let alreadyRelistSold = store.isRoomRelistSold ? store.isRoomRelistSold(r.roomId) : false;
+                if (activeRelist) {
+                  let activeRelistPin = activeRelist.roomPin || activeRelist.roomId;
+                  actionHtml = '<a href="live-room.html?room=' + encodeURIComponent(activeRelistPin) + '" class="dash-listed-ghost-link" title="Phiên tái niêm yết #' + escapeDashHtml(activeRelistPin) + ' đang mở trên sàn">Đang mở lại &rarr;</a>';
+                } else if (alreadyRelistSold) {
+                  actionHtml = '<a href="' + roomHref + '" class="dash-listed-ghost-link">Xem phiên &rarr;</a>';
+                } else {
+                  actionHtml = '<button type="button" class="dash-listed-relist-btn" onclick="window.executeResell(\'' + safeRoomId + '\', true)">Tái niêm yết</button>';
+                }
               } else if (item.isRejected) {
                 actionHtml = '<a href="seller-studio.html?edit=' + encodeURIComponent(r.roomId) + '" class="dash-listed-ghost-link dash-listed-ghost-link--danger">Chỉnh sửa &rarr;</a>';
               } else {
@@ -1121,10 +1173,7 @@ if (document.readyState === 'loading') {
         let settledTimeStr = r.settledAt
           ? new Date(r.settledAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
           : 'Đã ghi nhận';
-        let img = (r.images && r.images[0]) ? catalogPhoto(r.images[0]) : generateFallbackSVG(r.title, r.categoryName);
-        if (!img.startsWith('data:image/') && !img.startsWith('http') && !img.startsWith('assets/') && !img.startsWith('/assets/')) {
-          img = generateFallbackSVG(r.title, r.categoryName);
-        }
+        let img = resolveDashRoomImage(r);
 
         let checkIcon = '<svg class="dash-won-step-icon dash-won-step-icon--done" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>';
         let pendingIcon = '<svg class="dash-won-step-icon dash-won-step-icon--pending" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>';
@@ -1224,12 +1273,18 @@ if (document.readyState === 'loading') {
         if (ev.target && ev.target.id === 'modal-won-tx-detail') {
           closeWonDetailModal();
         }
+        if (ev.target && ev.target.id === 'modal-resell-config') {
+          closeResellModal();
+        }
       });
 
       let closeWonBtn = document.getElementById('btn-close-won-detail');
       if (closeWonBtn) closeWonBtn.addEventListener('click', closeWonDetailModal);
       document.addEventListener('keydown', function(ev) {
-        if (ev.key === 'Escape') closeWonDetailModal();
+        if (ev.key === 'Escape') {
+          closeWonDetailModal();
+          closeResellModal();
+        }
       });
 
       window.toggleDashboardWatchlist = function(roomId) {
@@ -1317,43 +1372,308 @@ if (document.readyState === 'loading') {
         }
       };
 
-      window.executeResell = async function(lotId, isRelistUnsold) {
-        const ok = await showConfirmModal({
-          title: isRelistUnsold ? 'Tái niêm yết phiên đấu giá' : 'Đăng bán lại tài sản',
-          message: isRelistUnsold
-            ? 'Xác nhận mở lại phiên đấu giá mới với thông tin và mức giá khởi điểm của hiện vật này?'
-            : 'Xác nhận đưa tài sản này lên sàn đấu giá lại (Resell)?',
-          confirmText: isRelistUnsold ? 'Tái niêm yết ngay' : 'Đưa lên sàn',
-          cancelText: 'Hủy bỏ',
-          variant: 'primary'
-        });
-        if (ok) {
-          let res = store.resellLot(lotId);
-          if (res && res.success) {
-            let resoldRoom = res.newRoom || res.room;
-            if (resoldRoom && resoldRoom.roomPin) {
-              try {
-                sessionStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
-                localStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
-              } catch {}
-            }
-            activeListedFilter = 'ALL';
-            syncListedFilterButtons();
-            updateDashboardData();
-            switchTab('tab-buy-sell-history');
-            showToast(
-              isRelistUnsold ? 'Đã tái niêm yết phiên' : 'Đã đăng bán lại',
-              resoldRoom && resoldRoom.roomPin
-                ? ('Phiên #' + resoldRoom.roomPin + ' đã được mở ở trạng thái Chờ Khai Mạc trong Phiên Đăng Bán.')
-                : 'Tài sản đã được đưa lên danh sách Phiên Đăng Bán.',
-              'success',
-              4000,
-              'ae-resell-success'
-            );
-          } else {
-            showToast('Không thể tái niêm yết', (res && res.message) || 'Vui lòng thử lại.', 'error');
-          }
+      // =========================================================================
+      // RESELL / RELIST QUICK CONFIGURATION MODAL (HƯỚNG 1)
+      // =========================================================================
+      let resellSubmitting = false;
+
+      function setResellFieldErr(inputEl, errEl, message) {
+        if (inputEl) inputEl.classList.toggle('is-invalid', Boolean(message));
+        if (errEl) {
+          errEl.textContent = message || '';
+          errEl.hidden = !message;
         }
+      }
+
+      function formatDurationShortVi(totalSecs) {
+        let sec = Math.max(0, Math.round(Number(totalSecs) || 0));
+        let h = Math.floor(sec / 3600);
+        let m = Math.floor((sec % 3600) / 60);
+        let s = sec % 60;
+        let parts = [];
+        if (h > 0) parts.push(h + ' giờ');
+        if (m > 0 || (h > 0 && s > 0)) parts.push(m + ' phút');
+        if (s > 0 || parts.length === 0) parts.push(s + ' giây');
+        return 'Tổng: ' + parts.join(' ');
+      }
+
+      function syncResellDurationPresets(h, m, s) {
+        let total = (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
+        document.querySelectorAll('#resell-duration-presets .dash-resell-preset').forEach(function(btn) {
+          let ph = Number(btn.getAttribute('data-h')) || 0;
+          let pm = Number(btn.getAttribute('data-m')) || 0;
+          let ps = Number(btn.getAttribute('data-s')) || 0;
+          btn.classList.toggle('active', (ph * 3600 + pm * 60 + ps) === total);
+        });
+      }
+
+      function refreshResellPreviews() {
+        let startInput = document.getElementById('resell-start-price');
+        let stepInput = document.getElementById('resell-step-price');
+        let hInput = document.getElementById('resell-dur-hours');
+        let mInput = document.getElementById('resell-dur-minutes');
+        let sInput = document.getElementById('resell-dur-seconds');
+        let startReadout = document.getElementById('resell-start-readout');
+        let stepReadout = document.getElementById('resell-step-readout');
+        let depPreview = document.getElementById('resell-deposit-preview');
+        let durTotal = document.getElementById('resell-dur-total');
+
+        let pricing = computeSafeAuctionPricing(
+          startInput ? startInput.value : '',
+          stepInput ? stepInput.value : ''
+        );
+        if (startReadout) startReadout.textContent = formatCurrency(pricing.safeStartPrice);
+        if (stepReadout) stepReadout.textContent = '+' + formatCurrency(pricing.safeStepPrice) + ' mỗi bước';
+        if (depPreview) depPreview.textContent = formatCurrency(pricing.depositAmount);
+
+        let h = Number(hInput ? hInput.value : 0) || 0;
+        let m = Number(mInput ? mInput.value : 0) || 0;
+        let s = Number(sInput ? sInput.value : 0) || 0;
+        let durRes = validateDurationFields(
+          hInput ? hInput.value : '0',
+          mInput ? mInput.value : '0',
+          sInput ? sInput.value : '0',
+          Boolean((hInput && hInput.validity && hInput.validity.badInput) || (mInput && mInput.validity && mInput.validity.badInput) || (sInput && sInput.validity && sInput.validity.badInput))
+        );
+        if (durTotal) {
+          durTotal.textContent = durRes.valid ? formatDurationShortVi(durRes.totalSeconds) : 'Thời lượng không hợp lệ';
+        }
+        syncResellDurationPresets(h, m, s);
+      }
+
+      function validateResellFormUI() {
+        let startInput = document.getElementById('resell-start-price');
+        let stepInput = document.getElementById('resell-step-price');
+        let hInput = document.getElementById('resell-dur-hours');
+        let mInput = document.getElementById('resell-dur-minutes');
+        let sInput = document.getElementById('resell-dur-seconds');
+
+        let startRes = validateStartPrice(startInput ? startInput.value : '');
+        let stepRes = validateStepPrice(stepInput ? stepInput.value : '', startRes);
+        let durBad = Boolean(
+          (hInput && hInput.validity && hInput.validity.badInput) ||
+          (mInput && mInput.validity && mInput.validity.badInput) ||
+          (sInput && sInput.validity && sInput.validity.badInput)
+        );
+        let durRes = validateDurationFields(
+          hInput ? hInput.value : '0',
+          mInput ? mInput.value : '0',
+          sInput ? sInput.value : '0',
+          durBad
+        );
+
+        setResellFieldErr(startInput, document.getElementById('error-resell-start-price'), startRes.valid ? '' : startRes.message);
+        setResellFieldErr(stepInput, document.getElementById('error-resell-step-price'), stepRes.valid ? '' : stepRes.message);
+        let durErrEl = document.getElementById('error-resell-duration');
+        if (durErrEl) {
+          durErrEl.textContent = durRes.valid ? '' : durRes.message;
+          durErrEl.hidden = durRes.valid;
+        }
+        [hInput, mInput, sInput].forEach(function(el) {
+          if (el) el.classList.toggle('is-invalid', !durRes.valid);
+        });
+
+        return {
+          valid: startRes.valid && stepRes.valid && durRes.valid,
+          startPrice: startRes.value,
+          stepPrice: stepRes.value,
+          durationSeconds: durRes.totalSeconds
+        };
+      }
+
+      function closeResellModal() {
+        let modal = document.getElementById('modal-resell-config');
+        if (!modal) return;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        resellSubmitting = false;
+        let submitBtn = document.getElementById('btn-submit-resell-modal');
+        if (submitBtn) submitBtn.disabled = false;
+      }
+
+      function openResellModal(lotId, isRelistUnsold) {
+        let room = store.getRoom ? store.getRoom(lotId) : null;
+        if (!room) {
+          showToast('Không tìm thấy tài sản', 'Vật phẩm này không còn tồn tại trên hệ thống.', 'error');
+          return;
+        }
+
+        let activeResell = store.getActiveResellForRoom ? store.getActiveResellForRoom(room.roomId) : null;
+        if (activeResell) {
+          showToast(
+            'Tài sản đang được niêm yết',
+            'Phiên #' + (activeResell.roomPin || activeResell.roomId) + ' đang mở trên sàn, không thể đăng bán lại trùng lặp.',
+            'warning',
+            4500
+          );
+          updateDashboardData();
+          return;
+        }
+
+        let modal = document.getElementById('modal-resell-config');
+        if (!modal) return;
+
+        let isUnsold = Boolean(isRelistUnsold);
+        let baseTitle = String(room.title || 'Tài sản đấu giá').replace(/^(\[Tái Niêm Yết\]\s*)+/, '');
+        let basePrice = Number(room.finalPrice || room.currentPrice || room.startPrice || 100000);
+        let defaultStart = isUnsold
+          ? Math.max(100000, Number(room.startPrice) || 100000)
+          : Math.max(100000, Math.round(basePrice * 1.05));
+        let defaultStep = Number(room.stepPrice) || Math.max(10000, Math.round(defaultStart * 0.05));
+        let maxStep = Math.max(10000, Math.floor(defaultStart * 0.5));
+        if (defaultStep > maxStep) defaultStep = maxStep;
+        if (defaultStep < 10000) defaultStep = 10000;
+
+        let defaultSecs = (Number(room.durationSeconds) >= 60)
+          ? Math.min(86400, Math.round(Number(room.durationSeconds)))
+          : Math.min(86400, Math.max(60, Math.round((Number(room.durationMinutes) || 30) * 60)));
+        let dh = Math.floor(defaultSecs / 3600);
+        let dm = Math.floor((defaultSecs % 3600) / 60);
+        let ds = defaultSecs % 60;
+
+        let titleEl = document.getElementById('resell-modal-title');
+        let subEl = document.getElementById('resell-modal-subtitle');
+        let submitBtn = document.getElementById('btn-submit-resell-modal');
+        if (titleEl) titleEl.textContent = isUnsold ? 'Tái niêm yết phiên đấu giá' : 'Thiết lập phiên đấu giá lại (Resell)';
+        if (subEl) {
+          subEl.textContent = isUnsold
+            ? 'Điều chỉnh giá khởi điểm, bước giá và thời lượng phù hợp trước khi mở lại phiên này.'
+            : 'Thông tin hiện vật và chứng thư thẩm định được giữ nguyên. Tùy chỉnh giá khởi điểm, bước giá và thời lượng trước khi đưa lên sàn.';
+        }
+        if (submitBtn) {
+          submitBtn.textContent = isUnsold ? 'Xác nhận tái niêm yết' : 'Xác nhận đưa lên sàn';
+          submitBtn.disabled = false;
+        }
+
+        let thumbEl = document.getElementById('resell-asset-thumb');
+        if (thumbEl) {
+          thumbEl.src = resolveDashRoomImage(room);
+          thumbEl.alt = baseTitle;
+        }
+        let catEl = document.getElementById('resell-asset-cat');
+        if (catEl) {
+          catEl.textContent = resolveCategoryDisplayName(room.category, room.categoryName, store.getCategories ? store.getCategories() : []);
+        }
+        let assetTitleEl = document.getElementById('resell-asset-title');
+        if (assetTitleEl) assetTitleEl.textContent = baseTitle;
+        let refEl = document.getElementById('resell-asset-ref');
+        if (refEl) {
+          refEl.textContent = isUnsold
+            ? ('Giá khởi điểm phiên trước: ' + formatCurrency(Number(room.startPrice) || 0))
+            : ('Định giá sở hữu (giá thắng): ' + formatCurrency(basePrice));
+        }
+
+        document.getElementById('resell-lot-id').value = room.roomId;
+        document.getElementById('resell-is-unsold').value = isUnsold ? 'true' : 'false';
+        let startInput = document.getElementById('resell-start-price');
+        let stepInput = document.getElementById('resell-step-price');
+        let hInput = document.getElementById('resell-dur-hours');
+        let mInput = document.getElementById('resell-dur-minutes');
+        let sInput = document.getElementById('resell-dur-seconds');
+        if (startInput) startInput.value = String(defaultStart);
+        if (stepInput) stepInput.value = String(defaultStep);
+        if (hInput) hInput.value = String(dh);
+        if (mInput) mInput.value = String(dm);
+        if (sInput) sInput.value = String(ds);
+
+        setResellFieldErr(startInput, document.getElementById('error-resell-start-price'), '');
+        setResellFieldErr(stepInput, document.getElementById('error-resell-step-price'), '');
+        let durErrEl = document.getElementById('error-resell-duration');
+        if (durErrEl) { durErrEl.textContent = ''; durErrEl.hidden = true; }
+        [hInput, mInput, sInput].forEach(function(el) { if (el) el.classList.remove('is-invalid'); });
+
+        refreshResellPreviews();
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(function() { if (startInput) startInput.focus(); }, 50);
+      }
+
+      (function bindResellModalControls() {
+        let closeBtn = document.getElementById('btn-close-resell-modal');
+        let cancelBtn = document.getElementById('btn-cancel-resell-modal');
+        let form = document.getElementById('resell-config-form');
+        let presetsWrap = document.getElementById('resell-duration-presets');
+        if (closeBtn) closeBtn.addEventListener('click', closeResellModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeResellModal);
+
+        ['resell-start-price', 'resell-step-price', 'resell-dur-hours', 'resell-dur-minutes', 'resell-dur-seconds'].forEach(function(id) {
+          let el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function() {
+            refreshResellPreviews();
+            validateResellFormUI();
+          });
+        });
+
+        if (presetsWrap) {
+          presetsWrap.addEventListener('click', function(ev) {
+            let btn = ev.target.closest && ev.target.closest('.dash-resell-preset');
+            if (!btn) return;
+            let hInput = document.getElementById('resell-dur-hours');
+            let mInput = document.getElementById('resell-dur-minutes');
+            let sInput = document.getElementById('resell-dur-seconds');
+            if (hInput) hInput.value = btn.getAttribute('data-h') || '0';
+            if (mInput) mInput.value = btn.getAttribute('data-m') || '0';
+            if (sInput) sInput.value = btn.getAttribute('data-s') || '0';
+            refreshResellPreviews();
+            validateResellFormUI();
+          });
+        }
+
+        if (form) {
+          form.addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            if (resellSubmitting) return;
+            let check = validateResellFormUI();
+            if (!check.valid) return;
+
+            let lotId = document.getElementById('resell-lot-id')?.value || '';
+            let isRelistUnsold = document.getElementById('resell-is-unsold')?.value === 'true';
+            let submitBtn = document.getElementById('btn-submit-resell-modal');
+
+            resellSubmitting = true;
+            if (submitBtn) submitBtn.disabled = true;
+
+            let res = store.resellLot(lotId, {
+              startPrice: check.startPrice,
+              stepPrice: check.stepPrice,
+              durationSeconds: check.durationSeconds
+            });
+
+            if (res && res.success) {
+              let resoldRoom = res.newRoom || res.room;
+              if (resoldRoom && resoldRoom.roomPin) {
+                try {
+                  sessionStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
+                  localStorage.setItem('AE_HOST_ROOM_' + resoldRoom.roomPin, 'true');
+                } catch {}
+              }
+              closeResellModal();
+              activeListedFilter = 'ALL';
+              syncListedFilterButtons();
+              updateDashboardData();
+              switchTab('tab-buy-sell-history');
+              showToast(
+                isRelistUnsold ? 'Đã tái niêm yết phiên' : 'Đã đăng bán lại',
+                resoldRoom && resoldRoom.roomPin
+                  ? ('Phiên #' + resoldRoom.roomPin + ' đã được tạo ở trạng thái Chờ Khai Mạc với giá khởi điểm ' + formatCurrency(resoldRoom.startPrice) + '.')
+                  : 'Tài sản đã được đưa lên danh sách Phiên Đăng Bán.',
+                'success',
+                4200,
+                'ae-resell-success'
+              );
+            } else {
+              resellSubmitting = false;
+              if (submitBtn) submitBtn.disabled = false;
+              showToast('Không thể tái niêm yết', (res && res.message) || 'Vui lòng kiểm tra lại thông tin.', 'error');
+              updateDashboardData();
+            }
+          });
+        }
+      })();
+
+      window.executeResell = function(lotId, isRelistUnsold) {
+        openResellModal(lotId, isRelistUnsold);
       };
 
       updateDashboardData();

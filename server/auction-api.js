@@ -648,11 +648,19 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
             if(!room || room.sellerId===user.uid || (action==='depositEscrow' ? !['WAITING','LIVE'].includes(room.status) : room.status!=='LIVE')) reject(room && room.status==='PENDING_APPROVAL'?'Phiên đang chờ Quản trị viên phê duyệt, chưa thể tham gia.':'Không thể tham gia phiên này.');
           }
           if(action==='toggleWatchlist'){const room=core.getRoom(args[0]); if(!room) reject('Không tìm thấy phiên đấu giá.',null,400); if(room.sellerId && String(room.sellerId)===String(user.uid)) reject('Bạn không thể tự theo dõi phiên đấu giá do chính mình tạo.',null,403);}
-          if(action==='resellLot'){const targetRoom=core.getRoom(args[0]); const canBuyerResell=Boolean(targetRoom && targetRoom.status==='ENDED' && (targetRoom.winnerUid===user.uid || targetRoom.leaderUid===user.uid) && !targetRoom.resoldSoldRoomId && core.getUserInventory(user.uid).some(it=>it.roomId===targetRoom.roomId)); const canSellerRelistUnsold=Boolean(targetRoom && targetRoom.status==='ENDED' && String(targetRoom.sellerId)===String(user.uid) && (targetRoom.settleOutcome==='NO_BIDS' || targetRoom.settleOutcome==='CANCELLED' || targetRoom.settleOutcome==='PAYMENT_DEFAULT' || !targetRoom.winnerUid)); if(!canBuyerResell && !canSellerRelistUnsold) reject('Tài sản không còn thuộc kho đồ của tài khoản này.');}
+          if(action==='resellLot'){
+            const targetRoom=core.getRoom(args[0]);
+            const canBuyerResell=Boolean(targetRoom && targetRoom.status==='ENDED' && (targetRoom.winnerUid===user.uid || targetRoom.leaderUid===user.uid) && !targetRoom.resoldSoldRoomId && core.getUserInventory(user.uid).some(it=>it.roomId===targetRoom.roomId));
+            const canSellerRelistUnsold=Boolean(targetRoom && targetRoom.status==='ENDED' && String(targetRoom.sellerId)===String(user.uid) && (targetRoom.settleOutcome==='NO_BIDS' || targetRoom.settleOutcome==='CANCELLED' || targetRoom.settleOutcome==='PAYMENT_DEFAULT' || !targetRoom.winnerUid));
+            if(!canBuyerResell && !canSellerRelistUnsold) reject('Tài sản không còn thuộc kho đồ của tài khoản này.');
+            if(canSellerRelistUnsold && !canBuyerResell && core.isRoomRelistSold(targetRoom.roomId)) reject('Tài sản này đã được bán lại thành công ở phiên tái niêm yết trước đó.');
+            const activeResell = core.getActiveResellForRoom(targetRoom.roomId);
+            if(activeResell) reject('Vật phẩm này đang có phiên tái niêm yết (#' + (activeResell.roomPin || activeResell.roomId) + ') trên sàn, không thể đăng bán lại trùng lặp.');
+          }
           if(action==='deleteRoom' && core.getDeposits(args[0]).length) reject('Không thể xóa phiên đã có ký quỹ.');
           if(action==='approveRoom' && !JSON.parse(values[keys.ROOMS]).some(r=>r.roomId===args[0] && ['PENDING_APPROVAL','REJECTED'].includes(r.status))) reject('Phiên không ở trạng thái có thể phê duyệt.');
           if(action==='rejectRoom' && !JSON.parse(values[keys.ROOMS]).some(r=>r.roomId===args[0] && r.status==='PENDING_APPROVAL')) reject('Chỉ có thể từ chối phiên đang chờ duyệt.');
-          const count=({placeBid:2,rejectRoom:2,cancelAuction:2,toggleUserLock:2,resetDemoData:0})[action] ?? 1;
+          const count=({placeBid:2,rejectRoom:2,cancelAuction:2,toggleUserLock:2,resellLot:2,resetDemoData:0})[action] ?? 1;
           const clean=args.slice(0,count);
           const validate = value => {
             if (typeof value === 'string' && /[<>"'`\\]/.test(value)) reject('Dữ liệu chứa ký tự không hợp lệ.');
@@ -678,6 +686,19 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
             };
           }
           if(action==='createRoom' && (!Number.isSafeInteger(clean[0]?.startPrice)||clean[0].startPrice<=0||!Number.isSafeInteger(clean[0].stepPrice)||clean[0].stepPrice<=0)) reject('Giá khởi điểm hoặc bước giá không hợp lệ.');
+          if(action==='resellLot' && clean[1] && typeof clean[1]==='object'){
+            const nextOpts = {};
+            if (clean[1].startPrice !== undefined && clean[1].startPrice !== null && clean[1].startPrice !== '') {
+              nextOpts.startPrice = Number(clean[1].startPrice);
+            }
+            if (clean[1].stepPrice !== undefined && clean[1].stepPrice !== null && clean[1].stepPrice !== '') {
+              nextOpts.stepPrice = Number(clean[1].stepPrice);
+            }
+            if (clean[1].durationSeconds !== undefined && clean[1].durationSeconds !== null && clean[1].durationSeconds !== '') {
+              nextOpts.durationSeconds = Number(clean[1].durationSeconds);
+            }
+            clean[1] = nextOpts;
+          }
           if(action==='placeBid') clean[1] = Number(clean[1]);
           if(action==='placeBid' && (!Number.isSafeInteger(clean[1]) || clean[1]<=0)) reject('Giá không hợp lệ.');
           if(action==='topupWallet') clean[0] = Number(clean[0]) || 0;

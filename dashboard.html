@@ -363,7 +363,7 @@
 
                 <div class="dash-tx-filter-tabs" id="dash-listed-filter-tabs" role="tablist" aria-label="Bộ lọc trạng thái phiên đăng bán">
                   <button type="button" class="dash-tx-tab active" data-listed-filter="ALL" role="tab" aria-selected="true">Tất cả (<span id="dash-listed-tab-all-count">0</span>)</button>
-                  <button type="button" class="dash-tx-tab" data-listed-filter="LIVE" role="tab" aria-selected="false">Đang LIVE</button>
+                  <button type="button" class="dash-tx-tab" data-listed-filter="LIVE" role="tab" aria-selected="false">Đang mở</button>
                   <button type="button" class="dash-tx-tab" data-listed-filter="PENDING" role="tab" aria-selected="false">Chờ duyệt</button>
                   <button type="button" class="dash-tx-tab" data-listed-filter="SOLD" role="tab" aria-selected="false">Đã bán</button>
                   <button type="button" class="dash-tx-tab" data-listed-filter="UNSOLD" role="tab" aria-selected="false">Không có người mua</button>
@@ -419,6 +419,113 @@
       <div id="won-detail-body">
         <!-- Populated via JS -->
       </div>
+    </div>
+  </div>
+
+  <!-- Resell / Relist Quick Configuration Modal (Hướng 1) -->
+  <div class="modal-backdrop dash-won-modal-backdrop" id="modal-resell-config" aria-hidden="true">
+    <div class="modal-dialog dash-won-modal-dialog dash-resell-dialog" role="dialog" aria-modal="true" aria-labelledby="resell-modal-title">
+      <button type="button" class="dash-won-modal-close" id="btn-close-resell-modal" aria-label="Đóng thiết lập tái niêm yết">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <div class="dash-resell-header">
+        <h3 class="dash-resell-title" id="resell-modal-title">Thiết lập phiên đấu giá lại</h3>
+        <p class="dash-resell-subtitle" id="resell-modal-subtitle">
+          Thông tin hiện vật và hồ sơ thẩm định được giữ nguyên. Tùy chỉnh giá khởi điểm, bước giá và thời lượng trước khi đưa lên sàn.
+        </p>
+      </div>
+
+      <div class="dash-resell-asset-card">
+        <img id="resell-asset-thumb" class="dash-resell-asset-thumb" src="" alt="" />
+        <div class="dash-resell-asset-info">
+          <div class="dash-resell-asset-cat" id="resell-asset-cat"></div>
+          <div class="dash-resell-asset-title" id="resell-asset-title"></div>
+          <div class="dash-resell-asset-ref" id="resell-asset-ref"></div>
+        </div>
+      </div>
+
+      <form id="resell-config-form" class="dash-resell-form" novalidate>
+        <input type="hidden" id="resell-lot-id" value="" />
+        <input type="hidden" id="resell-is-unsold" value="false" />
+
+        <div class="dash-resell-grid">
+          <div class="dash-resell-field">
+            <label class="dash-resell-label" for="resell-start-price">
+              Giá khởi điểm (VNĐ) <span class="req-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="resell-start-price"
+              class="form-control font-mono dash-resell-input"
+              placeholder="Ví dụ: 16000000000"
+            />
+            <div class="dash-resell-readout font-mono" id="resell-start-readout">0 ₫</div>
+            <div class="dash-resell-error" id="error-resell-start-price" role="alert" hidden></div>
+          </div>
+
+          <div class="dash-resell-field">
+            <label class="dash-resell-label" for="resell-step-price">
+              Bước giá tối thiểu (VNĐ) <span class="req-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="resell-step-price"
+              class="form-control font-mono dash-resell-input"
+              placeholder="Ví dụ: 200000000"
+            />
+            <div class="dash-resell-readout font-mono" id="resell-step-readout">+0 ₫ mỗi bước</div>
+            <div class="dash-resell-error" id="error-resell-step-price" role="alert" hidden></div>
+          </div>
+        </div>
+
+        <div class="dash-resell-escrow-bar">
+          <span class="dash-resell-escrow-bar__label">Tiền ký quỹ bắt buộc (15% giá khởi điểm)</span>
+          <strong class="dash-resell-escrow-bar__val font-mono" id="resell-deposit-preview">0 ₫</strong>
+        </div>
+
+        <div class="dash-resell-field">
+          <label class="dash-resell-label">
+            Thời lượng phiên (chạy khi chủ phòng bấm Khai mạc) <span class="req-star" aria-hidden="true">*</span>
+          </label>
+          <div class="dash-resell-presets" id="resell-duration-presets">
+            <button type="button" class="dash-resell-preset" data-h="0" data-m="5" data-s="0">5 phút</button>
+            <button type="button" class="dash-resell-preset" data-h="0" data-m="15" data-s="0">15 phút</button>
+            <button type="button" class="dash-resell-preset" data-h="0" data-m="30" data-s="0">30 phút</button>
+            <button type="button" class="dash-resell-preset" data-h="0" data-m="45" data-s="0">45 phút</button>
+            <button type="button" class="dash-resell-preset" data-h="1" data-m="0" data-s="0">1 giờ</button>
+          </div>
+          <div class="dash-resell-dur-row">
+            <label class="dash-resell-dur-unit">
+              <input type="number" id="resell-dur-hours" class="form-control font-mono dash-resell-dur-input" min="0" max="24" step="1" value="0" />
+              <span>Giờ</span>
+            </label>
+            <label class="dash-resell-dur-unit">
+              <input type="number" id="resell-dur-minutes" class="form-control font-mono dash-resell-dur-input" min="0" max="59" step="1" value="30" />
+              <span>Phút</span>
+            </label>
+            <label class="dash-resell-dur-unit">
+              <input type="number" id="resell-dur-seconds" class="form-control font-mono dash-resell-dur-input" min="0" max="59" step="1" value="0" />
+              <span>Giây</span>
+            </label>
+            <span class="dash-resell-dur-total font-mono" id="resell-dur-total">Tổng: 30 phút</span>
+          </div>
+          <div class="dash-resell-error" id="error-resell-duration" role="alert" hidden></div>
+        </div>
+
+        <div class="dash-resell-note">
+          Phiên mới sẽ được tạo ở trạng thái <strong>Chờ khai mạc</strong> (không tự động mở sàn) để người mua có thời gian ký quỹ trước khi bạn bấm Bắt đầu phiên.
+        </div>
+
+        <div class="dash-resell-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-resell-modal">Hủy bỏ</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-resell-modal">Xác nhận đưa lên sàn</button>
+        </div>
+      </form>
     </div>
   </div>
 

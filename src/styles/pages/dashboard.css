@@ -2460,10 +2460,15 @@
 }
 
 .dash-listed-status--live {
-  color: #F87171;
+  color: #34D399;
 }
 
 .dash-listed-dot--live {
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+
+.dash-listed-dot--rejected {
   background: #EF4444;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
 }
@@ -2504,7 +2509,10 @@
   color: #F87171;
 }
 
-[data-theme="light"] .dash-listed-status--live,
+[data-theme="light"] .dash-listed-status--live {
+  color: #059669;
+}
+
 [data-theme="light"] .dash-listed-status--rejected {
   color: #DC2626;
 }
@@ -2651,5 +2659,367 @@
     grid-column: 2;
     grid-row: 3;
     align-self: center;
+  }
+}
+
+/* =========================================================================
+   VAULT ACTIVE RESELL LOCK (PHƯƠNG ÁN A) & RESELL CONFIG MODAL (HƯỚNG 1)
+   ========================================================================= */
+.dash-vault-img-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.dash-vault-status-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+}
+
+.dash-vault-status-badge--live {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34D399;
+}
+
+.dash-vault-status-badge--waiting {
+  border-color: rgba(245, 166, 35, 0.45);
+  color: #FBBF24;
+}
+
+.dash-vault-status-badge--pending {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #FBBF24;
+}
+
+.dash-vault-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dash-vault-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-vault-btn-locked {
+  width: 100%;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  font-weight: 600;
+}
+
+[data-theme="light"] .dash-vault-btn-locked {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.dash-vault-room-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent-gold, #E6AE46);
+  background: rgba(230, 174, 70, 0.1);
+  border: 1px solid rgba(230, 174, 70, 0.28);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-vault-room-link:hover {
+  background: rgba(230, 174, 70, 0.18);
+  border-color: rgba(230, 174, 70, 0.5);
+}
+
+[data-theme="light"] .dash-vault-room-link {
+  color: #B45309;
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.25);
+}
+
+.dash-resell-dialog {
+  max-width: 560px;
+  width: calc(100% - 28px);
+  padding: 24px 26px;
+}
+
+.dash-resell-header {
+  padding-right: 32px;
+  margin-bottom: 16px;
+}
+
+.dash-resell-title {
+  margin: 0 0 6px 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dash-resell-subtitle {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.dash-resell-asset-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  margin-bottom: 18px;
+}
+
+.dash-resell-asset-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  background: #0F172A;
+}
+
+.dash-resell-asset-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.dash-resell-asset-cat {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.dash-resell-asset-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-resell-asset-ref {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.dash-resell-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dash-resell-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.dash-resell-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dash-resell-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dash-resell-input {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dash-resell-input.is-invalid {
+  border-color: #EF4444;
+}
+
+.dash-resell-readout {
+  font-size: 0.74rem;
+  color: var(--accent-gold, #E6AE46);
+  font-weight: 600;
+}
+
+[data-theme="light"] .dash-resell-readout {
+  color: #B45309;
+}
+
+.dash-resell-error {
+  font-size: 0.74rem;
+  color: #F87171;
+  line-height: 1.35;
+}
+
+[data-theme="light"] .dash-resell-error {
+  color: #DC2626;
+}
+
+.dash-resell-escrow-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(230, 174, 70, 0.08);
+  border: 1px solid rgba(230, 174, 70, 0.24);
+  font-size: 0.78rem;
+}
+
+.dash-resell-escrow-bar__label {
+  color: var(--text-secondary);
+}
+
+.dash-resell-escrow-bar__val {
+  color: var(--accent-gold, #E6AE46);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .dash-resell-escrow-bar {
+  background: rgba(180, 83, 9, 0.06);
+  border-color: rgba(180, 83, 9, 0.2);
+}
+
+[data-theme="light"] .dash-resell-escrow-bar__val {
+  color: #B45309;
+}
+
+.dash-resell-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dash-resell-preset {
+  appearance: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dash-resell-preset:hover {
+  border-color: rgba(230, 174, 70, 0.5);
+  color: var(--text-primary);
+}
+
+.dash-resell-preset.active {
+  background: rgba(230, 174, 70, 0.16);
+  border-color: rgba(230, 174, 70, 0.65);
+  color: var(--accent-gold, #E6AE46);
+}
+
+[data-theme="light"] .dash-resell-preset.active {
+  background: rgba(180, 83, 9, 0.12);
+  border-color: rgba(180, 83, 9, 0.55);
+  color: #B45309;
+}
+
+.dash-resell-dur-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.dash-resell-dur-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.dash-resell-dur-input {
+  width: 64px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 0.84rem;
+}
+
+.dash-resell-dur-total {
+  margin-left: auto;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.dash-resell-note {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.dash-resell-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .dash-resell-dialog {
+    padding: 18px 16px;
+  }
+  .dash-resell-grid {
+    grid-template-columns: 1fr;
+  }
+  .dash-resell-dur-total {
+    margin-left: 0;
+    width: 100%;
+  }
+  .dash-resell-footer {
+    flex-direction: column-reverse;
+  }
+  .dash-resell-footer .btn {
+    width: 100%;
+    justify-content: center;
   }
 }

@@ -117,4 +117,25 @@ assert.equal(resellOut.newRoom.startTime, null);
 assert.equal(resellOut.newRoom.endTime, null);
 assert.equal(resellOut.newRoom.sellerId, bidderReload.getCurrentUser().uid);
 
+// Phương án A: Vault item stays visible with activeResell metadata & duplicate resell is blocked
+const lockedVaultItem = bidderReload.getUserInventory().find(item => item.roomId === winRoom.roomId);
+assert.ok(lockedVaultItem);
+assert.equal(lockedVaultItem.activeResellRoomId, resellOut.newRoom.roomId);
+assert.equal(lockedVaultItem.activeResellStatus, 'WAITING');
+assert.equal(bidderReload.resellLot(winRoom.roomId).success, false);
+
+// Cancelling the active resell unlocks Vault item for a new custom-configured resell
+bidderReload.cancelAuction(resellOut.newRoom.roomId, 'Điều chỉnh giá bán lại');
+const unlockedVaultItem = bidderReload.getUserInventory().find(item => item.roomId === winRoom.roomId);
+assert.equal(unlockedVaultItem.activeResellRoomId, '');
+const customResellOut = bidderReload.resellLot(winRoom.roomId, {
+  startPrice: 1_500_000,
+  stepPrice: 150_000,
+  durationSeconds: 1800
+});
+assert.equal(customResellOut.success, true);
+assert.equal(customResellOut.newRoom.startPrice, 1_500_000);
+assert.equal(customResellOut.newRoom.stepPrice, 150_000);
+assert.equal(customResellOut.newRoom.durationSeconds, 1800);
+
 console.log('ACCOUNT_PERSISTENCE_TESTS_PASSED');

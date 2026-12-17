@@ -2468,6 +2468,7 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
 
     return owned.map(function (r) {
       let winningPrice = Number(r.finalPrice || r.currentPrice || r.startPrice || 0);
+      let activeResell = findActiveResellInList(allRooms, r);
       return {
         id: 'inv-' + (r.id || r.roomId),
         lotId: r.id || r.roomId,
@@ -2478,18 +2479,75 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
         categoryName: r.categoryName || 'Tài sản cao cấp',
         acquiredPrice: winningPrice,
         estimatedValue: winningPrice,
+        stepPrice: Number(r.stepPrice) || Math.max(10000, Math.round(winningPrice * 0.05)),
+        durationSeconds: (Number(r.durationSeconds) >= 60) ? Number(r.durationSeconds) : (Math.max(1, Number(r.durationMinutes) || 45) * 60),
         certNo: (r.appraisal && r.appraisal.certNo) ? r.appraisal.certNo : 'AURELIA-VAULT-101',
         acquiredDate: r.settledAt ? new Date(r.settledAt).toLocaleDateString('vi-VN') : '',
         image: (r.images && r.images[0]) ? r.images[0] : 'assets/images/patek_nautilus_gold.webp',
-        vaultLocation: 'Geneva FreePort Vault Section B'
+        vaultLocation: 'Geneva FreePort Vault Section B',
+        activeResellRoomId: activeResell ? activeResell.roomId : '',
+        activeResellPin: activeResell ? (activeResell.roomPin || activeResell.roomId) : '',
+        activeResellStatus: activeResell ? getLotStatus(activeResell) : ''
       };
     });
   };
 
-  AppCore.prototype.resellLot = function (lotId) {
+  function findActiveResellInList(allRooms, sourceRoom) {
+    if (!sourceRoom || !Array.isArray(allRooms)) return null;
+    let sourceId = String(sourceRoom.roomId || '');
+    let originId = String(sourceRoom.resoldFromRoomId || '');
+    if (!sourceId) return null;
+    return allRooms.find(function (candidate) {
+      if (!candidate || String(candidate.roomId || '') === sourceId) return false;
+      let eff = candidate.status === 'PENDING_APPROVAL'
+        ? 'PENDING_APPROVAL'
+        : (candidate.status === 'REJECTED' ? 'REJECTED' : getLotStatus(candidate));
+      if (eff !== 'PENDING_APPROVAL' && eff !== 'WAITING' && eff !== 'LIVE') return false;
+      let candResoldFrom = String(candidate.resoldFromRoomId || '');
+      let candRelistedFrom = String(candidate.relistedFromRoomId || '');
+      return candResoldFrom === sourceId ||
+        candRelistedFrom === sourceId ||
+        (originId && candResoldFrom === originId);
+    }) || null;
+  }
+
+  function hasSoldRelistChild(allRooms, sourceRoom) {
+    if (!sourceRoom || !Array.isArray(allRooms)) return false;
+    let sourceId = String(sourceRoom.roomId || '');
+    let originId = String(sourceRoom.resoldFromRoomId || '');
+    if (originId) {
+      let originRoom = allRooms.find(function (r) { return r && String(r.roomId || '') === originId; });
+      if (originRoom && originRoom.resoldSoldRoomId) return true;
+    }
+    return allRooms.some(function (candidate) {
+      if (!candidate || String(candidate.roomId || '') === sourceId) return false;
+      if (candidate.status !== 'ENDED' || candidate.settleOutcome !== 'SOLD') return false;
+      let candResoldFrom = String(candidate.resoldFromRoomId || '');
+      let candRelistedFrom = String(candidate.relistedFromRoomId || '');
+      return candRelistedFrom === sourceId ||
+        candResoldFrom === sourceId ||
+        (originId && candResoldFrom === originId);
+    });
+  }
+
+  AppCore.prototype.getActiveResellForRoom = function (roomId) {
+    let room = this.getRoom(roomId);
+    if (!room) return null;
+    return findActiveResellInList(this.getRooms(), room);
+  };
+
+  AppCore.prototype.isRoomRelistSold = function (roomId) {
+    let room = this.getRoom(roomId);
+    if (!room) return false;
+    return hasSoldRelistChild(this.getRooms(), room);
+  };
+
+  AppCore.prototype.resellLot = function (lotId, options) {
     let room = this.getRoom(lotId);
     if (!room) return { success: false, message: 'Không tìm thấy vật phẩm' };
     let curr = this.getCurrentUser();
+    let allRooms = this.getRooms();
+
     let isUnsoldBySeller = Boolean(
       curr &&
       room.status === 'ENDED' &&
@@ -2509,26 +2567,75 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
           return { success: false, message: 'Vật phẩm này không còn trong kho đồ của bạn.' };
         }
       }
+    } else if (hasSoldRelistChild(allRooms, room)) {
+      return { success: false, message: 'Tài sản này đã được bán lại thành công ở phiên tái niêm yết trước đó.' };
     }
 
-    let rooms = this.getRooms();
+    // Anti-duplicate guard (Phương án A): block resell/relist if an active child session already exists
+    let activeResell = findActiveResellInList(allRooms, room);
+    if (activeResell) {
+      return {
+        success: false,
+        message: 'Vật phẩm này đang có phiên tái niêm yết (#' + (activeResell.roomPin || activeResell.roomId) + ') trên sàn, không thể đăng bán lại trùng lặp.',
+        activeResellRoomId: activeResell.roomId,
+        activeResellPin: activeResell.roomPin || activeResell.roomId
+      };
+    }
+
+    let opts = (options && typeof options === 'object') ? options : {};
+    let baseTitle = String(room.title || 'Vật phẩm đấu giá').replace(/^(\[Tái Niêm Yết\]\s*)+/, '');
+    let basePrice = Number(room.finalPrice || room.currentPrice || room.startPrice || 100000);
+    let defaultStart = isUnsoldBySeller
+      ? Math.max(100000, Number(room.startPrice) || 100000)
+      : Math.max(100000, Math.round(basePrice * 1.05));
+
+    let resellStart = defaultStart;
+    if (opts.startPrice !== undefined && opts.startPrice !== null && opts.startPrice !== '') {
+      let parsedStart = Number(opts.startPrice);
+      if (!Number.isSafeInteger(parsedStart) || parsedStart < 100000) {
+        return { success: false, message: 'Giá khởi điểm tối thiểu là 100.000 ₫.' };
+      }
+      resellStart = parsedStart;
+    }
+
+    let defaultStep = Number(room.stepPrice) || Math.max(10000, Math.round(resellStart * 0.05));
+    let maxAllowedStep = Math.max(10000, Math.floor(resellStart * 0.5));
+    if (defaultStep > maxAllowedStep) defaultStep = maxAllowedStep;
+    if (defaultStep < 10000) defaultStep = 10000;
+
+    let resellStep = defaultStep;
+    if (opts.stepPrice !== undefined && opts.stepPrice !== null && opts.stepPrice !== '') {
+      let parsedStep = Number(opts.stepPrice);
+      if (!Number.isSafeInteger(parsedStep) || parsedStep < 10000 || parsedStep > Math.floor(resellStart * 0.5)) {
+        return { success: false, message: 'Bước giá phải từ 10.000 ₫ và không vượt quá 50% giá khởi điểm.' };
+      }
+      resellStep = parsedStep;
+    }
+
+    let defaultDurationSecs = (Number(room.durationSeconds) >= 60)
+      ? Math.min(86400, Math.round(Number(room.durationSeconds)))
+      : Math.min(86400, Math.max(60, Math.round((Number(room.durationMinutes) || 45) * 60)));
+
+    let durationSecs = defaultDurationSecs;
+    if (opts.durationSeconds !== undefined && opts.durationSeconds !== null && opts.durationSeconds !== '') {
+      let parsedDur = Number(opts.durationSeconds);
+      if (!Number.isSafeInteger(parsedDur) || parsedDur < 60 || parsedDur > 86400) {
+        return { success: false, message: 'Thời lượng phiên tối thiểu 1 phút và tối đa 24 giờ.' };
+      }
+      durationSecs = parsedDur;
+    }
+
     let pin = String(Math.floor(100000 + Math.random() * 900000));
-    while (rooms.some(function (r) { return String(r.roomPin) === pin; })) {
+    while (allRooms.some(function (r) { return String(r.roomPin) === pin; })) {
       pin = String(Math.floor(100000 + Math.random() * 900000));
     }
 
-    let baseTitle = String(room.title || 'Vật phẩm đấu giá').replace(/^(\[Tái Niêm Yết\]\s*)+/, '');
-    let basePrice = Number(room.finalPrice || room.currentPrice || room.startPrice || 100000);
-    let resellStart = isUnsoldBySeller
-      ? Math.max(100000, Number(room.startPrice) || 100000)
-      : Math.max(100000, Math.round(basePrice * 1.05));
-    let resellStep = Number(room.stepPrice) || Math.max(10000, Math.round(resellStart * 0.05));
-    let durationSecs = (Number(room.durationSeconds) >= 60)
-      ? Number(room.durationSeconds)
-      : (Math.max(1, Number(room.durationMinutes) || 45) * 60);
-
     let resellCat = normalizeCategorySlug(room.category);
     let resellCatName = resolveCategoryDisplayName(resellCat, room.categoryName, this.getCategories());
+
+    // Preserve root won-room linkage even across chained relists of unsold resold lots
+    let linkedOriginRoomId = isUnsoldBySeller ? (room.resoldFromRoomId || '') : room.roomId;
+    let linkedOriginLotId = isUnsoldBySeller ? (room.resoldFromLotId || '') : (room.id || room.roomId);
 
     let newRoom = {
       roomId: 'room-' + pin,
@@ -2554,8 +2661,8 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
       baseLikes: 0,
       likedBy: [],
       likesCount: 0,
-      resoldFromRoomId: isUnsoldBySeller ? '' : room.roomId,
-      resoldFromLotId: isUnsoldBySeller ? '' : (room.id || room.roomId),
+      resoldFromRoomId: linkedOriginRoomId,
+      resoldFromLotId: linkedOriginLotId,
       relistedFromRoomId: isUnsoldBySeller ? room.roomId : '',
       leaderUid: '',
       leaderName: '',
