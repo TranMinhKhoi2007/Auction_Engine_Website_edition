@@ -17,6 +17,7 @@ import {
   formatCompactVND,
   computeDashboardAlerts,
   computeAdminAnalytics,
+  computeTransactionLedgerSummary,
   buildTrendChartsMarkup,
   formatHumanActivityLogs,
   formatAuditTableEntries,
@@ -980,7 +981,7 @@ if (document.readyState === 'loading') {
       function renderOverviewPanel(store, rooms, users, cats, deposits, logs, txs) {
         syncDashboardAlerts(rooms, txs, deposits);
 
-        let stats = computeAdminAnalytics({ rooms: rooms, users: users, cats: cats, deposits: deposits, getLotStatus: getLotStatus });
+        let stats = computeAdminAnalytics({ rooms: rooms, users: users, cats: cats, deposits: deposits, txs: txs, getLotStatus: getLotStatus });
 
         // Tầng 2: Dải chỉ số chính (3–4 số quan trọng, không viền/icon template)
         let gmvEl = document.getElementById('kpi-gmv');
@@ -1438,6 +1439,7 @@ if (document.readyState === 'loading') {
           };
 
           let combinedRawTxs = txs.map(function(t) { return Object.assign({}, t); });
+          let matchedActiveLockedTxs = new Set();
 
           // Reconcile & backfill legacy deposits that predate ESCROW_LOCK transactions
           deposits.forEach(function(dep) {
@@ -1453,6 +1455,7 @@ if (document.readyState === 'loading') {
               Boolean(endedOrRejectedRoomSet[dep.roomId] || (dep.roomPin && endedOrRejectedRoomSet[dep.roomPin]));
 
             if (existingLock) {
+              if (dep.status === 'LOCKED') matchedActiveLockedTxs.add(existingLock);
               if (isStuckEscrow) existingLock._stuckEscrow = true;
               else if (dep.status === 'APPLIED_TO_WIN') existingLock.status = 'APPLIED_TO_WIN';
               else if (dep.status === 'REFUNDED') existingLock.status = 'COMPLETED';
@@ -1460,7 +1463,7 @@ if (document.readyState === 'loading') {
               if (!existingLock.roomId) existingLock.roomId = dep.roomId;
               if (!existingLock.roomPin) existingLock.roomPin = dep.roomPin;
             } else {
-              combinedRawTxs.push({
+              let backfilledTx = {
                 id: dep.id || ('dep-' + (dep.timestamp || Date.now())),
                 uid: dep.uid || '',
                 _fallbackName: dep.fullName || '',
@@ -1474,22 +1477,27 @@ if (document.readyState === 'loading') {
                 status: isStuckEscrow ? 'STUCK' : (dep.status === 'APPLIED_TO_WIN' ? 'APPLIED_TO_WIN' : (dep.status === 'REFUNDED' ? 'COMPLETED' : 'LOCKED')),
                 _stuckEscrow: isStuckEscrow,
                 method: 'Ký quỹ Escrow 15%'
-              });
+              };
+              if (dep.status === 'LOCKED') matchedActiveLockedTxs.add(backfilledTx);
+              combinedRawTxs.push(backfilledTx);
             }
           });
 
-          // Summary metrics (Row 3): total currently locked Escrow & total disbursed payouts
-          let totalLockedEscrow = deposits
-            .filter(function(d) { return d && d.status === 'LOCKED'; })
-            .reduce(function(sum, d) { return sum + (Number(d.amount) || 0); }, 0);
-          let totalDisbursedPayout = combinedRawTxs
-            .filter(function(t) { return t && String(t.type || '').toUpperCase() === 'SETTLEMENT_PAYOUT'; })
-            .reduce(function(sum, t) { return sum + (Number(t.amount) || 0); }, 0);
+          // Reconcile orphaned ESCROW_LOCK entries whose LOCKED deposit no longer exists
+          // (e.g. after legacy reset or settlement cleanup) so table status matches summary Escrow
+          combinedRawTxs.forEach(function(tx) {
+            if (!tx || String(tx.type || '').toUpperCase() !== 'ESCROW_LOCK') return;
+            if (String(tx.status || '').toUpperCase() === 'LOCKED' && !matchedActiveLockedTxs.has(tx)) {
+              tx.status = 'COMPLETED';
+            }
+          });
 
+          // Summary metrics (Row 3): currently locked Escrow, total disbursed/settled payouts & filtered volume
+          let ledgerSummary = computeTransactionLedgerSummary({ txs: combinedRawTxs, deposits: deposits });
           let escrowMetricEl = document.getElementById('adm-tx-metric-escrow');
           let payoutMetricEl = document.getElementById('adm-tx-metric-payout');
-          if (escrowMetricEl) escrowMetricEl.textContent = store.formatCurrency(totalLockedEscrow);
-          if (payoutMetricEl) payoutMetricEl.textContent = store.formatCurrency(totalDisbursedPayout);
+          if (escrowMetricEl) escrowMetricEl.textContent = store.formatCurrency(ledgerSummary.totalLockedEscrow);
+          if (payoutMetricEl) payoutMetricEl.textContent = store.formatCurrency(ledgerSummary.totalDisbursedPayout);
 
           let txOrderRank = { SETTLEMENT_PAYOUT: 5, SETTLEMENT: 4, SETTLEMENT_DEFAULT: 4, REFUND: 3, ESCROW_REFUND: 3, ESCROW_LOCK: 2, TOPUP: 1, WITHDRAW: 1 };
           combinedRawTxs.sort(function(a, b) {
@@ -1658,6 +1666,14 @@ if (document.readyState === 'loading') {
           });
 
           latestFilteredAdminTxs = filteredTxs;
+
+          let volumeMetricEl = document.getElementById('adm-tx-metric-volume');
+          if (volumeMetricEl) {
+            let filteredVolume = filteredTxs.reduce(function(sum, row) {
+              return sum + (Number(row.amountNum) || 0);
+            }, 0);
+            volumeMetricEl.textContent = store.formatCurrency(filteredVolume);
+          }
 
           let txCountEl = document.getElementById('adm-tx-total-count');
           if (txCountEl) {

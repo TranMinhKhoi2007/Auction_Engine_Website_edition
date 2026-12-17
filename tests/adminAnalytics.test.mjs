@@ -15,6 +15,7 @@ const {
   formatRelativeTimeVi,
   computeDashboardAlerts,
   computeAdminAnalytics,
+  computeTransactionLedgerSummary,
   buildTrendChartsMarkup,
   formatHumanActivityLogs,
   formatAuditTimestamp,
@@ -328,5 +329,75 @@ assert.equal(page3.page, 3);
 assert.equal(page3.startIndex, 21);
 assert.equal(page3.endIndex, 23);
 assert.equal(page3.items.length, 3);
+
+// 10. Legacy settlement reconciliation: Transaction summary & Dashboard stay in sync without double-counting
+const legacyOnlyTxs = [
+  { id: 'tx-leg-1', uid: 'u1', type: 'SETTLEMENT', status: 'COMPLETED', amount: 16_700_000_000, title: 'Tất toán 100% phiên thắng đấu giá #911300', timestamp: now - 86_400_000 },
+  { id: 'tx-leg-2', uid: 'u2', type: 'SETTLEMENT', status: 'COMPLETED', amount: 2_450_000_000, title: 'Tất toán 100% phiên thắng đấu giá #839201', timestamp: now - 2 * 86_400_000 },
+  { id: 'tx-top-1', uid: 'u1', type: 'TOPUP', status: 'SUCCESS', amount: 5_000_000_000, timestamp: now - 3 * 86_400_000 }
+];
+const legacyLedgerSummary = computeTransactionLedgerSummary({ txs: legacyOnlyTxs, deposits: [] });
+assert.equal(legacyLedgerSummary.totalLockedEscrow, 0);
+assert.equal(legacyLedgerSummary.totalDisbursedPayout, 19_150_000_000, 'Legacy SETTLEMENT without SETTLEMENT_PAYOUT must be reflected in summary payout');
+assert.equal(legacyLedgerSummary.settledCount, 2);
+
+// Paired modern SETTLEMENT + SETTLEMENT_PAYOUT must be counted once
+const pairedModernTxs = [
+  ...legacyOnlyTxs,
+  { id: 'tx-mod-s', uid: 'u1', type: 'SETTLEMENT', status: 'COMPLETED', amount: 5_000_000_000, roomId: 'room-mod', roomPin: '555111', timestamp: now - 5_000 },
+  { id: 'tx-mod-p', uid: 'u-seller', type: 'SETTLEMENT_PAYOUT', status: 'COMPLETED', amount: 5_000_000_000, roomId: 'room-mod', roomPin: '555111', timestamp: now - 4_500 }
+];
+const modernLedgerSummary = computeTransactionLedgerSummary({
+  txs: pairedModernTxs,
+  deposits: [{ id: 'd1', status: 'LOCKED', amount: 300_000_000 }]
+});
+assert.equal(modernLedgerSummary.totalLockedEscrow, 300_000_000);
+assert.equal(modernLedgerSummary.totalDisbursedPayout, 24_150_000_000, 'Paired SETTLEMENT + SETTLEMENT_PAYOUT must not double-count');
+assert.equal(modernLedgerSummary.settledCount, 3);
+
+// Dashboard analytics reconciles legacy SETTLEMENT txs even when rooms were reset to WAITING
+const waitingResetRooms = [
+  { roomId: 'room-101', roomPin: '839201', category: 'watches', categoryName: 'Đồng hồ cao cấp & cổ điển', status: 'WAITING', startPrice: 2_400_000_000 },
+  { roomId: 'room-102', roomPin: '911300', category: 'hypercars', categoryName: 'Siêu xe & xe cổ điển', status: 'WAITING', startPrice: 14_500_000_000 }
+];
+const reconciledDashStats = computeAdminAnalytics({
+  rooms: waitingResetRooms,
+  users: sampleUsers,
+  cats: store.getCategories(),
+  deposits: [],
+  txs: legacyOnlyTxs,
+  now,
+  getLotStatus
+});
+assert.equal(reconciledDashStats.totalGmv, 19_150_000_000);
+assert.equal(reconciledDashStats.soldCount, 2);
+assert.ok(reconciledDashStats.categoriesBreakdown.some((c) => c.slug === 'hypercars' && c.gmv === 16_700_000_000));
+assert.ok(reconciledDashStats.categoriesBreakdown.some((c) => c.slug === 'watches' && c.gmv === 2_450_000_000));
+const reconciledChartHtml = buildTrendChartsMarkup(reconciledDashStats);
+assert.ok(reconciledChartHtml.includes('<svg'), 'Dashboard charts must render when settled ledger transactions exist');
+
+// Dashboard analytics must NOT double-count when the SOLD room IS present alongside its SETTLEMENT + SETTLEMENT_PAYOUT txs
+const activeSoldRoom = {
+  roomId: 'room-mod',
+  roomPin: '555111',
+  category: 'art',
+  categoryName: 'Tranh nghệ thuật',
+  status: 'ENDED',
+  settleOutcome: 'SOLD',
+  winnerUid: 'u1',
+  finalPrice: 5_000_000_000,
+  settledAt: new Date(now - 5_000).toISOString()
+};
+const dedupedDashStats = computeAdminAnalytics({
+  rooms: [activeSoldRoom],
+  users: sampleUsers,
+  cats: store.getCategories(),
+  deposits: [],
+  txs: pairedModernTxs.slice(3),
+  now,
+  getLotStatus
+});
+assert.equal(dedupedDashStats.totalGmv, 5_000_000_000);
+assert.equal(dedupedDashStats.soldCount, 1);
 
 console.log('ADMIN_ANALYTICS_TESTS_PASSED');

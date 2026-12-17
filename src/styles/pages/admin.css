@@ -3033,6 +3033,10 @@
   color: #059669;
 }
 
+.adm-tx-summary-item__val--volume {
+  color: var(--text-primary);
+}
+
 .adm-tx-summary-divider {
   display: inline-block;
   width: 1px;

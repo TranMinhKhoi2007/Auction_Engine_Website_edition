@@ -337,6 +337,124 @@ export function computeDashboardAlerts({
   return alerts.sort((a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9));
 }
 
+function extractTxRoomKeys(tx) {
+  const keys = new Set();
+  if (!tx || typeof tx !== 'object') return keys;
+  if (tx.roomId) keys.add(String(tx.roomId).trim().toLowerCase());
+  if (tx.roomPin) keys.add(String(tx.roomPin).trim().toLowerCase());
+  const rawText = String(tx.desc || tx.title || '');
+  const pinMatch = rawText.match(/#(?:LOT-)?(\d{3,8})/i) || rawText.match(/Lot\s*#(\d{2,6})/i);
+  if (pinMatch) {
+    const code = pinMatch[1].toLowerCase();
+    keys.add(code);
+    keys.add('room-' + code);
+    keys.add('lot-' + code);
+  }
+  return keys;
+}
+
+function hasSharedKey(setA, setB) {
+  if (!setA || !setB || !setA.size || !setB.size) return false;
+  for (const k of setA) {
+    if (setB.has(k)) return true;
+  }
+  return false;
+}
+
+/**
+ * Extracts deduplicated completed auction settlement events from raw ledger transactions.
+ * Pairs modern SETTLEMENT + SETTLEMENT_PAYOUT entries (emitted together within seconds)
+ * so each settled auction is counted once, while preserving legacy SETTLEMENT records
+ * created before SETTLEMENT_PAYOUT existed.
+ */
+export function extractSettledLedgerEvents(txs = []) {
+  const payouts = [];
+  const settlements = [];
+
+  for (const tx of txs || []) {
+    if (!tx || typeof tx !== 'object') continue;
+    const type = String(tx.type || '').toUpperCase();
+    const status = String(tx.status || '').toUpperCase();
+    if (['FAILED', 'ERROR', 'FORFEITED', 'CANCELLED'].includes(status)) continue;
+
+    const amount = Number(tx.hammerPrice || tx.amount) || 0;
+    if (amount <= 0) continue;
+    const timestamp = parseTimestampMs(tx.timestamp ?? tx.createdAt);
+    const keys = extractTxRoomKeys(tx);
+
+    if (type === 'SETTLEMENT_PAYOUT') {
+      payouts.push({ tx, amount, timestamp, keys, matched: false });
+    } else if (type === 'SETTLEMENT') {
+      if (!status || status === 'COMPLETED' || status === 'SUCCESS') {
+        settlements.push({ tx, amount, timestamp, keys });
+      }
+    }
+  }
+
+  const events = payouts.map((p) => ({
+    tx: p.tx,
+    amount: p.amount,
+    timestamp: p.timestamp,
+    keys: p.keys,
+    hasPayout: true
+  }));
+
+  for (const s of settlements) {
+    let matchedPayout = null;
+    for (const p of payouts) {
+      if (p.matched) continue;
+      const sameRoom = hasSharedKey(s.keys, p.keys);
+      const timeClose = s.timestamp !== null && p.timestamp !== null
+        ? Math.abs(s.timestamp - p.timestamp) <= 120_000
+        : true;
+      const sameAmount = Math.abs(s.amount - p.amount) < 1;
+
+      if ((sameRoom && timeClose) || (!s.keys.size && !p.keys.size && sameAmount && timeClose)) {
+        matchedPayout = p;
+        break;
+      }
+    }
+    if (matchedPayout) {
+      matchedPayout.matched = true;
+      // Enrich paired event keys if settlement carried extra room metadata
+      for (const k of s.keys) matchedPayout.keys.add(k);
+    } else {
+      events.push({
+        tx: s.tx,
+        amount: s.amount,
+        timestamp: s.timestamp,
+        keys: s.keys,
+        hasPayout: false
+      });
+    }
+  }
+
+  return events;
+}
+
+/**
+ * Computes consistent summary strip metrics for Admin Transactions Ledger.
+ */
+export function computeTransactionLedgerSummary({
+  txs = [],
+  deposits = []
+} = {}) {
+  const totalLockedEscrow = (deposits || [])
+    .filter((d) => d && d.status === 'LOCKED')
+    .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
+  const settledEvents = extractSettledLedgerEvents(txs);
+  const totalDisbursedPayout = settledEvents.reduce((sum, ev) => sum + ev.amount, 0);
+  const totalVolume = (txs || []).reduce((sum, t) => sum + (Number(t?.amount) || 0), 0);
+
+  return {
+    totalLockedEscrow,
+    totalDisbursedPayout,
+    totalVolume,
+    settledCount: settledEvents.length
+  };
+}
+
 /**
  * Computes thin-strip KPI metrics, 7-day trend series, period comparisons, and non-zero category distribution.
  */
@@ -345,6 +463,7 @@ export function computeAdminAnalytics({
   users = [],
   cats = [],
   deposits = [],
+  txs = [],
   now = Date.now(),
   getLotStatus
 } = {}) {
@@ -359,6 +478,8 @@ export function computeAdminAnalytics({
   let rejectedCount = 0;
 
   const soldRooms = [];
+  const recordedSoldEntries = [];
+  const roomByKey = new Map();
   const roomCountByCat = Object.create(null);
 
   const todayStart = startOfDayMs(now);
@@ -383,6 +504,10 @@ export function computeAdminAnalytics({
 
   for (const r of rooms) {
     if (!r) continue;
+    if (r.roomId) roomByKey.set(String(r.roomId).trim().toLowerCase(), r);
+    if (r.roomPin) roomByKey.set(String(r.roomPin).trim().toLowerCase(), r);
+    if (r.lotNumber) roomByKey.set('lot-' + String(r.lotNumber).trim().toLowerCase(), r);
+
     const eff = resolveStatus(r);
     const catKey = r.category || 'other';
     roomCountByCat[catKey] = (roomCountByCat[catKey] || 0) + 1;
@@ -416,6 +541,17 @@ export function computeAdminAnalytics({
       soldRooms.push(r);
       const val = Number(r.finalPrice || r.currentPrice) || 0;
       const settledMs = parseTimestampMs(r.settledAt || r.endTime);
+      const rKeys = new Set();
+      if (r.roomId) rKeys.add(String(r.roomId).trim().toLowerCase());
+      if (r.roomPin) rKeys.add(String(r.roomPin).trim().toLowerCase());
+      if (r.lotNumber) {
+        const lotStr = String(r.lotNumber).trim().toLowerCase();
+        rKeys.add(lotStr);
+        rKeys.add('room-' + lotStr);
+        rKeys.add('lot-' + lotStr);
+      }
+      recordedSoldEntries.push({ keys: rKeys, settledMs, amount: val, matched: false });
+
       if (settledMs) {
         const sDay = startOfDayMs(settledMs);
         if (dailyBuckets.has(sDay)) {
@@ -432,10 +568,54 @@ export function computeAdminAnalytics({
     }
   }
 
-  const totalGmv = soldRooms.reduce(
+  let totalGmv = soldRooms.reduce(
     (sum, r) => sum + (Number(r.finalPrice || r.currentPrice) || 0),
     0
   );
+  let soldCount = soldRooms.length;
+
+  // Reconcile completed settlement transactions whose rooms are no longer in soldRooms
+  // (e.g. legacy reset or archived rooms that still have settled ledger records).
+  const ledgerOnlySales = [];
+  if (Array.isArray(txs) && txs.length > 0) {
+    const settledEvents = extractSettledLedgerEvents(txs);
+    for (const ev of settledEvents) {
+      let matchedRoomEntry = null;
+      for (const entry of recordedSoldEntries) {
+        if (entry.matched) continue;
+        const sharesKey = hasSharedKey(ev.keys, entry.keys);
+        const timeClose = ev.timestamp !== null && entry.settledMs !== null
+          ? Math.abs(ev.timestamp - entry.settledMs) <= 120_000
+          : true;
+        if (sharesKey && (timeClose || Math.abs(ev.amount - entry.amount) < 1)) {
+          matchedRoomEntry = entry;
+          break;
+        }
+      }
+      if (matchedRoomEntry) {
+        matchedRoomEntry.matched = true;
+        continue;
+      }
+
+      ledgerOnlySales.push(ev);
+      totalGmv += ev.amount;
+      soldCount += 1;
+
+      if (ev.timestamp) {
+        const sDay = startOfDayMs(ev.timestamp);
+        if (dailyBuckets.has(sDay)) {
+          const b = dailyBuckets.get(sDay);
+          b.soldCount += 1;
+          b.revenue += ev.amount;
+        }
+        if (ev.timestamp >= currentPeriodStart && ev.timestamp <= now) {
+          currentGmvWindow += ev.amount;
+        } else if (ev.timestamp >= prevPeriodStart && ev.timestamp < currentPeriodStart) {
+          prevGmvWindow += ev.amount;
+        }
+      }
+    }
+  }
 
   // Period comparison strictly omitted when prior window has no recorded baseline
   const gmvDeltaPct = prevGmvWindow > 0
@@ -453,14 +633,12 @@ export function computeAdminAnalytics({
   const catStatsMap = new Map();
   const catNames = new Map(cats.filter(Boolean).map((c) => [c.slug, c.name || c.slug]));
 
-  for (const r of soldRooms) {
-    const slug = r.category || 'other';
-    const val = Number(r.finalPrice || r.currentPrice) || 0;
-    if (val <= 0) continue;
+  const addCategoryGmv = (slug, fallbackName, val) => {
+    if (val <= 0) return;
     if (!catStatsMap.has(slug)) {
       catStatsMap.set(slug, {
         slug,
-        name: catNames.get(slug) || r.categoryName || 'Danh mục khác',
+        name: catNames.get(slug) || fallbackName || 'Danh mục khác',
         gmv: 0,
         soldCount: 0,
         totalCount: roomCountByCat[slug] || 0
@@ -469,6 +647,25 @@ export function computeAdminAnalytics({
     const bucket = catStatsMap.get(slug);
     bucket.gmv += val;
     bucket.soldCount += 1;
+  };
+
+  for (const r of soldRooms) {
+    const slug = r.category || 'other';
+    const val = Number(r.finalPrice || r.currentPrice) || 0;
+    addCategoryGmv(slug, r.categoryName || 'Danh mục khác', val);
+  }
+
+  for (const ev of ledgerOnlySales) {
+    let refRoom = null;
+    for (const k of ev.keys) {
+      if (roomByKey.has(k)) {
+        refRoom = roomByKey.get(k);
+        break;
+      }
+    }
+    const slug = refRoom?.category || 'other';
+    const fallbackName = refRoom?.categoryName || 'Phiên đã lưu trữ';
+    addCategoryGmv(slug, fallbackName, ev.amount);
   }
 
   const categoriesBreakdown = Array.from(catStatsMap.values())
@@ -483,7 +680,7 @@ export function computeAdminAnalytics({
     totalGmv,
     gmvDeltaPct,
     createdDeltaPct,
-    soldCount: soldRooms.length,
+    soldCount,
     totalRooms: rooms.length,
     pendingCount,
     liveCount,
@@ -614,13 +811,14 @@ export function buildTrendChartsMarkup(stats) {
   const revPadLeft = 58;
   const revPadRight = 12;
   const revPlotW = W - revPadLeft - revPadRight;
-  const maxRevenue = Math.max(1, ...trend.map((d) => d.revenue));
+  const peakRevenue = Math.max(0, ...trend.map((d) => d.revenue));
+  const maxRevenue = Math.max(1, peakRevenue);
   const revMidY = Number((padTop + plotH / 2).toFixed(1));
   const revGridLines = `
     <line x1="${revPadLeft}" y1="${padTop}" x2="${W - revPadRight}" y2="${padTop}" class="adm-svg-gridline adm-svg-gridline--dashed"></line>
-    <text x="${revPadLeft - 8}" y="${padTop}" text-anchor="end" dominant-baseline="middle" class="adm-svg-axis adm-svg-axis--y">${escapeHtml(formatAxisVND(maxRevenue))}</text>
+    <text x="${revPadLeft - 8}" y="${padTop}" text-anchor="end" dominant-baseline="middle" class="adm-svg-axis adm-svg-axis--y">${escapeHtml(peakRevenue > 0 ? formatAxisVND(peakRevenue) : '0')}</text>
     <line x1="${revPadLeft}" y1="${revMidY}" x2="${W - revPadRight}" y2="${revMidY}" class="adm-svg-gridline adm-svg-gridline--dashed"></line>
-    <text x="${revPadLeft - 8}" y="${revMidY}" text-anchor="end" dominant-baseline="middle" class="adm-svg-axis adm-svg-axis--y">${escapeHtml(formatAxisVND(maxRevenue / 2))}</text>
+    <text x="${revPadLeft - 8}" y="${revMidY}" text-anchor="end" dominant-baseline="middle" class="adm-svg-axis adm-svg-axis--y">${escapeHtml(peakRevenue > 0 ? formatAxisVND(peakRevenue / 2) : '')}</text>
     <line x1="${revPadLeft}" y1="${baselineY}" x2="${W - revPadRight}" y2="${baselineY}" class="adm-svg-gridline"></line>
     <text x="${revPadLeft - 8}" y="${baselineY}" text-anchor="end" dominant-baseline="middle" class="adm-svg-axis adm-svg-axis--y">0</text>
   `;
@@ -711,7 +909,7 @@ export function buildTrendChartsMarkup(stats) {
               <button type="button" class="adm-title-link" data-adm-nav="adm-transactions" data-adm-filter="SETTLEMENT">Doanh thu theo ngày (7 ngày)</button>
             </h4>
           </div>
-          <span class="adm-trend-peak font-mono">Đỉnh: ${escapeHtml(formatCompactVND(maxRevenue))}</span>
+          <span class="adm-trend-peak font-mono">Đỉnh: ${escapeHtml(formatCompactVND(peakRevenue))}</span>
         </div>
         <svg class="adm-trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Biểu đồ doanh thu theo ngày">
           <defs>

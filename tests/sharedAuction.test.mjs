@@ -82,6 +82,27 @@ assert.equal(hostAfterSale.walletAvailable, 26000150000 + 1300000);
 const hostTxs = JSON.parse((await host()).values['AE_TRANSACTIONS_V10_FINAL_' + hostAfterSale.uid] || '[]');
 assert.ok(hostTxs.some(t => t.type === 'SETTLEMENT_PAYOUT' && t.amount === 1300000 && t.uid === hostAfterSale.uid));
 
+// Verify structured Fintech accounting metadata on ESCROW_LOCK, SETTLEMENT, REFUND before demo reset
+const memberTxsBeforeReset = JSON.parse((await member()).values['AE_TRANSACTIONS_V10_FINAL_' + person.uid] || '[]');
+const memberEscrowTx = memberTxsBeforeReset.find(t => t.type === 'ESCROW_LOCK' && t.roomId === room.roomId);
+assert.ok(memberEscrowTx, 'Winner should have ESCROW_LOCK transaction recorded');
+assert.equal(memberEscrowTx.amount, 150000);
+assert.equal(memberEscrowTx.walletDelta, -150000);
+assert.equal(memberEscrowTx.status, 'APPLIED_TO_WIN');
+
+const memberSettleTx = memberTxsBeforeReset.find(t => t.type === 'SETTLEMENT' && t.roomId === room.roomId);
+assert.ok(memberSettleTx, 'Winner should have SETTLEMENT transaction with accounting breakdown');
+assert.equal(memberSettleTx.hammerPrice, 1300000);
+assert.equal(memberSettleTx.depositDeducted, 150000);
+assert.equal(memberSettleTx.walletDelta, -1150000);
+
+const otherUidBeforeReset = JSON.parse((await other()).values.ae_active_session_user).uid;
+const otherTxsBeforeReset = JSON.parse((await other()).values['AE_TRANSACTIONS_V10_FINAL_' + otherUidBeforeReset] || '[]');
+const otherRefundTx = otherTxsBeforeReset.find(t => t.type === 'REFUND' && t.roomId === room.roomId);
+assert.ok(otherRefundTx, 'Outbid bidder should have REFUND transaction with positive walletDelta');
+assert.equal(otherRefundTx.amount, 150000);
+assert.equal(otherRefundTx.walletDelta, 150000);
+
 const { room: customRoom } = (await member('createRoom', { title: 'Custom Reset Test', startPrice: '00001000000', stepPrice: '000100000' })).result;
 assert.equal(customRoom.status, 'PENDING_APPROVAL');
 assert.ok((await member('startAuction', customRoom.roomId)).message);
@@ -127,13 +148,18 @@ assert.equal(rows(await host(), 'AE_USERS').length, 3);
 const hostAfter = JSON.parse((await host()).values.ae_active_session_user);
 assert.equal(hostAfter.avatar, 'assets/images/user_avatar.webp');
 assert.equal(hostAfter.walletAvailable, 26001450000);
-assert.equal(JSON.parse((await host()).values['AE_TRANSACTIONS_V10_FINAL_' + hostAfter.uid]).length, 3);
+const hostTxsAfterReset = JSON.parse((await host()).values['AE_TRANSACTIONS_V10_FINAL_' + hostAfter.uid] || '[]');
+assert.equal(hostTxsAfterReset.length, 2, 'Account-level wallet topups/adjustments stay while reset-session SETTLEMENT_PAYOUT is cleared');
+assert.equal(hostTxsAfterReset.some(t => t.type === 'SETTLEMENT_PAYOUT'), false);
 const memberAfter = JSON.parse((await member()).values.ae_active_session_user);
 assert.equal(memberAfter.walletAvailable, 8700000);
 assert.deepEqual(JSON.parse((await member()).values['AE_WATCHLIST_V10_FINAL_' + person.uid]), [baseRoom101.roomPin]);
+assert.deepEqual(JSON.parse((await member()).values['AE_TRANSACTIONS_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo must clear stale session transactions for buyers');
+assert.deepEqual(JSON.parse((await member()).values['AE_VAULT_V10_FINAL_' + person.uid] || '[]'), [], 'Reset demo must clear won vault items from reset sessions');
 const otherAfter = JSON.parse((await other()).values.ae_active_session_user);
 assert.equal(otherAfter.walletAvailable, 10000000);
 assert.equal(otherAfter.walletEscrow, 0);
+assert.deepEqual(JSON.parse((await other()).values['AE_TRANSACTIONS_V10_FINAL_' + otherAfter.uid] || '[]'), [], 'Reset demo must clear stale escrow/refund transactions');
 
 // Notifications verification across actors & roles
 const notifsOf = (res) => JSON.parse(res.values.AE_NOTIFICATIONS_V10_FINAL || '[]');
@@ -343,26 +369,6 @@ assert.deepEqual(soonestSortedIds, [
   'ended-old'
 ]);
 
-// Verify structured Fintech accounting metadata on ESCROW_LOCK, SETTLEMENT, REFUND, SETTLEMENT_PAYOUT
-const memberTxsAll = JSON.parse((await member()).values['AE_TRANSACTIONS_V10_FINAL_' + person.uid] || '[]');
-const memberEscrowTx = memberTxsAll.find(t => t.type === 'ESCROW_LOCK' && t.roomId === room.roomId);
-assert.ok(memberEscrowTx, 'Winner should have ESCROW_LOCK transaction recorded');
-assert.equal(memberEscrowTx.amount, 150000);
-assert.equal(memberEscrowTx.walletDelta, -150000);
-assert.equal(memberEscrowTx.status, 'APPLIED_TO_WIN');
-
-const memberSettleTx = memberTxsAll.find(t => t.type === 'SETTLEMENT' && t.roomId === room.roomId);
-assert.ok(memberSettleTx, 'Winner should have SETTLEMENT transaction with accounting breakdown');
-assert.equal(memberSettleTx.hammerPrice, 1300000);
-assert.equal(memberSettleTx.depositDeducted, 150000);
-assert.equal(memberSettleTx.walletDelta, -1150000);
-
-const otherTxsAll = JSON.parse((await other()).values['AE_TRANSACTIONS_V10_FINAL_' + otherAfter.uid] || '[]');
-const otherRefundTx = otherTxsAll.find(t => t.type === 'REFUND' && t.roomId === room.roomId);
-assert.ok(otherRefundTx, 'Outbid bidder should have REFUND transaction with positive walletDelta');
-assert.equal(otherRefundTx.amount, 150000);
-assert.equal(otherRefundTx.walletDelta, 150000);
-
 // Seller relist of an unsold (NO_BIDS) auction works, while another user cannot relist it
 const unsoldCreated = (await member('createRoom', { title: 'Unsold Relist Test', startPrice: 5000000, stepPrice: 200000 })).result.room;
 await host('approveRoom', unsoldCreated.roomId);
@@ -518,5 +524,31 @@ assert.deepEqual(Buffer.from(fetchedExtracted.body), sampleWebpBytes);
 assert.equal((await host('deleteRoom', multiMediaRoom.roomId)).result, true);
 assert.equal((await getMediaRaw(multiMediaRoom.images[0])).statusCode, 404, 'Orphaned media must be removed after room deletion');
 assert.equal((await getMediaRaw(multiMediaRoom.images[1])).statusCode, 404, 'Extracted media must be removed after room deletion');
+
+// Redeploy/restart hygiene must preserve LIVE status for expired rooms until expire() settles them properly
+const redeployLot = (await host('createRoom', { title: 'Redeploy Expiry Lot', startPrice: 2000000, stepPrice: 100000 })).result.room;
+assert.equal((await member('depositEscrow', redeployLot.roomId)).result?.success, true);
+assert.equal((await host('startAuction', redeployLot.roomId)).result?.status, 'LIVE');
+assert.equal((await member('placeBid', redeployLot.roomId, 2100000)).result?.success, true);
+{
+  const db = new DatabaseSync(join(dir, 'auction.sqlite'));
+  const row = db.prepare('SELECT version, data FROM auction_state WHERE id=1').get();
+  const parsed = JSON.parse(row.data);
+  const roomsKey = Object.keys(parsed).find(k => k.startsWith('AE_ROOMS'));
+  const roomsArr = JSON.parse(parsed[roomsKey]);
+  const target = roomsArr.find(r => r.roomId === redeployLot.roomId);
+  target.endTime = new Date(Date.now() - 5_000).toISOString();
+  target.images = [sampleDataUrl]; // trigger roomsDirty during startup hygiene
+  parsed[roomsKey] = JSON.stringify(roomsArr);
+  db.prepare('UPDATE auction_state SET version=?, data=? WHERE id=1').run(row.version + 1, JSON.stringify(parsed));
+  db.close();
+}
+api = auctionApi(dir);
+const redeploySettledRoom = rows(await host(), 'AE_ROOMS').find(r => r.roomId === redeployLot.roomId);
+assert.equal(redeploySettledRoom.status, 'ENDED');
+assert.equal(redeploySettledRoom.settleOutcome, 'SOLD', 'Expired LIVE room must be settled cleanly on restart instead of stranded without winner');
+assert.equal(redeploySettledRoom.winnerUid, person.uid);
+assert.equal(redeploySettledRoom.finalPrice, 2100000);
+assert.match(redeploySettledRoom.images[0], /^\/api\/media\/img-[a-f0-9]{24}$/);
 
 console.log('SHARED_AUCTION_TEST_PASSED');

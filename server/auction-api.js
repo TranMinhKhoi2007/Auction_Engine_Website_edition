@@ -203,11 +203,21 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
       const trimmed = raw.trim();
       if (!MEDIA_DATA_URL_RE.test(trimmed)) return raw;
       if (migratedUrlMap.has(trimmed)) return migratedUrlMap.get(trimmed);
-      const storedUrl = extractDataUrlToMedia(trimmed);
-      migratedUrlMap.set(trimmed, storedUrl);
-      return storedUrl;
+      try {
+        const storedUrl = extractDataUrlToMedia(trimmed);
+        migratedUrlMap.set(trimmed, storedUrl);
+        return storedUrl;
+      } catch {
+        return raw;
+      }
     };
-    const roomsList = core.getRooms();
+    let roomsList = [];
+    try {
+      const parsedRooms = JSON.parse(values[keys.ROOMS] || '[]');
+      roomsList = Array.isArray(parsedRooms) ? parsedRooms : [];
+    } catch {
+      roomsList = [];
+    }
     let roomsDirty = false;
     let startupTx = false;
     const ensureStartupTx = () => {
@@ -225,21 +235,28 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
         }
         if (typeof r?.image === 'string' && MEDIA_DATA_URL_RE.test(r.image.trim())) {
           ensureStartupTx();
-          r.image = migrateDataUrl(r.image);
-          roomsDirty = true;
+          const nextImg = migrateDataUrl(r.image);
+          if (nextImg !== r.image) {
+            r.image = nextImg;
+            roomsDirty = true;
+          }
         }
         if (typeof r?.thumbnail === 'string' && MEDIA_DATA_URL_RE.test(r.thumbnail.trim())) {
           ensureStartupTx();
-          r.thumbnail = migrateDataUrl(r.thumbnail);
-          roomsDirty = true;
+          const nextThumb = migrateDataUrl(r.thumbnail);
+          if (nextThumb !== r.thumbnail) {
+            r.thumbnail = nextThumb;
+            roomsDirty = true;
+          }
         }
         if (Array.isArray(r?.images)) {
           let imgsChanged = false;
           const nextImgs = r.images.map((img) => {
             if (typeof img === 'string' && MEDIA_DATA_URL_RE.test(img.trim())) {
               ensureStartupTx();
-              imgsChanged = true;
-              return migrateDataUrl(img);
+              const nextImg = migrateDataUrl(img);
+              if (nextImg !== img) imgsChanged = true;
+              return nextImg;
             }
             return img;
           });
@@ -264,21 +281,28 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
         for (const item of items) {
           if (typeof item?.image === 'string' && MEDIA_DATA_URL_RE.test(item.image.trim())) {
             ensureStartupTx();
-            item.image = migrateDataUrl(item.image);
-            vaultDirty = true;
+            const nextImg = migrateDataUrl(item.image);
+            if (nextImg !== item.image) {
+              item.image = nextImg;
+              vaultDirty = true;
+            }
           }
           if (typeof item?.thumbnail === 'string' && MEDIA_DATA_URL_RE.test(item.thumbnail.trim())) {
             ensureStartupTx();
-            item.thumbnail = migrateDataUrl(item.thumbnail);
-            vaultDirty = true;
+            const nextThumb = migrateDataUrl(item.thumbnail);
+            if (nextThumb !== item.thumbnail) {
+              item.thumbnail = nextThumb;
+              vaultDirty = true;
+            }
           }
           if (Array.isArray(item?.images)) {
             let imgsChanged = false;
             const nextImgs = item.images.map((img) => {
               if (typeof img === 'string' && MEDIA_DATA_URL_RE.test(img.trim())) {
                 ensureStartupTx();
-                imgsChanged = true;
-                return migrateDataUrl(img);
+                const nextImg = migrateDataUrl(img);
+                if (nextImg !== img) imgsChanged = true;
+                return nextImg;
               }
               return img;
             });
@@ -329,6 +353,22 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
     for(const key of ['ae_active_session_user',keys.CURRENT_USER,'AE_V3_CURRENT_USER','AURELIA_LOGGED_OUT','AE_AUTH_LOGGED_OUT']) storage.removeItem(key);
     if(uid) storage.setItem('ae_active_session_user',JSON.stringify({uid}));
   }
+  function collectAdminTransactions() {
+    const prefix = keys.TRANSACTIONS + '_';
+    const all = [];
+    for (const [key, raw] of Object.entries(values)) {
+      if (!key.startsWith(prefix)) continue;
+      const keyUid = key.slice(prefix.length);
+      let list;
+      try { list = JSON.parse(raw || '[]'); } catch { continue; }
+      if (!Array.isArray(list)) continue;
+      for (const tx of list) {
+        if (!tx || typeof tx !== 'object') continue;
+        all.push(tx.uid ? tx : { ...tx, uid: keyUid });
+      }
+    }
+    return all.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+  }
   function snapshot(user) {
     const result = {};
     for(const key of [keys.ROOMS,keys.BIDS,keys.DEPOSITS,keys.CATEGORIES]) result[key]=values[key];
@@ -341,7 +381,7 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
         const key=keys[name]+'_'+user.uid;
         result[key]=name==='WATCHLIST' ? JSON.stringify(core.getWatchlist(user.uid)) : (values[key] || '[]');
       }
-      if(user.isAdmin) result.adminTransactions=JSON.stringify(Object.entries(values).filter(([key])=>key.startsWith(keys.TRANSACTIONS+'_')).flatMap(([,v])=>JSON.parse(v)).sort((a,b)=>b.timestamp-a.timestamp));
+      if(user.isAdmin) result.adminTransactions=JSON.stringify(collectAdminTransactions());
     }
     return result;
   }
@@ -486,9 +526,7 @@ export function auctionApi(dir = process.env.AUCTION_DATA_DIR || resolve(project
             res.end(JSON.stringify({ message: 'Yêu cầu quyền quản trị viên.' }));
             return;
           }
-          const allTxs = Object.entries(values)
-            .filter(([key]) => key.startsWith(keys.TRANSACTIONS + '_'))
-            .flatMap(([, v]) => JSON.parse(v));
+          const allTxs = collectAdminTransactions();
           const alerts = computeDashboardAlerts({
             rooms: core.getRooms(),
             txs: allTxs,

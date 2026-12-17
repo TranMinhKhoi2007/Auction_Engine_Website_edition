@@ -1738,36 +1738,74 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
       }
     });
 
+    const sessionTxTypes = {
+      ESCROW_LOCK: true,
+      REFUND: true,
+      ESCROW_REFUND: true,
+      SETTLEMENT: true,
+      SETTLEMENT_PAYOUT: true,
+      SETTLEMENT_DEFAULT: true
+    };
+
     updatedUsers.forEach(function (u) {
       if (!u || !u.uid) return;
       let wlKey = (STORAGE_KEYS.WATCHLIST || 'AE_WATCHLIST_V10_FINAL') + '_' + u.uid;
       try {
         let rawWl = localStorage.getItem(wlKey);
-        if (!rawWl) return;
-        let parsedWl = JSON.parse(rawWl);
-        if (!Array.isArray(parsedWl)) return;
-        let seenResetIds = {};
-        let filteredWl = [];
-        parsedWl.forEach(function (entry) {
-          let room = roomByKey[String(entry)];
-          if (!room) return;
-          if (room.sellerId && String(room.sellerId) === String(u.uid)) return;
-          if (seenResetIds[room.roomId]) return;
-          seenResetIds[room.roomId] = true;
-          filteredWl.push(room.roomPin || room.roomId);
-        });
-        localStorage.setItem(wlKey, JSON.stringify(filteredWl));
-        filteredWl.forEach(function (entry) {
-          let room = roomByKey[String(entry)];
-          if (room) {
-            if (!Array.isArray(room.likedBy)) room.likedBy = [];
-            if (room.likedBy.indexOf(u.uid) === -1) {
-              room.likedBy.push(u.uid);
-              let resetBaseLikes = (typeof room.baseLikes === 'number' && !isNaN(room.baseLikes)) ? room.baseLikes : 0;
-              room.likesCount = resetBaseLikes + room.likedBy.length;
-            }
+        if (rawWl) {
+          let parsedWl = JSON.parse(rawWl);
+          if (Array.isArray(parsedWl)) {
+            let seenResetIds = {};
+            let filteredWl = [];
+            parsedWl.forEach(function (entry) {
+              let room = roomByKey[String(entry)];
+              if (!room) return;
+              if (room.sellerId && String(room.sellerId) === String(u.uid)) return;
+              if (seenResetIds[room.roomId]) return;
+              seenResetIds[room.roomId] = true;
+              filteredWl.push(room.roomPin || room.roomId);
+            });
+            localStorage.setItem(wlKey, JSON.stringify(filteredWl));
+            filteredWl.forEach(function (entry) {
+              let room = roomByKey[String(entry)];
+              if (room) {
+                if (!Array.isArray(room.likedBy)) room.likedBy = [];
+                if (room.likedBy.indexOf(u.uid) === -1) {
+                  room.likedBy.push(u.uid);
+                  let resetBaseLikes = (typeof room.baseLikes === 'number' && !isNaN(room.baseLikes)) ? room.baseLikes : 0;
+                  room.likesCount = resetBaseLikes + room.likedBy.length;
+                }
+              }
+            });
           }
-        });
+        }
+      } catch (e) {}
+
+      // Clear session-linked ledger transactions & won vault items from reset rooms
+      // while preserving account-level wallet top-ups/adjustments.
+      let txKey = (STORAGE_KEYS.TRANSACTIONS || 'AE_TRANSACTIONS_V10_FINAL') + '_' + u.uid;
+      try {
+        let rawTx = localStorage.getItem(txKey);
+        if (rawTx) {
+          let parsedTx = JSON.parse(rawTx);
+          if (Array.isArray(parsedTx)) {
+            let keptTx = parsedTx.filter(function (entry) {
+              if (!entry || typeof entry !== 'object') return false;
+              let tType = String(entry.type || '').toUpperCase();
+              if (sessionTxTypes[tType]) return false;
+              if (entry.roomId || entry.roomPin || entry.depositId) return false;
+              return true;
+            });
+            localStorage.setItem(txKey, JSON.stringify(keptTx));
+          }
+        }
+      } catch (e) {}
+
+      let vaultKey = (STORAGE_KEYS.VAULT || 'AE_VAULT_V10_FINAL') + '_' + u.uid;
+      try {
+        if (localStorage.getItem(vaultKey)) {
+          localStorage.setItem(vaultKey, JSON.stringify([]));
+        }
       } catch (e) {}
     });
 
@@ -1775,6 +1813,7 @@ export function createCoreStore({ localStorage, sharedBrowser }) {
     localStorage.setItem(STORAGE_KEYS.BIDS, JSON.stringify([]));
     localStorage.setItem(STORAGE_KEYS.DEPOSITS, JSON.stringify([]));
     localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify([]));
+    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([]));
 
     this.broadcast('STORAGE_RESET', { rooms: initialRooms });
     if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function' && !sharedBrowser) {
