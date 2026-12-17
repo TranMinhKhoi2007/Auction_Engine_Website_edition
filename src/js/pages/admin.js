@@ -458,7 +458,7 @@ if (document.readyState === 'loading') {
               row.typeLabel,
               row.lotTitle || 'Ví cá nhân Escrow',
               row.pin ? ('#' + row.pin) : '',
-              row.isInflow ? 'Tiền vào sàn (+)' : 'Tiền ra khỏi sàn (-)',
+              row.isInflow ? 'Cộng ví (+)' : 'Trừ ví (-)',
               (row.isInflow ? '+' : '-') + String(row.amountNum),
               row.statusLabel,
               row.detailText
@@ -1574,9 +1574,8 @@ if (document.readyState === 'loading') {
               typeBadgeMod = 'adm-tx-type--error';
             }
 
-            // Cash-flow direction relative to platform
-            let isOutflow = rawType === 'REFUND' || rawType === 'ESCROW_REFUND' || rawType === 'SETTLEMENT_PAYOUT' || rawType === 'WITHDRAW';
-            let isInflow = !isOutflow;
+            // Cash-flow direction relative to the account's wallet: credit (+) vs debit (-)
+            let isInflow = rawType === 'TOPUP' || rawType === 'SETTLEMENT_PAYOUT' || rawType === 'REFUND' || rawType === 'ESCROW_REFUND';
             let amountNum = Number(t.amount) || 0;
 
             // Status & Detail
